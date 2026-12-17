@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>台股飆股必勝方程式 — 選股雷達・籌碼診斷・風控計算機</title>
+  <meta name="description" content="台股飆股必勝方程式 PWA 系統：整合基本面營收爆發、三大法人與投信籌碼、均線帶量突破技術面之量化評分模型，附台股風控部位計算機與離線自選追蹤。" />
+  <meta name="theme-color" content="#14171A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="飆股方程式" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Offline / Update Status Bar -->
+  <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#screener" class="brand" id="brand-home">
+        <img src="./icons/icon-192.png" alt="台股飆股必勝方程式圖示" class="brand-icon" width="34" height="34" />
+        <div class="brand-text">
+          <span class="brand-title">台股飆股必勝方程式</span>
+          <span class="brand-sub">TW SUPERSTOCK FORMULA</span>
+        </div>
+      </a>
+
+      <nav class="desktop-nav" aria-label="主導覽選單">
+        <button class="nav-btn active" data-view="screener" id="nav-screener">選股雷達</button>
+        <button class="nav-btn" data-view="analyzer" id="nav-analyzer">個股診斷</button>
+        <button class="nav-btn" data-view="calculator" id="nav-calculator">風控計算</button>
+        <button class="nav-btn" data-view="watchlist" id="nav-watchlist">
+          自選追蹤
+          <span class="nav-count" id="watchlist-count-desktop">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-sync-twse" title="同步證交所盤後報價">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+          <span class="btn-label">同步報價</span>
+        </button>
+
+        <button class="icon-btn" id="btn-theme-toggle" title="切換日光 / 夜間看盤模式" aria-label="切換深淺主題">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg class="icon-sun hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+
+        <button class="btn-install" id="btn-install-pwa" title="安裝為手機或桌面 App">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>安裝 App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-main">
+    <!-- ==================== VIEW 1: SCREENER ==================== -->
+    <section id="view-screener" class="view active" aria-labelledby="screener-heading">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">三維量化選股模型 ・ 基本面 × 籌碼面 × 技術面</p>
+          <h1 id="screener-heading" class="page-title">台股飆股選股雷達</h1>
+        </div>
+        <div class="market-meta">
+          <span class="meta-item" id="data-source-label">內建範例行情（可離線使用）</span>
+          <button class="btn-secondary btn-sm" id="btn-open-add-stock">+ 新增自訂標的</button>
+        </div>
+      </div>
+
+      <!-- Key Metrics Strip -->
+      <div class="summary-strip" aria-label="篩選總覽">
+        <div class="summary-cell">
+          <span class="summary-label">符合條件標的</span>
+          <strong class="summary-value mono" id="stat-total-count">0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">S 級必勝飆股 (≥85)</span>
+          <strong class="summary-value mono text-up" id="stat-s-count">0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">A 級強勢潛力 (75–84)</span>
+          <strong class="summary-value mono text-gold" id="stat-a-count">0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">名單平均方程式得分</span>
+          <strong class="summary-value mono" id="stat-avg-score">0.0</strong>
+        </div>
+      </div>
+
+      <!-- Formula Presets & Weight Controls -->
+      <div class="panel formula-panel">
+        <div class="formula-top">
+          <div class="preset-group" role="group" aria-label="必勝策略模組">
+            <span class="group-label">策略模組</span>
+            <button class="chip-btn active" data-preset="allround" id="preset-allround">全能飆股</button>
+            <button class="chip-btn" data-preset="institutional" id="preset-institutional">投信認養</button>
+            <button class="chip-btn" data-preset="revenue" id="preset-revenue">營收爆發</button>
+            <button class="chip-btn" data-preset="breakout" id="preset-breakout">帶量突破</button>
+          </div>
+
+          <div class="weight-sliders">
+            <div class="weight-item">
+              <div class="weight-head">
+                <label for="weight-fundamental">基本面</label>
+                <span class="mono" id="weight-fundamental-val">35%</span>
+              </div>
+              <input type="range" id="weight-fundamental" min="10" max="70" step="5" value="35" />
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">
+                <label for="weight-chips">籌碼面</label>
+                <span class="mono" id="weight-chips-val">35%</span>
+              </div>
+              <input type="range" id="weight-chips" min="10" max="70" step="5" value="35" />
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">
+                <label for="weight-technical">技術面</label>
+                <span class="mono" id="weight-technical-val">30%</span>
+              </div>
+              <input type="range" id="weight-technical" min="10" max="70" step="5" value="30" />
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" id="search-input" placeholder="搜尋股票代號、名稱或族群（如 2330、散熱、AI）..." autocomplete="off" />
+          </div>
+
+          <select id="filter-sector" aria-label="篩選族群">
+            <option value="all">全部族群</option>
+          </select>
+
+          <select id="filter-grade" aria-label="篩選評級">
+            <option value="all">全部評級</option>
+            <option value="S">S 級 (≥85分)</option>
+            <option value="A">A 級以上 (≥75分)</option>
+            <option value="B">B 級以上 (≥65分)</option>
+          </select>
+
+          <select id="sort-by" aria-label="排序方式">
+            <option value="score">依必勝總分排序</option>
+            <option value="changePct">依今日漲跌幅</option>
+            <option value="revYoY">依月營收年增率</option>
+            <option value="trustBuyDays">依投信連買天數</option>
+            <option value="volRatio">依量比放大倍數</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Stock Table -->
+      <div class="panel table-panel">
+        <div class="table-scroll">
+          <table class="stock-table" id="screener-table">
+            <thead>
+              <tr>
+                <th class="col-star" aria-label="自選"></th>
+                <th>標的 / 族群</th>
+                <th class="num">現價 / 漲跌</th>
+                <th class="col-spark">20日走勢</th>
+                <th class="num">月營收 YoY</th>
+                <th class="num">投信連買</th>
+                <th class="num">量比</th>
+                <th class="col-pillars">三維戰力 (基/籌/技)</th>
+                <th class="num">必勝總分</th>
+              </tr>
+            </thead>
+            <tbody id="screener-tbody"></tbody>
+          </table>
+        </div>
+        <div id="screener-empty" class="empty-state hidden">
+          <p>找不到符合目前篩選條件的台股標的。</p>
+          <button class="btn-secondary btn-sm" id="btn-reset-filters">重設篩選條件</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ANALYZER ==================== -->
+    <section id="view-analyzer" class="view" aria-labelledby="analyzer-heading">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">12 項量化因子檢核 ・ 即時試算評分</p>
+          <h2 id="analyzer-heading" class="page-title">個股必勝方程式診斷室</h2>
+        </div>
+        <div class="market-meta">
+          <label for="analyzer-preset-select" class="sr-only">快速帶入標的</label>
+          <select id="analyzer-preset-select" class="select-compact">
+            <option value="">— 快速載入範例個股 —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="analyzer-grid">
+        <!-- Input Form -->
+        <form id="analyzer-form" class="panel form-panel">
+          <div class="form-section">
+            <h3 class="section-title">基本資料</h3>
+            <div class="form-row-3">
+              <div class="field">
+                <label for="an-code">股票代號</label>
+                <input type="text" id="an-code" value="3017" required maxlength="10" />
+              </div>
+              <div class="field">
+                <label for="an-name">股票名稱</label>
+                <input type="text" id="an-name" value="奇鋐" required maxlength="20" />
+              </div>
+              <div class="field">
+                <label for="an-price">現價 (NT$)</label>
+                <input type="number" id="an-price" value="685" step="0.5" min="1" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="section-title">一、基本面爆發力</h3>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="an-rev-yoy">月營收年增率 YoY (%)</label>
+                <input type="number" id="an-rev-yoy" value="42.5" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="an-eps-yoy">近季 EPS 年增率 (%)</label>
+                <input type="number" id="an-eps-yoy" value="58.0" step="1" />
+              </div>
+              <div class="field">
+                <label for="an-gm-delta">毛利率季變動 (百分點)</label>
+                <input type="number" id="an-gm-delta" value="1.8" step="0.1" />
+              </div>
+              <div class="field">
+                <label for="an-pe">預估本益比 PE (倍)</label>
+                <input type="number" id="an-pe" value="24.5" step="0.5" min="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="section-title">二、籌碼面集中度</h3>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="an-trust-days">投信連續買超天數</label>
+                <input type="number" id="an-trust-days" value="7" step="1" min="0" />
+              </div>
+              <div class="field">
+                <label for="an-inst-net">近5日三大法人買超 (張)</label>
+                <input type="number" id="an-inst-net" value="6420" step="100" />
+              </div>
+              <div class="field">
+                <label for="an-big-holder">400張大戶持股週變動 (%)</label>
+                <input type="number" id="an-big-holder" value="1.45" step="0.05" />
+              </div>
+              <div class="field">
+                <label for="an-margin-ratio">融資使用率 (%)</label>
+                <input type="number" id="an-margin-ratio" value="14.2" step="0.5" min="0" max="100" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="section-title">三、技術面動能結構</h3>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="an-ma-align">均線排列結構</label>
+                <select id="an-ma-align">
+                  <option value="bullish_all">四線多頭排列 (5>10>20>60MA)</option>
+                  <option value="bullish_short">短均翻揚 (站上月線 20MA)</option>
+                  <option value="consolidation">橫盤整理糾結</option>
+                  <option value="bearish">空頭排列 / 跌破月線</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="an-vol-ratio">成交量比 (今日量 / 5日均量)</label>
+                <input type="number" id="an-vol-ratio" value="2.15" step="0.05" min="0" />
+              </div>
+              <div class="field">
+                <label for="an-bias20">20日均線乖離率 (%)</label>
+                <input type="number" id="an-bias20" value="6.8" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="an-momentum">KD / MACD 動能狀態</label>
+                <select id="an-momentum">
+                  <option value="golden_strong">雙黃金交叉・柱狀體翻紅擴大</option>
+                  <option value="bullish_hold">高檔鈍化 / 多頭續強</option>
+                  <option value="neutral">中性整理</option>
+                  <option value="death">死亡交叉 / 背離轉弱</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-primary" id="btn-save-analyzed">儲存至選股雷達並加入自選</button>
+            <button type="button" class="btn-secondary" id="btn-send-to-calc">帶入風控計算機 →</button>
+          </div>
+        </form>
+
+        <!-- Live Result Panel -->
+        <div class="panel result-panel" id="analyzer-result">
+          <div class="result-hero">
+            <div id="analyzer-gauge" class="gauge-box"></div>
+            <div class="result-summary">
+              <div class="result-title-row">
+                <h3 id="res-stock-title">3017 奇鋐</h3>
+                <span class="grade-badge grade-S" id="res-grade-badge">S 級</span>
+              </div>
+              <p class="result-verdict" id="res-verdict"></p>
+              <div class="pillar-mini-grid">
+                <div>
+                  <span class="muted-label">基本面</span>
+                  <strong class="mono" id="res-f-score">0</strong>
+                </div>
+                <div>
+                  <span class="muted-label">籌碼面</span>
+                  <strong class="mono" id="res-c-score">0</strong>
+                </div>
+                <div>
+                  <span class="muted-label">技術面</span>
+                  <strong class="mono" id="res-t-score">0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="radar-wrap">
+            <h4 class="sub-heading">六維飆股戰力雷達</h4>
+            <div id="analyzer-radar" class="radar-container"></div>
+          </div>
+
+          <div class="factors-wrap">
+            <h4 class="sub-heading">12 項必勝因子明細</h4>
+            <ul id="analyzer-factors" class="factor-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RISK CALCULATOR ==================== -->
+    <section id="view-calculator" class="view" aria-labelledby="calculator-heading">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">2% 單筆風險原則 ・ 精算台股手續費與證交稅</p>
+          <h2 id="calculator-heading" class="page-title">台股風控與部位計算機</h2>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="panel form-panel">
+          <h3 class="section-title">交易參數設定</h3>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="calc-capital">總操作資金 (NT$)</label>
+              <input type="number" id="calc-capital" value="1000000" step="50000" min="10000" />
+            </div>
+            <div class="field">
+              <label for="calc-risk-pct">單筆最大風險比例 (%)</label>
+              <input type="number" id="calc-risk-pct" value="2.0" step="0.5" min="0.5" max="10" />
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="field">
+              <label for="calc-entry">預計進場價</label>
+              <input type="number" id="calc-entry" value="150" step="0.5" min="0.5" />
+            </div>
+            <div class="field">
+              <label for="calc-stop">防守停損價</label>
+              <input type="number" id="calc-stop" value="138" step="0.5" min="0.5" />
+            </div>
+            <div class="field">
+              <label for="calc-target">目標停利價</label>
+              <input type="number" id="calc-target" value="186" step="0.5" min="0.5" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="calc-discount">券商手續費折數</label>
+              <select id="calc-discount">
+                <option value="0.28" selected>2.8 折（主流電子下單）</option>
+                <option value="0.3">3.0 折</option>
+                <option value="0.5">5.0 折</option>
+                <option value="0.6">6.0 折</option>
+                <option value="1.0">無折扣 (0.1425%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="calc-tax-type">交易類型（證交稅率）</label>
+              <select id="calc-tax-type">
+                <option value="0.003" selected>一般波段買賣 (0.3%)</option>
+                <option value="0.0015">現股當沖減半 (0.15%)</option>
+                <option value="0.001">台股 ETF (0.1%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="quick-stop-row">
+            <span class="group-label">快速設定停損</span>
+            <button type="button" class="chip-btn" data-stop-pct="5">-5%</button>
+            <button type="button" class="chip-btn" data-stop-pct="7">-7%</button>
+            <button type="button" class="chip-btn" data-stop-pct="8">-8%</button>
+            <button type="button" class="chip-btn" data-stop-pct="10">-10% (跌停)</button>
+          </div>
+
+          <hr class="divider" />
+
+          <h3 class="section-title">飆股進場前 6 大紀律檢核</h3>
+          <div class="checklist" id="entry-checklist">
+            <label class="check-item">
+              <input type="checkbox" data-check="trend" />
+              <span>大盤加權指數位於月線 (20MA) 之上，非系統性空頭</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="revenue" />
+              <span>最新月營收年增率為正，具備基本面成長保護</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="chips" />
+              <span>近 5 日投信或三大法人呈淨買超，大戶未明顯倒貨</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="breakout" />
+              <span>帶量站上關鍵整理區間上緣，且 20 日乖離率小於 12%</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="rr" />
+              <span>預估風報比大於 2 : 1，停損點設於前低或關鍵均線下方</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="discipline" />
+              <span>已確認單筆最大虧損在總資金 2% 內，絕不凹單攤平</span>
+            </label>
+          </div>
+          <div class="checklist-progress">
+            <span id="checklist-status">已完成 0 / 6 項紀律檢核</span>
+          </div>
+        </div>
+
+        <div class="panel calc-output-panel">
+          <h3 class="section-title">試算結果與風報比分析</h3>
+          <div id="calc-warning" class="inline-alert hidden"></div>
+
+          <div class="calc-hero-grid">
+            <div class="calc-kpi">
+              <span class="muted-label">建議買進部位</span>
+              <strong class="kpi-big mono" id="out-lots">0 張</strong>
+              <span class="kpi-sub mono" id="out-shares">0 股（零股可精細配置）</span>
+            </div>
+            <div class="calc-kpi">
+              <span class="muted-label">預估風報比 (R:R)</span>
+              <strong class="kpi-big mono" id="out-rr">0.0 : 1</strong>
+              <span class="kpi-sub" id="out-rr-label">—</span>
+            </div>
+          </div>
+
+          <div class="rr-bar-wrap">
+            <div class="rr-bar">
+              <div class="rr-loss" id="rr-bar-loss" style="width: 30%"></div>
+              <div class="rr-gain" id="rr-bar-gain" style="width: 70%"></div>
+            </div>
+            <div class="rr-bar-labels mono">
+              <span class="text-down" id="out-loss-pct">停損 -8.0%</span>
+              <span class="text-up" id="out-gain-pct">停利 +24.0%</span>
+            </div>
+          </div>
+
+          <dl class="calc-details">
+            <div class="detail-row">
+              <dt>實際投入總成本（含買進手續費）</dt>
+              <dd class="mono" id="out-total-cost">NT$ 0</dd>
+            </div>
+            <div class="detail-row">
+              <dt>佔總資金水位</dt>
+              <dd class="mono" id="out-capital-usage">0.0%</dd>
+            </div>
+            <div class="detail-row">
+              <dt>損益兩平賣出價</dt>
+              <dd class="mono" id="out-breakeven">0.00</dd>
+            </div>
+            <div class="detail-row">
+              <dt>觸及停損預估淨損（含稅費）</dt>
+              <dd class="mono text-down" id="out-max-loss">-NT$ 0</dd>
+            </div>
+            <div class="detail-row">
+              <dt>達成目標預估淨利（含稅費）</dt>
+              <dd class="mono text-up" id="out-target-profit">+NT$ 0</dd>
+            </div>
+            <div class="detail-row">
+              <dt>交易摩擦成本（買賣手續費 + 證交稅）</dt>
+              <dd class="mono" id="out-fees">NT$ 0</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: WATCHLIST ==================== -->
+    <section id="view-watchlist" class="view" aria-labelledby="watchlist-heading">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">本機離線儲存 ・ 支援 JSON 備份還原</p>
+          <h2 id="watchlist-heading" class="page-title">自選飆股追蹤清單</h2>
+        </div>
+        <div class="market-meta">
+          <button class="btn-secondary btn-sm" id="btn-export-json">匯出 JSON</button>
+          <label class="btn-secondary btn-sm file-label">
+            匯入 JSON
+            <input type="file" id="input-import-json" accept="application/json" class="sr-only" />
+          </label>
+        </div>
+      </div>
+
+      <div id="watchlist-grid" class="watchlist-grid"></div>
+      <div id="watchlist-empty" class="panel empty-state hidden">
+        <p>目前尚無自選追蹤標的。請在「選股雷達」點擊星號，或在「個股診斷」儲存標的。</p>
+        <button class="btn-primary btn-sm" id="btn-go-screener">前往選股雷達</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation (PWA Native Feel) -->
+  <nav class="mobile-nav" aria-label="行動版底部導覽">
+    <button class="mobile-nav-btn active" data-view="screener">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 3v9l6 3" />
+      </svg>
+      <span>雷達</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="analyzer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 3v18h18" />
+        <path d="m19 9-5 5-4-4-3 3" />
+      </svg>
+      <span>診斷</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="calculator">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <line x1="8" y1="6" x2="16" y2="6" />
+        <line x1="8" y1="12" x2="10" y2="12" />
+        <line x1="14" y1="12" x2="16" y2="12" />
+        <line x1="8" y1="16" x2="10" y2="16" />
+        <line x1="14" y1="16" x2="16" y2="16" />
+      </svg>
+      <span>風控</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="watchlist">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </svg>
+      <span>自選 <em class="mobile-badge" id="watchlist-count-mobile">0</em></span>
+    </button>
+  </nav>
+
+  <!-- Stock Detail Slide-over Drawer -->
+  <div id="drawer-backdrop" class="backdrop hidden" aria-hidden="true"></div>
+  <aside id="stock-drawer" class="drawer hidden" aria-labelledby="drawer-title" aria-modal="true" role="dialog">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-sector" id="drawer-sector">AI 伺服器</span>
+        <h2 id="drawer-title" class="drawer-title">2330 台積電</h2>
+      </div>
+      <div class="drawer-head-actions">
+        <button class="icon-btn" id="drawer-star-btn" title="加入或移除自選">☆</button>
+        <button class="icon-btn" id="drawer-close-btn" aria-label="關閉視窗">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Add Custom Stock Modal -->
+  <div id="modal-backdrop" class="backdrop hidden" aria-hidden="true"></div>
+  <div id="add-stock-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="add-stock-title">
+    <div class="modal-header">
+      <h3 id="add-stock-title">新增自訂台股標的</h3>
+      <button class="icon-btn" id="modal-close-btn" aria-label="關閉">✕</button>
+    </div>
+    <form id="add-stock-form" class="modal-body">
+      <div class="form-row-2">
+        <div class="field">
+          <label for="new-code">股票代號</label>
+          <input type="text" id="new-code" placeholder="如 2382" required maxlength="10" />
+        </div>
+        <div class="field">
+          <label for="new-name">股票名稱</label>
+          <input type="text" id="new-name" placeholder="如 廣達" required maxlength="20" />
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="field">
+          <label for="new-sector">族群分類</label>
+          <input type="text" id="new-sector" placeholder="AI 伺服器" value="自訂關注" required />
+        </div>
+        <div class="field">
+          <label for="new-price">收盤價</label>
+          <input type="number" id="new-price" step="0.5" min="1" value="100" required />
+        </div>
+        <div class="field">
+          <label for="new-change">漲跌幅 (%)</label>
+          <input type="number" id="new-change" step="0.1" value="2.5" required />
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="field">
+          <label for="new-rev">月營收 YoY (%)</label>
+          <input type="number" id="new-rev" step="0.5" value="28.0" />
+        </div>
+        <div class="field">
+          <label for="new-trust">投信連買 (日)</label>
+          <input type="number" id="new-trust" step="1" min="0" value="4" />
+        </div>
+        <div class="field">
+          <label for="new-vol">量比 (倍)</label>
+          <input type="number" id="new-vol" step="0.1" min="0" value="1.8" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="modal-cancel-btn">取消</button>
+        <button type="submit" class="btn-primary">加入選股雷達</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PWA Install Guide Modal (for iOS / browsers without native prompt) -->
+  <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-header">
+      <h3 id="install-modal-title">安裝為獨立 PWA 應用程式</h3>
+      <button class="icon-btn" id="install-modal-close" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="install-intro">安裝後即可從手機主畫面或電腦桌面一鍵開啟，並支援離線查看自選股與風控計算機。</p>
+      <div class="install-steps">
+        <div class="install-step">
+          <strong>iPhone / iPad (Safari)</strong>
+          <p>點擊底部工具列的「分享」圖示，往下滑動選擇「加入主畫面」，再點擊右上角「新增」。</p>
+        </div>
+        <div class="install-step">
+          <strong>Android (Chrome / Edge)</strong>
+          <p>點擊右上角選單「⋮」，選擇「安裝應用程式」或「加到主畫面」。</p>
+        </div>
+        <div class="install-step">
+          <strong>電腦版 (Chrome / Edge)</strong>
+          <p>點擊網址列右側的「安裝」圖示，即可建立獨立桌面視窗。</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary" id="install-modal-ok">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="app-footer">
+    <p>免責聲明：本系統提供之量化評分與風控試算僅供投資研究與紀律訓練參考，不構成任何證券買賣建議。投資有風險，請審慎評估。</p>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

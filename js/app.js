@@ -1,0 +1,1072 @@
+/**
+ * 台股飆股必勝方程式 PWA — 主應用程式控制器
+ */
+import { INITIAL_STOCKS, fetchTwseLivePrices } from './data.js';
+import { STRATEGY_PRESETS, evaluateStock, calculateRiskPosition } from './formula.js';
+import {
+  renderSparklineSVG,
+  renderDetailPriceChartSVG,
+  renderGaugeSVG,
+  renderRadarSVG
+} from './charts.js';
+
+const STORAGE_KEYS = {
+  stocks: 'tw_superstock_stocks_v1',
+  watchlist: 'tw_superstock_watchlist_v1',
+  notes: 'tw_superstock_notes_v1',
+  weights: 'tw_superstock_weights_v1',
+  theme: 'tw_superstock_theme_v1',
+  checklist: 'tw_superstock_checklist_v1'
+};
+
+// ==================== Application State ====================
+const state = {
+  view: 'screener',
+  stocks: loadJSON(STORAGE_KEYS.stocks, INITIAL_STOCKS),
+  watchlist: loadJSON(STORAGE_KEYS.watchlist, ['3017', '2059', '2330']),
+  notes: loadJSON(STORAGE_KEYS.notes, {
+    '3017': 'AI 液冷散熱主力受惠，投信連買守穩 5MA。',
+    '2059': '毛利率創高、籌碼高度集中，沿十日線波段操作。'
+  }),
+  weights: loadJSON(STORAGE_KEYS.weights, { ...STRATEGY_PRESETS.allround.weights }),
+  preset: 'allround',
+  filters: {
+    search: '',
+    sector: 'all',
+    grade: 'all',
+    sortBy: 'score'
+  },
+  drawerCode: null,
+  deferredInstallPrompt: null
+};
+
+// ==================== Helpers ====================
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return structuredClone(fallback);
+    return JSON.parse(raw);
+  } catch {
+    return structuredClone(fallback);
+  }
+}
+
+function saveJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore quota errors in private browsing
+  }
+}
+
+function escapeHTML(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatPrice(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return '0';
+  return n >= 100 ? n.toFixed(1).replace(/\.0$/, '') : n.toFixed(2);
+}
+
+function formatPct(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return '0.00%';
+  return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
+}
+
+function formatMoney(val) {
+  const n = Math.round(Number(val) || 0);
+  return `NT$ ${n.toLocaleString('zh-TW')}`;
+}
+
+let toastTimer = null;
+function showToast(message) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+}
+
+function getNormalizedWeights() {
+  const { fundamental, chips, technical } = state.weights;
+  const total = fundamental + chips + technical || 100;
+  return {
+    fundamental: Math.round((fundamental / total) * 100),
+    chips: Math.round((chips / total) * 100),
+    technical: 100 - Math.round((fundamental / total) * 100) - Math.round((chips / total) * 100)
+  };
+}
+
+// ==================== Theme Management ====================
+function initTheme() {
+  const saved = localStorage.getItem(STORAGE_KEYS.theme);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  applyTheme(theme);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(STORAGE_KEYS.theme, theme);
+  const moon = document.querySelector('.icon-moon');
+  const sun = document.querySelector('.icon-sun');
+  if (moon && sun) {
+    moon.classList.toggle('hidden', theme === 'dark');
+    sun.classList.toggle('hidden', theme !== 'dark');
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', theme === 'dark' ? '#111316' : '#14171A');
+  }
+}
+
+// ==================== View Routing ====================
+function switchView(viewName) {
+  const validViews = ['screener', 'analyzer', 'calculator', 'watchlist'];
+  const target = validViews.includes(viewName) ? viewName : 'screener';
+  state.view = target;
+
+  document.querySelectorAll('.view').forEach((sec) => {
+    sec.classList.toggle('active', sec.id === `view-${target}`);
+  });
+
+  document.querySelectorAll('[data-view]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === target);
+  });
+
+  if (window.location.hash !== `#${target}`) {
+    history.replaceState(null, '', `#${target}`);
+  }
+
+  if (target === 'watchlist') renderWatchlist();
+  if (target === 'analyzer') runAnalyzer();
+  if (target === 'calculator') runCalculator();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== Watchlist Helpers ====================
+function isWatched(code) {
+  return state.watchlist.includes(code);
+}
+
+function toggleWatchlist(code) {
+  const idx = state.watchlist.indexOf(code);
+  if (idx >= 0) {
+    state.watchlist.splice(idx, 1);
+    showToast(`已從自選追蹤移除 ${code}`);
+  } else {
+    state.watchlist.unshift(code);
+    showToast(`已將 ${code} 加入自選追蹤`);
+  }
+  saveJSON(STORAGE_KEYS.watchlist, state.watchlist);
+  updateWatchlistBadges();
+  renderScreener();
+  if (state.view === 'watchlist') renderWatchlist();
+  if (state.drawerCode === code) updateDrawerStarBtn(code);
+}
+
+function updateWatchlistBadges() {
+  const count = state.watchlist.length;
+  const desk = document.getElementById('watchlist-count-desktop');
+  const mob = document.getElementById('watchlist-count-mobile');
+  if (desk) desk.textContent = String(count);
+  if (mob) mob.textContent = String(count);
+}
+
+// ==================== Screener View ====================
+function populateSectorFilter() {
+  const select = document.getElementById('filter-sector');
+  if (!select) return;
+  const current = select.value;
+  const sectors = Array.from(new Set(state.stocks.map((s) => s.sector))).sort();
+  select.innerHTML = `<option value="all">全部族群 (${sectors.length})</option>` +
+    sectors.map((sec) => `<option value="${escapeHTML(sec)}">${escapeHTML(sec)}</option>`).join('');
+  if (sectors.includes(current)) select.value = current;
+}
+
+function populateAnalyzerPresetSelect() {
+  const select = document.getElementById('analyzer-preset-select');
+  if (!select) return;
+  select.innerHTML = `<option value="">— 快速載入雷達標的 —</option>` +
+    state.stocks
+      .map((s) => `<option value="${escapeHTML(s.code)}">${escapeHTML(s.code)} ${escapeHTML(s.name)}（${escapeHTML(s.sector)}）</option>`)
+      .join('');
+}
+
+function syncWeightSlidersUI() {
+  const norm = getNormalizedWeights();
+  document.getElementById('weight-fundamental').value = state.weights.fundamental;
+  document.getElementById('weight-chips').value = state.weights.chips;
+  document.getElementById('weight-technical').value = state.weights.technical;
+
+  document.getElementById('weight-fundamental-val').textContent = `${norm.fundamental}%`;
+  document.getElementById('weight-chips-val').textContent = `${norm.chips}%`;
+  document.getElementById('weight-technical-val').textContent = `${norm.technical}%`;
+
+  document.querySelectorAll('[data-preset]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.preset === state.preset);
+  });
+}
+
+function renderScreener() {
+  const tbody = document.getElementById('screener-tbody');
+  const emptyEl = document.getElementById('screener-empty');
+  if (!tbody) return;
+
+  const evaluated = state.stocks.map((stock) => ({
+    stock,
+    evalResult: evaluateStock(stock, state.weights)
+  }));
+
+  const q = state.filters.search.trim().toLowerCase();
+  const filtered = evaluated.filter(({ stock, evalResult }) => {
+    if (q) {
+      const hay = `${stock.code} ${stock.name} ${stock.sector}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (state.filters.sector !== 'all' && stock.sector !== state.filters.sector) {
+      return false;
+    }
+    if (state.filters.grade === 'S' && evalResult.totalScore < 85) return false;
+    if (state.filters.grade === 'A' && evalResult.totalScore < 75) return false;
+    if (state.filters.grade === 'B' && evalResult.totalScore < 65) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    switch (state.filters.sortBy) {
+      case 'changePct':
+        return b.stock.changePct - a.stock.changePct;
+      case 'revYoY':
+        return b.stock.revYoY - a.stock.revYoY;
+      case 'trustBuyDays':
+        return b.stock.trustBuyDays - a.stock.trustBuyDays;
+      case 'volRatio':
+        return b.stock.volRatio - a.stock.volRatio;
+      case 'score':
+      default:
+        return b.evalResult.totalScore - a.evalResult.totalScore;
+    }
+  });
+
+  // Update summary KPI strip
+  const sCount = filtered.filter((x) => x.evalResult.totalScore >= 85).length;
+  const aCount = filtered.filter((x) => x.evalResult.totalScore >= 75 && x.evalResult.totalScore < 85).length;
+  const avgScore = filtered.length
+    ? filtered.reduce((acc, x) => acc + x.evalResult.totalScore, 0) / filtered.length
+    : 0;
+
+  document.getElementById('stat-total-count').textContent = String(filtered.length);
+  document.getElementById('stat-s-count').textContent = String(sCount);
+  document.getElementById('stat-a-count').textContent = String(aCount);
+  document.getElementById('stat-avg-score').textContent = avgScore.toFixed(1);
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  tbody.innerHTML = filtered
+    .map(({ stock, evalResult }) => {
+      const watched = isWatched(stock.code);
+      const isUp = stock.changePct > 0;
+      const isDown = stock.changePct < 0;
+      const pctClass = isUp ? 'pct-up' : isDown ? 'pct-down' : 'pct-flat';
+      const priceColor = isUp ? 'text-up' : isDown ? 'text-down' : '';
+      const revClass = stock.revYoY >= 20 ? 'text-up' : stock.revYoY < 0 ? 'text-down' : '';
+      const { fundamental, chips, technical } = evalResult.pillarScores;
+
+      return `
+        <tr data-code="${escapeHTML(stock.code)}">
+          <td class="col-star">
+            <button
+              type="button"
+              class="star-btn ${watched ? 'starred' : ''}"
+              data-star="${escapeHTML(stock.code)}"
+              aria-label="${watched ? '移除自選' : '加入自選'}"
+            >${watched ? '★' : '☆'}</button>
+          </td>
+          <td>
+            <div class="stock-identity">
+              <div class="stock-name-row">
+                <span class="stock-code">${escapeHTML(stock.code)}</span>
+                <span class="stock-name">${escapeHTML(stock.name)}</span>
+              </div>
+              <span class="stock-sector">${escapeHTML(stock.sector)}</span>
+            </div>
+          </td>
+          <td class="num">
+            <div class="price-cell">
+              <span class="price-main mono ${priceColor}">${formatPrice(stock.price)}</span>
+              <span class="pct-pill ${pctClass}">${formatPct(stock.changePct)}</span>
+            </div>
+          </td>
+          <td class="col-spark">
+            ${renderSparklineSVG(stock.history, stock.changePct >= 0)}
+          </td>
+          <td class="num mono ${revClass}">${stock.revYoY >= 0 ? '+' : ''}${stock.revYoY.toFixed(1)}%</td>
+          <td class="num mono">${stock.trustBuyDays > 0 ? `<span class="text-gold">連 ${stock.trustBuyDays} 日</span>` : '—'}</td>
+          <td class="num mono">${stock.volRatio.toFixed(2)}x</td>
+          <td class="col-pillars">
+            <div class="pillar-bars">
+              <div class="pbar-row">
+                <span>基</span>
+                <div class="pbar-track"><div class="pbar-fill pbar-f" style="width:${fundamental}%"></div></div>
+                <span class="mono">${fundamental}</span>
+              </div>
+              <div class="pbar-row">
+                <span>籌</span>
+                <div class="pbar-track"><div class="pbar-fill pbar-c" style="width:${chips}%"></div></div>
+                <span class="mono">${chips}</span>
+              </div>
+              <div class="pbar-row">
+                <span>技</span>
+                <div class="pbar-track"><div class="pbar-fill pbar-t" style="width:${technical}%"></div></div>
+                <span class="mono">${technical}</span>
+              </div>
+            </div>
+          </td>
+          <td class="num">
+            <div class="score-cell">
+              <span class="score-num mono">${evalResult.totalScore}</span>
+              <span class="grade-badge grade-${evalResult.grade}">${evalResult.grade}</span>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+// ==================== Stock Detail Drawer ====================
+function updateDrawerStarBtn(code) {
+  const btn = document.getElementById('drawer-star-btn');
+  if (!btn) return;
+  const watched = isWatched(code);
+  btn.textContent = watched ? '★' : '☆';
+  btn.classList.toggle('text-gold', watched);
+}
+
+function openStockDrawer(code) {
+  const stock = state.stocks.find((s) => s.code === code);
+  if (!stock) return;
+  state.drawerCode = code;
+
+  const evalResult = evaluateStock(stock, state.weights);
+  const isUp = stock.changePct >= 0;
+
+  document.getElementById('drawer-sector').textContent = stock.sector;
+  document.getElementById('drawer-title').textContent = `${stock.code} ${stock.name}`;
+  updateDrawerStarBtn(code);
+
+  const body = document.getElementById('drawer-body');
+  body.innerHTML = `
+    <div class="drawer-price-row">
+      <div>
+        <span class="muted-label">最新參考價</span>
+        <strong class="drawer-price-big mono ${isUp ? 'text-up' : 'text-down'}">${formatPrice(stock.price)}</strong>
+        <span class="pct-pill ${isUp ? 'pct-up' : 'pct-down'}" style="margin-left:8px;">${formatPct(stock.changePct)}</span>
+      </div>
+      <div style="text-align:right;">
+        <span class="muted-label">必勝總分</span>
+        <div class="score-cell">
+          <span class="score-num mono" style="font-size:1.5rem;">${evalResult.totalScore}</span>
+          <span class="grade-badge grade-${evalResult.grade}">${evalResult.grade} 級</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="result-verdict" style="margin:0;">${escapeHTML(evalResult.verdict)}</p>
+
+    <div class="chart-card">
+      <div class="chart-legend">
+        <span>20 日價格走勢</span>
+        <span>實線：收盤價 ・ 虛線：5MA 均線</span>
+      </div>
+      ${renderDetailPriceChartSVG(stock.history, isUp)}
+    </div>
+
+    <div class="radar-container">
+      ${renderRadarSVG(evalResult.radarAxes)}
+    </div>
+
+    <div>
+      <h4 class="sub-heading">12 項量化因子檢核</h4>
+      <ul class="factor-list">
+        ${evalResult.factors
+          .map(
+            (f) => `
+          <li class="factor-item">
+            <span class="factor-left">
+              <span class="factor-dot dot-${f.status}"></span>
+              <span>${escapeHTML(f.label)}</span>
+            </span>
+            <span class="factor-right">${escapeHTML(f.valueText)} (${f.points}/${f.maxPoints})</span>
+          </li>
+        `
+          )
+          .join('')}
+      </ul>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn-primary" id="drawer-btn-analyze">載入診斷室微調</button>
+      <button type="button" class="btn-secondary" id="drawer-btn-calc">試算進場風控 →</button>
+    </div>
+  `;
+
+  document.getElementById('drawer-btn-analyze').addEventListener('click', () => {
+    loadStockIntoAnalyzer(stock);
+    closeStockDrawer();
+    switchView('analyzer');
+  });
+
+  document.getElementById('drawer-btn-calc').addEventListener('click', () => {
+    loadPriceIntoCalculator(stock.price);
+    closeStockDrawer();
+    switchView('calculator');
+  });
+
+  document.getElementById('drawer-backdrop').classList.remove('hidden');
+  document.getElementById('stock-drawer').classList.remove('hidden');
+}
+
+function closeStockDrawer() {
+  state.drawerCode = null;
+  document.getElementById('drawer-backdrop').classList.add('hidden');
+  document.getElementById('stock-drawer').classList.add('hidden');
+}
+
+// ==================== Analyzer View ====================
+function loadStockIntoAnalyzer(stock) {
+  document.getElementById('an-code').value = stock.code;
+  document.getElementById('an-name').value = stock.name;
+  document.getElementById('an-price').value = stock.price;
+  document.getElementById('an-rev-yoy').value = stock.revYoY;
+  document.getElementById('an-eps-yoy').value = stock.epsYoY;
+  document.getElementById('an-gm-delta').value = stock.gmDelta;
+  document.getElementById('an-pe').value = stock.pe;
+  document.getElementById('an-trust-days').value = stock.trustBuyDays;
+  document.getElementById('an-inst-net').value = stock.instNet5d;
+  document.getElementById('an-big-holder').value = stock.bigHolderDelta;
+  document.getElementById('an-margin-ratio').value = stock.marginRatio;
+  document.getElementById('an-ma-align').value = stock.maAlign;
+  document.getElementById('an-vol-ratio').value = stock.volRatio;
+  document.getElementById('an-bias20').value = stock.bias20;
+  document.getElementById('an-momentum').value = stock.momentum;
+  runAnalyzer();
+}
+
+function getAnalyzerStockFromForm() {
+  return {
+    code: document.getElementById('an-code').value.trim() || '0000',
+    name: document.getElementById('an-name').value.trim() || '自訂標的',
+    sector: '診斷室自訂',
+    price: parseFloat(document.getElementById('an-price').value) || 100,
+    changePct: 2.0,
+    revYoY: parseFloat(document.getElementById('an-rev-yoy').value) || 0,
+    epsYoY: parseFloat(document.getElementById('an-eps-yoy').value) || 0,
+    gmDelta: parseFloat(document.getElementById('an-gm-delta').value) || 0,
+    pe: parseFloat(document.getElementById('an-pe').value) || 20,
+    trustBuyDays: parseInt(document.getElementById('an-trust-days').value, 10) || 0,
+    instNet5d: parseInt(document.getElementById('an-inst-net').value, 10) || 0,
+    bigHolderDelta: parseFloat(document.getElementById('an-big-holder').value) || 0,
+    marginRatio: parseFloat(document.getElementById('an-margin-ratio').value) || 10,
+    maAlign: document.getElementById('an-ma-align').value,
+    volRatio: parseFloat(document.getElementById('an-vol-ratio').value) || 1,
+    bias20: parseFloat(document.getElementById('an-bias20').value) || 0,
+    momentum: document.getElementById('an-momentum').value
+  };
+}
+
+function runAnalyzer() {
+  const stock = getAnalyzerStockFromForm();
+  const res = evaluateStock(stock, state.weights);
+
+  document.getElementById('analyzer-gauge').innerHTML = renderGaugeSVG(res.totalScore, res.grade);
+  document.getElementById('res-stock-title').textContent = `${stock.code} ${stock.name}`;
+
+  const badge = document.getElementById('res-grade-badge');
+  badge.textContent = `${res.grade} 級`;
+  badge.className = `grade-badge grade-${res.grade}`;
+
+  document.getElementById('res-verdict').textContent = res.verdict;
+  document.getElementById('res-f-score').textContent = `${res.pillarScores.fundamental}`;
+  document.getElementById('res-c-score').textContent = `${res.pillarScores.chips}`;
+  document.getElementById('res-t-score').textContent = `${res.pillarScores.technical}`;
+
+  document.getElementById('analyzer-radar').innerHTML = renderRadarSVG(res.radarAxes);
+  document.getElementById('analyzer-factors').innerHTML = res.factors
+    .map(
+      (f) => `
+      <li class="factor-item">
+        <span class="factor-left">
+          <span class="factor-dot dot-${f.status}"></span>
+          <span>${escapeHTML(f.label)}</span>
+        </span>
+        <span class="factor-right">${escapeHTML(f.valueText)} (${f.points}/${f.maxPoints})</span>
+      </li>
+    `
+    )
+    .join('');
+}
+
+// ==================== Risk Calculator View ====================
+function loadPriceIntoCalculator(price) {
+  const p = Number(price) || 100;
+  document.getElementById('calc-entry').value = p;
+  document.getElementById('calc-stop').value = Number((p * 0.92).toFixed(1));
+  document.getElementById('calc-target').value = Number((p * 1.24).toFixed(1));
+  runCalculator();
+}
+
+function runCalculator() {
+  const params = {
+    capital: parseFloat(document.getElementById('calc-capital').value) || 0,
+    riskPct: parseFloat(document.getElementById('calc-risk-pct').value) || 0,
+    entryPrice: parseFloat(document.getElementById('calc-entry').value) || 0,
+    stopPrice: parseFloat(document.getElementById('calc-stop').value) || 0,
+    targetPrice: parseFloat(document.getElementById('calc-target').value) || 0,
+    feeDiscount: parseFloat(document.getElementById('calc-discount').value) || 0.28,
+    taxRate: parseFloat(document.getElementById('calc-tax-type').value) || 0.003
+  };
+
+  const out = calculateRiskPosition(params);
+  const warnEl = document.getElementById('calc-warning');
+
+  if (!out.valid) {
+    warnEl.textContent = out.warning;
+    warnEl.classList.remove('hidden');
+    return;
+  }
+
+  if (out.warning) {
+    warnEl.textContent = out.warning;
+    warnEl.classList.remove('hidden');
+  } else {
+    warnEl.classList.add('hidden');
+  }
+
+  document.getElementById('out-lots').textContent = `${out.recommendedLots} 張`;
+  document.getElementById('out-shares').textContent = `精算上限 ${out.recommendedShares.toLocaleString('zh-TW')} 股`;
+  document.getElementById('out-rr').textContent = `${Math.max(0, out.rrRatio).toFixed(2)} : 1`;
+  document.getElementById('out-rr-label').textContent = out.rrLabel;
+
+  const absLoss = Math.abs(out.lossPct);
+  const absGain = Math.max(0, out.gainPct);
+  const barSum = absLoss + absGain || 1;
+  document.getElementById('rr-bar-loss').style.width = `${(absLoss / barSum) * 100}%`;
+  document.getElementById('rr-bar-gain').style.width = `${(absGain / barSum) * 100}%`;
+  document.getElementById('out-loss-pct').textContent = `停損 ${out.lossPct.toFixed(1)}%`;
+  document.getElementById('out-gain-pct').textContent = `停利 ${out.gainPct >= 0 ? '+' : ''}${out.gainPct.toFixed(1)}%`;
+
+  document.getElementById('out-total-cost').textContent = formatMoney(out.totalCost);
+  document.getElementById('out-capital-usage').textContent = `${out.capitalUsagePct.toFixed(1)}%`;
+  document.getElementById('out-breakeven').textContent = out.breakEvenPrice.toFixed(2);
+  document.getElementById('out-max-loss').textContent = `-${formatMoney(out.maxLoss)}`;
+  document.getElementById('out-target-profit').textContent = `${out.targetProfit >= 0 ? '+' : ''}${formatMoney(out.targetProfit)}`;
+  document.getElementById('out-fees').textContent = formatMoney(out.roundTripFees);
+}
+
+function initChecklist() {
+  const saved = loadJSON(STORAGE_KEYS.checklist, {});
+  const inputs = document.querySelectorAll('#entry-checklist input[type="checkbox"]');
+  const updateStatus = () => {
+    const checked = Array.from(inputs).filter((i) => i.checked).length;
+    const statusEl = document.getElementById('checklist-status');
+    statusEl.textContent =
+      checked === inputs.length
+        ? `已完成 ${checked} / ${inputs.length} 項紀律檢核 — 符合高紀律進場標準！`
+        : `已完成 ${checked} / ${inputs.length} 項紀律檢核`;
+    statusEl.classList.toggle('text-up', checked === inputs.length);
+  };
+
+  inputs.forEach((input) => {
+    input.checked = Boolean(saved[input.dataset.check]);
+    input.addEventListener('change', () => {
+      saved[input.dataset.check] = input.checked;
+      saveJSON(STORAGE_KEYS.checklist, saved);
+      updateStatus();
+    });
+  });
+  updateStatus();
+}
+
+// ==================== Watchlist View ====================
+function renderWatchlist() {
+  const grid = document.getElementById('watchlist-grid');
+  const emptyEl = document.getElementById('watchlist-empty');
+  if (!grid) return;
+
+  const items = state.watchlist
+    .map((code) => state.stocks.find((s) => s.code === code))
+    .filter(Boolean);
+
+  if (items.length === 0) {
+    grid.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  grid.innerHTML = items
+    .map((stock) => {
+      const ev = evaluateStock(stock, state.weights);
+      const isUp = stock.changePct >= 0;
+      const note = state.notes[stock.code] || '';
+
+      return `
+        <article class="watch-card" data-watch-code="${escapeHTML(stock.code)}">
+          <div class="watch-card-top">
+            <div>
+              <div class="stock-name-row">
+                <span class="stock-code">${escapeHTML(stock.code)}</span>
+                <span class="stock-name">${escapeHTML(stock.name)}</span>
+                <span class="grade-badge grade-${ev.grade}">${ev.grade}</span>
+              </div>
+              <span class="stock-sector">${escapeHTML(stock.sector)}</span>
+            </div>
+            <div class="price-cell">
+              <span class="price-main mono ${isUp ? 'text-up' : 'text-down'}">${formatPrice(stock.price)}</span>
+              <span class="pct-pill ${isUp ? 'pct-up' : 'pct-down'}">${formatPct(stock.changePct)}</span>
+            </div>
+          </div>
+
+          <div class="watch-metrics">
+            <div>
+              <span class="muted-label">必勝總分</span>
+              <strong class="mono">${ev.totalScore}</strong>
+            </div>
+            <div>
+              <span class="muted-label">營收 YoY</span>
+              <strong class="mono ${stock.revYoY >= 0 ? 'text-up' : 'text-down'}">${stock.revYoY >= 0 ? '+' : ''}${stock.revYoY.toFixed(1)}%</strong>
+            </div>
+            <div>
+              <span class="muted-label">投信連買</span>
+              <strong class="mono text-gold">${stock.trustBuyDays} 日</strong>
+            </div>
+          </div>
+
+          <input
+            type="text"
+            class="watch-note"
+            data-note-code="${escapeHTML(stock.code)}"
+            value="${escapeHTML(note)}"
+            placeholder="輸入操作筆記、關鍵支撐或停損價位..."
+          />
+
+          <div class="watch-actions">
+            <button type="button" class="btn-secondary btn-sm" data-watch-detail="${escapeHTML(stock.code)}">戰力明細</button>
+            <button type="button" class="btn-secondary btn-sm" data-watch-calc="${escapeHTML(stock.code)}">算部位</button>
+            <button type="button" class="btn-secondary btn-sm" data-watch-remove="${escapeHTML(stock.code)}">移除</button>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+// ==================== Modals ====================
+function openModal(id) {
+  document.getElementById('modal-backdrop').classList.remove('hidden');
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModals() {
+  document.getElementById('modal-backdrop').classList.add('hidden');
+  document.querySelectorAll('.modal').forEach((m) => m.classList.add('hidden'));
+}
+
+// ==================== PWA Lifecycle ====================
+function initPWA() {
+  // Service Worker registration
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', async () => {
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js');
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              const banner = document.getElementById('status-banner');
+              banner.innerHTML = `<span>偵測到新版本，立即重新整理以套用最新功能</span><button id="btn-sw-reload">更新</button>`;
+              banner.classList.remove('hidden');
+              document.getElementById('btn-sw-reload').addEventListener('click', () => {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                window.location.reload();
+              });
+            }
+          });
+        });
+      } catch {
+        // SW registration skipped on non-HTTPS/file protocols
+      }
+    });
+  }
+
+  // Install prompt capture
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredInstallPrompt = e;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    state.deferredInstallPrompt = null;
+    showToast('已成功安裝「台股飆股必勝方程式」App！');
+  });
+
+  // Online / Offline indicator
+  const updateOnlineStatus = () => {
+    const banner = document.getElementById('status-banner');
+    if (!navigator.onLine) {
+      banner.textContent = '目前處於離線模式 — 系統將使用本機快取資料繼續運作';
+      banner.classList.remove('hidden');
+    } else if (banner.textContent.includes('離線模式')) {
+      banner.classList.add('hidden');
+    }
+  };
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+}
+
+// ==================== Event Bindings ====================
+function bindEvents() {
+  // Navigation
+  document.querySelectorAll('[data-view]').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+  document.getElementById('brand-home').addEventListener('click', (e) => {
+    e.preventDefault();
+    switchView('screener');
+  });
+
+  // Theme toggle
+  document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  // Install PWA button
+  document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+    if (state.deferredInstallPrompt) {
+      state.deferredInstallPrompt.prompt();
+      const { outcome } = await state.deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        state.deferredInstallPrompt = null;
+      }
+    } else {
+      openModal('install-modal');
+    }
+  });
+
+  // Sync TWSE live prices
+  document.getElementById('btn-sync-twse').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-sync-twse');
+    btn.classList.add('spinning');
+    btn.disabled = true;
+
+    const result = await fetchTwseLivePrices(state.stocks);
+    btn.classList.remove('spinning');
+    btn.disabled = false;
+
+    if (result.ok && result.updatedCount > 0) {
+      state.stocks = result.stocks;
+      saveJSON(STORAGE_KEYS.stocks, state.stocks);
+      document.getElementById('data-source-label').textContent = `證交所盤後同步成功（${result.syncedAt} 更新 ${result.updatedCount} 檔）`;
+      renderScreener();
+      if (state.view === 'watchlist') renderWatchlist();
+      showToast(`已同步 ${result.updatedCount} 檔證交所最新報價`);
+    } else {
+      showToast(result.reason || '無法同步證交所報價，維持本機資料');
+    }
+  });
+
+  // Strategy preset chips
+  document.querySelectorAll('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.preset;
+      if (!STRATEGY_PRESETS[key]) return;
+      state.preset = key;
+      state.weights = { ...STRATEGY_PRESETS[key].weights };
+      saveJSON(STORAGE_KEYS.weights, state.weights);
+      syncWeightSlidersUI();
+      renderScreener();
+      if (state.view === 'analyzer') runAnalyzer();
+    });
+  });
+
+  // Weight sliders
+  ['fundamental', 'chips', 'technical'].forEach((axis) => {
+    const el = document.getElementById(`weight-${axis}`);
+    el.addEventListener('input', () => {
+      state.preset = 'custom';
+      state.weights[axis] = parseInt(el.value, 10) || 10;
+      saveJSON(STORAGE_KEYS.weights, state.weights);
+      syncWeightSlidersUI();
+      renderScreener();
+    });
+  });
+
+  // Screener filters
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    state.filters.search = e.target.value;
+    renderScreener();
+  });
+  document.getElementById('filter-sector').addEventListener('change', (e) => {
+    state.filters.sector = e.target.value;
+    renderScreener();
+  });
+  document.getElementById('filter-grade').addEventListener('change', (e) => {
+    state.filters.grade = e.target.value;
+    renderScreener();
+  });
+  document.getElementById('sort-by').addEventListener('change', (e) => {
+    state.filters.sortBy = e.target.value;
+    renderScreener();
+  });
+  document.getElementById('btn-reset-filters').addEventListener('click', () => {
+    state.filters = { search: '', sector: 'all', grade: 'all', sortBy: 'score' };
+    document.getElementById('search-input').value = '';
+    document.getElementById('filter-sector').value = 'all';
+    document.getElementById('filter-grade').value = 'all';
+    document.getElementById('sort-by').value = 'score';
+    renderScreener();
+  });
+
+  // Table row click & star click delegation
+  document.getElementById('screener-tbody').addEventListener('click', (e) => {
+    const starBtn = e.target.closest('[data-star]');
+    if (starBtn) {
+      e.stopPropagation();
+      toggleWatchlist(starBtn.dataset.star);
+      return;
+    }
+    const row = e.target.closest('tr[data-code]');
+    if (row) {
+      openStockDrawer(row.dataset.code);
+    }
+  });
+
+  // Drawer events
+  document.getElementById('drawer-close-btn').addEventListener('click', closeStockDrawer);
+  document.getElementById('drawer-backdrop').addEventListener('click', closeStockDrawer);
+  document.getElementById('drawer-star-btn').addEventListener('click', () => {
+    if (state.drawerCode) toggleWatchlist(state.drawerCode);
+  });
+
+  // Analyzer events
+  document.getElementById('analyzer-form').addEventListener('input', runAnalyzer);
+  document.getElementById('analyzer-preset-select').addEventListener('change', (e) => {
+    const stock = state.stocks.find((s) => s.code === e.target.value);
+    if (stock) loadStockIntoAnalyzer(stock);
+  });
+  document.getElementById('btn-save-analyzed').addEventListener('click', () => {
+    const item = getAnalyzerStockFromForm();
+    const existingIdx = state.stocks.findIndex((s) => s.code === item.code);
+    if (existingIdx >= 0) {
+      state.stocks[existingIdx] = { ...state.stocks[existingIdx], ...item };
+    } else {
+      item.history = [item.price * 0.94, item.price * 0.96, item.price * 0.98, item.price];
+      state.stocks.unshift(item);
+    }
+    if (!state.watchlist.includes(item.code)) {
+      state.watchlist.unshift(item.code);
+    }
+    saveJSON(STORAGE_KEYS.stocks, state.stocks);
+    saveJSON(STORAGE_KEYS.watchlist, state.watchlist);
+    populateSectorFilter();
+    populateAnalyzerPresetSelect();
+    updateWatchlistBadges();
+    renderScreener();
+    showToast(`已儲存 ${item.code} ${item.name} 並加入自選追蹤`);
+  });
+  document.getElementById('btn-send-to-calc').addEventListener('click', () => {
+    const price = parseFloat(document.getElementById('an-price').value) || 100;
+    loadPriceIntoCalculator(price);
+    switchView('calculator');
+  });
+
+  // Calculator events
+  ['calc-capital', 'calc-risk-pct', 'calc-entry', 'calc-stop', 'calc-target', 'calc-discount', 'calc-tax-type'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', runCalculator);
+    document.getElementById(id).addEventListener('change', runCalculator);
+  });
+  document.querySelectorAll('[data-stop-pct]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const entry = parseFloat(document.getElementById('calc-entry').value) || 0;
+      const pct = parseFloat(btn.dataset.stopPct) || 7;
+      if (entry > 0) {
+        document.getElementById('calc-stop').value = Number((entry * (1 - pct / 100)).toFixed(1));
+        runCalculator();
+      }
+    });
+  });
+
+  // Watchlist delegation
+  document.getElementById('watchlist-grid').addEventListener('click', (e) => {
+    const detailBtn = e.target.closest('[data-watch-detail]');
+    if (detailBtn) return openStockDrawer(detailBtn.dataset.watchDetail);
+
+    const calcBtn = e.target.closest('[data-watch-calc]');
+    if (calcBtn) {
+      const st = state.stocks.find((s) => s.code === calcBtn.dataset.watchCalc);
+      if (st) {
+        loadPriceIntoCalculator(st.price);
+        switchView('calculator');
+      }
+      return;
+    }
+
+    const remBtn = e.target.closest('[data-watch-remove]');
+    if (remBtn) toggleWatchlist(remBtn.dataset.watchRemove);
+  });
+
+  document.getElementById('watchlist-grid').addEventListener('input', (e) => {
+    const noteInput = e.target.closest('[data-note-code]');
+    if (!noteInput) return;
+    state.notes[noteInput.dataset.noteCode] = noteInput.value;
+    saveJSON(STORAGE_KEYS.notes, state.notes);
+  });
+
+  document.getElementById('btn-go-screener').addEventListener('click', () => switchView('screener'));
+
+  // Export / Import Watchlist JSON
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      watchlist: state.watchlist,
+      notes: state.notes,
+      weights: state.weights
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tw-superstock-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已匯出自選股備份檔 (JSON)');
+  });
+
+  document.getElementById('input-import-json').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (Array.isArray(data.watchlist)) {
+        state.watchlist = data.watchlist;
+        saveJSON(STORAGE_KEYS.watchlist, state.watchlist);
+      }
+      if (data.notes && typeof data.notes === 'object') {
+        state.notes = data.notes;
+        saveJSON(STORAGE_KEYS.notes, state.notes);
+      }
+      if (data.weights && typeof data.weights === 'object') {
+        state.weights = data.weights;
+        saveJSON(STORAGE_KEYS.weights, state.weights);
+        syncWeightSlidersUI();
+      }
+      updateWatchlistBadges();
+      renderScreener();
+      renderWatchlist();
+      showToast('已成功還原自選股與策略權重設定');
+    } catch {
+      showToast('JSON 檔案格式不正確，無法匯入');
+    }
+    e.target.value = '';
+  });
+
+  // Add Custom Stock Modal
+  document.getElementById('btn-open-add-stock').addEventListener('click', () => openModal('add-stock-modal'));
+  document.getElementById('modal-close-btn').addEventListener('click', closeModals);
+  document.getElementById('modal-cancel-btn').addEventListener('click', closeModals);
+  document.getElementById('modal-backdrop').addEventListener('click', closeModals);
+  document.getElementById('install-modal-close').addEventListener('click', closeModals);
+  document.getElementById('install-modal-ok').addEventListener('click', closeModals);
+
+  document.getElementById('add-stock-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = document.getElementById('new-code').value.trim();
+    const name = document.getElementById('new-name').value.trim();
+    const sector = document.getElementById('new-sector').value.trim() || '自訂關注';
+    const price = parseFloat(document.getElementById('new-price').value) || 100;
+    const changePct = parseFloat(document.getElementById('new-change').value) || 0;
+    const revYoY = parseFloat(document.getElementById('new-rev').value) || 0;
+    const trustBuyDays = parseInt(document.getElementById('new-trust').value, 10) || 0;
+    const volRatio = parseFloat(document.getElementById('new-vol').value) || 1;
+
+    const newStock = {
+      code,
+      name,
+      sector,
+      price,
+      changePct,
+      revYoY,
+      epsYoY: revYoY * 1.1,
+      gmDelta: revYoY > 15 ? 1.2 : 0.2,
+      pe: 22.0,
+      trustBuyDays,
+      instNet5d: trustBuyDays * 800,
+      bigHolderDelta: trustBuyDays >= 3 ? 0.85 : 0.1,
+      marginRatio: 14.0,
+      maAlign: changePct >= 2 ? 'bullish_all' : 'bullish_short',
+      volRatio,
+      bias20: Math.max(1, changePct * 1.8),
+      momentum: changePct >= 2 ? 'golden_strong' : 'bullish_hold',
+      history: [price * 0.93, price * 0.95, price * 0.97, price * 0.99, price]
+    };
+
+    const idx = state.stocks.findIndex((s) => s.code === code);
+    if (idx >= 0) state.stocks[idx] = newStock;
+    else state.stocks.unshift(newStock);
+
+    saveJSON(STORAGE_KEYS.stocks, state.stocks);
+    populateSectorFilter();
+    populateAnalyzerPresetSelect();
+    renderScreener();
+    closeModals();
+    e.target.reset();
+    showToast(`已新增 ${code} ${name} 至選股雷達`);
+  });
+
+  // Escape key closes modals & drawer
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeStockDrawer();
+      closeModals();
+    }
+  });
+}
+
+// ==================== Bootstrap ====================
+function init() {
+  initTheme();
+  populateSectorFilter();
+  populateAnalyzerPresetSelect();
+  syncWeightSlidersUI();
+  updateWatchlistBadges();
+  renderScreener();
+  runAnalyzer();
+  runCalculator();
+  initChecklist();
+  bindEvents();
+  initPWA();
+
+  const initialHash = window.location.hash.replace('#', '');
+  if (initialHash) {
+    switchView(initialHash);
+  }
+}
+
+init();
