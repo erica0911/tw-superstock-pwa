@@ -159,13 +159,18 @@ def run_backtest(market_map, stock_data, cfg):
 
 
 def main():
-    print("正在從 Yahoo Finance 抓取近 3 年台股真實歷史日 K...")
-    mkt_bars = enrich(fetch_yahoo("^TWII", "3y"))
+    import argparse
+    parser = argparse.ArgumentParser(description="台股飆股必勝方程式 — 真實歷史台股回測")
+    parser.add_argument("--range", default="10y", choices=["3y", "5y", "10y", "max"], help="歷史回測區間 (預設 10y)")
+    args = parser.parse_args()
+
+    print(f"正在從 Yahoo Finance 抓取 {args.range} 台股真實歷史日 K...")
+    mkt_bars = enrich(fetch_yahoo("^TWII", args.range))
     market_map = {b["date"]: b for b in mkt_bars}
     stock_data = {}
     for sym, name in TICKERS:
         try:
-            bars = enrich(fetch_yahoo(sym, "3y"))
+            bars = enrich(fetch_yahoo(sym, args.range))
             stock_data[sym] = {b["date"]: b for b in bars}
             print(f"  ✓ {sym} {name}: {len(bars)} 交易日")
         except Exception as exc:
@@ -179,10 +184,10 @@ def main():
         {"name": "V5 終極狙擊版(RS領漲+分批鎖利)", "mkt_filter": True, "anti_chase": True, "use_rs": True, "min_vol": 1.4, "max_bias": 11, "stop": 8, "partial": 9, "trail": 10, "ma20_exit": True, "max_hold": 30},
     ]
 
-    print("\n=== 近 3 年台股真實歷史日 K 回測結果 ===")
+    print(f"\n=== 台股真實歷史日 K ({args.range}) 回測結果 ===")
     for v in versions:
         n, wr, pf, ret, mdd = run_backtest(market_map, stock_data, v)
-        print(f"{v['name']:<28} | 交易 {n:3d} 筆 | 勝率 {wr:5.1f}% | PF {pf:4.2f} | 累計報酬 {ret:+6.1f}% | MDD {mdd:5.1f}%")
+        print(f"{v['name']:<28} | 交易 {n:4d} 筆 | 勝率 {wr:5.1f}% | PF {pf:4.2f} | 累計報酬 {ret:+7.1f}% | MDD {mdd:5.1f}%")
 
 
 if __name__ == "__main__":

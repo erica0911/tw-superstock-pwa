@@ -1087,6 +1087,17 @@ function bindEvents() {
     });
   }
 
+  const horizonSelect = document.getElementById('bt-horizon');
+  if (horizonSelect) {
+    horizonSelect.addEventListener('change', () => {
+      state.backtestDays = parseInt(horizonSelect.value, 10) || 2500;
+      state.backtestDataset = null;
+      renderBacktestLab();
+      const yrs = Math.round(state.backtestDays / 250);
+      showToast(`已切換回測期間為 ${yrs} 年（${state.backtestDays.toLocaleString()} 交易日）`);
+    });
+  }
+
   const csvInput = document.getElementById('input-csv-backtest');
   if (csvInput) {
     csvInput.addEventListener('change', async (e) => {
@@ -1159,16 +1170,24 @@ function getCustomBacktestConfig() {
 }
 
 function renderBacktestLab(customOnly = false) {
-  if (!state.backtestDataset) {
-    state.backtestDataset = generateTaiwanMarketDataset(750, state.backtestSeed);
+  const days = state.backtestDays || parseInt(document.getElementById('bt-horizon')?.value, 10) || 2500;
+  state.backtestDays = days;
+  const endDay = days - 2;
+  const oosStart = Math.floor(days * 0.7);
+  const years = Math.round(days / 250);
+
+  if (!state.backtestDataset || state.backtestDataset.days !== days) {
+    state.backtestDataset = generateTaiwanMarketDataset(days, state.backtestSeed);
   }
   const ds = state.backtestDataset;
   const seedLabel = document.getElementById('bt-seed-label');
-  if (seedLabel) seedLabel.textContent = `情境種子 #${state.backtestSeed}（750 交易日 × 18 檔）`;
+  if (seedLabel) {
+    seedLabel.textContent = `${years} 年（${days.toLocaleString()} 交易日 × 18 檔）・種子 #${state.backtestSeed}`;
+  }
 
   const vResults = STRATEGY_VERSIONS.map((v) => ({
-    full: runStrategyBacktest(ds, v, 60, 748),
-    oos: runStrategyBacktest(ds, v, 500, 748)
+    full: runStrategyBacktest(ds, v, 60, endDay),
+    oos: runStrategyBacktest(ds, v, oosStart, endDay)
   }));
 
   if (!customOnly) {
@@ -1185,9 +1204,9 @@ function renderBacktestLab(customOnly = false) {
               </td>
               <td class="num mono">${full.totalTrades}</td>
               <td class="num mono ${full.winRate >= 70 ? 'text-up' : ''}"><strong>${full.winRate.toFixed(1)}%</strong></td>
-              <td class="num mono ${oos.winRate >= 70 ? 'text-up' : ''}">${oos.winRate.toFixed(1)}% <span class="bt-version-desc">(${oos.totalTrades}筆)</span></td>
+              <td class="num mono ${oos.winRate >= 65 ? 'text-up' : ''}">${oos.winRate.toFixed(1)}% <span class="bt-version-desc">(${oos.totalTrades}筆)</span></td>
               <td class="num mono text-gold"><strong>${full.profitFactor.toFixed(2)}</strong></td>
-              <td class="num mono ${full.totalReturnPct >= 0 ? 'text-up' : 'text-down'}">${full.totalReturnPct >= 0 ? '+' : ''}${full.totalReturnPct.toFixed(1)}%</td>
+              <td class="num mono ${full.cagr >= 0 ? 'text-up' : 'text-down'}">${full.cagr >= 0 ? '+' : ''}${full.cagr.toFixed(1)}%/年</td>
               <td class="num mono text-down">-${full.maxDrawdown.toFixed(1)}%</td>
             </tr>
           `;
@@ -1198,11 +1217,11 @@ function renderBacktestLab(customOnly = false) {
 
   // Custom sandbox run
   const customCfg = getCustomBacktestConfig();
-  const customRes = runStrategyBacktest(ds, customCfg, 60, 748);
+  const customRes = runStrategyBacktest(ds, customCfg, 60, endDay);
 
   document.getElementById('bt-custom-wr').textContent = `${customRes.winRate.toFixed(1)}%`;
   document.getElementById('bt-custom-pf').textContent = customRes.profitFactor.toFixed(2);
-  document.getElementById('bt-custom-ret').textContent = `${customRes.totalReturnPct >= 0 ? '+' : ''}${customRes.totalReturnPct.toFixed(1)}%`;
+  document.getElementById('bt-custom-ret').textContent = `${customRes.cagr >= 0 ? '+' : ''}${customRes.cagr.toFixed(1)}%/年`;
   document.getElementById('bt-custom-mdd').textContent = `-${customRes.maxDrawdown.toFixed(1)}%`;
 
   // Render equity curve comparison (V1 vs V5 vs Custom)
@@ -1214,7 +1233,7 @@ function renderBacktestLab(customOnly = false) {
       { label: 'V5 終極狙擊版', data: v5.dailyEquity, color: 'var(--up)', strokeWidth: 2.3 },
       { label: '自訂沙盒', data: customRes.dailyEquity, color: 'var(--gold)', strokeWidth: 1.9 }
     ],
-    500
+    oosStart
   );
 
   // Recent 12 trades table

@@ -553,10 +553,17 @@
     <section id="view-backtest" class="view" aria-labelledby="backtest-heading">
       <div class="page-head">
         <div>
-          <p class="eyebrow">杜絕未來函數 ・ 納入台股真實稅費滑價 (0.62%/筆) ・ 樣本內外驗證</p>
+          <p class="eyebrow">杜絕未來函數 ・ 納入台股真實稅費滑價 (0.62%/筆) ・ 樣本內外 70/30 驗證</p>
           <h2 id="backtest-heading" class="page-title">必勝方程式回測與勝率實驗室</h2>
         </div>
         <div class="market-meta">
+          <label for="bt-horizon" class="sr-only">回測期間</label>
+          <select id="bt-horizon" class="select-compact" aria-label="選擇回測期間">
+            <option value="750">3 年 (750 交易日)</option>
+            <option value="1250">5 年 (1,250 交易日)</option>
+            <option value="2500" selected>10 年 (2,500 交易日・推薦)</option>
+            <option value="3750">15 年 (3,750 交易日)</option>
+          </select>
           <label class="btn-secondary btn-sm file-label" title="上傳 Yahoo Finance 或券商匯出的台股日 K CSV (Date,Open,High,Low,Close,Volume)">
             上傳真實台股 CSV 回測
             <input type="file" id="input-csv-backtest" accept=".csv,text/csv" class="sr-only" />
@@ -567,7 +574,7 @@
 
       <!-- Honest Methodology Banner -->
       <div class="panel method-note">
-        <strong>回測方法論說明：</strong>內建 750 交易日（約 3 年）× 18 檔台股多空盤勢情境（前 500 日樣本內訓練、後 250 日樣本外驗證），嚴格採「收盤出訊號 → 隔日開盤進場」並扣除手續費、0.3% 證交稅與滑價。亦可點擊右上角「上傳真實台股 CSV 回測」或執行專案內 <code>backtest/fetch_real_twse_backtest.py</code> 以真實歷史股價驗證。
+        <strong>回測方法論說明：</strong>支援 <strong>3 年至 15 年（750～3,750 交易日）</strong>× 18 檔台股多輪多空大循環（前 70% 樣本內訓練、後 30% 樣本外驗證），嚴格採「收盤出訊號 → 隔日開盤進場」並扣除手續費、0.3% 證交稅與滑價。亦可點擊右上角「上傳真實台股 CSV 回測」或執行 <code>python3 backtest/fetch_real_twse_backtest.py --range 10y</code> 以近 10 年真實歷史股價驗證。
       </div>
 
       <!-- Real CSV Backtest Result Box (hidden until uploaded) -->
@@ -583,7 +590,7 @@
       <div class="panel table-panel" style="margin-bottom:16px;">
         <div class="panel-header-bar">
           <h3 class="section-title" style="margin:0;border:none;padding:0;">V1 → V5 勝率優化消融實驗對照表</h3>
-          <span class="meta-item" id="bt-seed-label">情境種子 #202603</span>
+          <span class="meta-item" id="bt-seed-label">10 年・情境種子 #202603</span>
         </div>
         <div class="table-scroll">
           <table class="stock-table" id="ablation-table">
@@ -594,7 +601,7 @@
                 <th class="num">全期勝率</th>
                 <th class="num">樣本外勝率 (OOS)</th>
                 <th class="num">獲利因子 (PF)</th>
-                <th class="num">累計報酬</th>
+                <th class="num">年化報酬 (CAGR)</th>
                 <th class="num">最大回撤 (MDD)</th>
               </tr>
             </thead>
@@ -677,8 +684,8 @@
               <strong class="summary-value mono text-gold" id="bt-custom-pf">0.00</strong>
             </div>
             <div class="summary-cell">
-              <span class="summary-label">累計報酬</span>
-              <strong class="summary-value mono" id="bt-custom-ret">0%</strong>
+              <span class="summary-label">年化報酬 (CAGR)</span>
+              <strong class="summary-value mono" id="bt-custom-ret">0%/年</strong>
             </div>
             <div class="summary-cell">
               <span class="summary-label">最大回撤 (MDD)</span>

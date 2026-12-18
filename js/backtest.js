@@ -26,18 +26,23 @@ function normalRand(rng) {
   return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
 }
 
-export function generateTaiwanMarketDataset(days = 750, seed = 202603) {
+export function generateTaiwanMarketDataset(days = 2500, seed = 202603) {
   const rng = mulberry32(seed);
 
+  // 可無限延展的台股多空大循環模型（每 625 交易日 ≈ 2.5 年完成一輪完整多空循環，支援 3/5/10/15 年）
   const regimeAt = (d) => {
-    if (d < 90) return { name: '築底整理', drift: 0.0003, vol: 0.009 };
-    if (d < 240) return { name: '多頭主升', drift: 0.0014, vol: 0.010 };
-    if (d < 340) return { name: '高檔震盪', drift: 0.0000, vol: 0.013 };
-    if (d < 430) return { name: '空頭急殺', drift: -0.0020, vol: 0.016 };
-    if (d < 500) return { name: '反彈築底', drift: 0.0008, vol: 0.011 };
-    if (d < 610) return { name: '樣本外多頭', drift: 0.0012, vol: 0.0105 };
-    if (d < 675) return { name: '樣本外修正', drift: -0.0016, vol: 0.015 };
-    return { name: '樣本外再攻', drift: 0.0010, vol: 0.011 };
+    const cycleIdx = Math.floor(d / 625);
+    const pos = d % 625;
+    // 每輪循環微調波動與事件衝擊（例如納入深跌空頭年與超強主升年）
+    const bearExtra = cycleIdx % 2 === 1 ? -0.0005 : 0;
+    const bullExtra = cycleIdx % 3 === 2 ? 0.00025 : 0;
+
+    if (pos < 85) return { name: '築底整理', drift: 0.0002, vol: 0.0095 };
+    if (pos < 245) return { name: '多頭主升', drift: 0.0012 + bullExtra, vol: 0.0102 };
+    if (pos < 345) return { name: '高檔震盪', drift: 0.0000, vol: 0.0132 };
+    if (pos < 435) return { name: '空頭急殺', drift: -0.0019 + bearExtra, vol: 0.0165 };
+    if (pos < 515) return { name: '反彈修正', drift: 0.0005, vol: 0.0118 };
+    return { name: '波段再攻', drift: 0.0009, vol: 0.0108 };
   };
 
   const market = [];
@@ -378,6 +383,9 @@ export function runStrategyBacktest(dataset, cfg, startDay = 60, endDay = 748) {
   const grossLoss = Math.abs(losses.reduce((a, t) => a + t.netRetPct, 0));
   const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : grossProfit > 0 ? 9.99 : 0;
   const expectancy = totalTrades ? trades.reduce((a, t) => a + t.netRetPct, 0) / totalTrades : 0;
+  const years = Math.max(0.25, (endDay - startDay) / 250);
+  const cagr = equity > 0 ? (Math.pow(equity / 100, 1 / years) - 1) * 100 : -100;
+  const calmar = maxDrawdown > 0 ? cagr / maxDrawdown : cagr > 0 ? 9.99 : 0;
 
   return {
     id: cfg.id,
@@ -389,6 +397,8 @@ export function runStrategyBacktest(dataset, cfg, startDay = 60, endDay = 748) {
     avgLoss: Number(avgLoss.toFixed(2)),
     profitFactor: Number(profitFactor.toFixed(2)),
     expectancy: Number(expectancy.toFixed(2)),
+    cagr: Number(cagr.toFixed(1)),
+    calmar: Number(calmar.toFixed(2)),
     totalReturnPct: Number((equity - 100).toFixed(1)),
     maxDrawdown: Number(maxDrawdown.toFixed(1)),
     dailyEquity,
