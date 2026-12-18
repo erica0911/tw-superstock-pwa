@@ -7,8 +7,15 @@ import {
   renderSparklineSVG,
   renderDetailPriceChartSVG,
   renderGaugeSVG,
-  renderRadarSVG
+  renderRadarSVG,
+  renderEquityCurveSVG
 } from './charts.js';
+import {
+  generateTaiwanMarketDataset,
+  runStrategyBacktest,
+  runRealCsvBacktest,
+  STRATEGY_VERSIONS
+} from './backtest.js';
 
 const STORAGE_KEYS = {
   stocks: 'tw_superstock_stocks_v1',
@@ -34,8 +41,11 @@ const state = {
     search: '',
     sector: 'all',
     grade: 'all',
-    sortBy: 'score'
+    sortBy: 'score',
+    sniperOnly: false
   },
+  backtestSeed: 202603,
+  backtestDataset: null,
   drawerCode: null,
   deferredInstallPrompt: null
 };
@@ -129,7 +139,7 @@ function applyTheme(theme) {
 
 // ==================== View Routing ====================
 function switchView(viewName) {
-  const validViews = ['screener', 'analyzer', 'calculator', 'watchlist'];
+  const validViews = ['screener', 'analyzer', 'backtest', 'calculator', 'watchlist'];
   const target = validViews.includes(viewName) ? viewName : 'screener';
   state.view = target;
 
@@ -148,6 +158,7 @@ function switchView(viewName) {
   if (target === 'watchlist') renderWatchlist();
   if (target === 'analyzer') runAnalyzer();
   if (target === 'calculator') runCalculator();
+  if (target === 'backtest') renderBacktestLab();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -237,6 +248,7 @@ function renderScreener() {
     if (state.filters.grade === 'S' && evalResult.totalScore < 85) return false;
     if (state.filters.grade === 'A' && evalResult.totalScore < 75) return false;
     if (state.filters.grade === 'B' && evalResult.totalScore < 65) return false;
+    if (state.filters.sniperOnly && !evalResult.isSniperQualified) return false;
     return true;
   });
 
@@ -284,6 +296,7 @@ function renderScreener() {
       const priceColor = isUp ? 'text-up' : isDown ? 'text-down' : '';
       const revClass = stock.revYoY >= 20 ? 'text-up' : stock.revYoY < 0 ? 'text-down' : '';
       const { fundamental, chips, technical } = evalResult.pillarScores;
+      const sniperBadge = evalResult.isSniperQualified ? '<span class="sniper-tag">V5狙擊</span>' : '';
 
       return `
         <tr data-code="${escapeHTML(stock.code)}">
@@ -300,6 +313,7 @@ function renderScreener() {
               <div class="stock-name-row">
                 <span class="stock-code">${escapeHTML(stock.code)}</span>
                 <span class="stock-name">${escapeHTML(stock.name)}</span>
+                ${sniperBadge}
               </div>
               <span class="stock-sector">${escapeHTML(stock.sector)}</span>
             </div>
@@ -1040,6 +1054,77 @@ function bindEvents() {
     showToast(`已新增 ${code} ${name} 至選股雷達`);
   });
 
+  // V5 Sniper-only filter button
+  const sniperBtn = document.getElementById('btn-sniper-only');
+  if (sniperBtn) {
+    sniperBtn.addEventListener('click', () => {
+      state.filters.sniperOnly = !state.filters.sniperOnly;
+      sniperBtn.classList.toggle('active', state.filters.sniperOnly);
+      sniperBtn.setAttribute('aria-pressed', String(state.filters.sniperOnly));
+      renderScreener();
+    });
+  }
+
+  // Backtest Lab sandbox controls
+  const btInputs = [
+    'bt-min-score', 'bt-max-bias', 'bt-stop', 'bt-partial', 'bt-hold',
+    'bt-use-market', 'bt-use-rs', 'bt-use-antichase', 'bt-use-ma20exit'
+  ];
+  btInputs.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => renderBacktestLab(true));
+    el.addEventListener('change', () => renderBacktestLab(true));
+  });
+
+  const rerunSeedBtn = document.getElementById('btn-rerun-seed');
+  if (rerunSeedBtn) {
+    rerunSeedBtn.addEventListener('click', () => {
+      state.backtestSeed += 1;
+      state.backtestDataset = null;
+      renderBacktestLab();
+      showToast(`已切換至市場情境種子 #${state.backtestSeed} 重新回測`);
+    });
+  }
+
+  const csvInput = document.getElementById('input-csv-backtest');
+  if (csvInput) {
+    csvInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const cfg = getCustomBacktestConfig();
+      const res = runRealCsvBacktest(text, cfg);
+      const box = document.getElementById('csv-result-box');
+      const title = document.getElementById('csv-result-title');
+      const body = document.getElementById('csv-result-body');
+
+      if (!res.ok) {
+        showToast(res.reason);
+      } else {
+        title.textContent = `真實歷史 CSV 回測結果：${file.name}（${res.dateRange}，共 ${res.barCount} 交易日）`;
+        body.innerHTML = `
+          <div class="summary-strip" style="margin-bottom:10px;">
+            <div class="summary-cell"><span class="summary-label">交易次數</span><strong class="summary-value mono">${res.totalTrades}</strong></div>
+            <div class="summary-cell"><span class="summary-label">勝率</span><strong class="summary-value mono text-up">${res.winRate}%</strong></div>
+            <div class="summary-cell"><span class="summary-label">獲利因子 (PF)</span><strong class="summary-value mono text-gold">${res.profitFactor}</strong></div>
+            <div class="summary-cell"><span class="summary-label">累計報酬 / MDD</span><strong class="summary-value mono">${res.totalReturnPct >= 0 ? '+' : ''}${res.totalReturnPct}% / -${res.maxDrawdown}%</strong></div>
+          </div>
+        `;
+        box.classList.remove('hidden');
+        showToast(`已完成 ${file.name} 真實日 K 回測（共 ${res.totalTrades} 筆交易）`);
+      }
+      e.target.value = '';
+    });
+  }
+
+  const closeCsvBtn = document.getElementById('btn-close-csv');
+  if (closeCsvBtn) {
+    closeCsvBtn.addEventListener('click', () => {
+      document.getElementById('csv-result-box').classList.add('hidden');
+    });
+  }
+
   // Escape key closes modals & drawer
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -1047,6 +1132,110 @@ function bindEvents() {
       closeModals();
     }
   });
+}
+
+// ==================== Backtest Lab View ====================
+function getCustomBacktestConfig() {
+  return {
+    id: 'custom',
+    name: '自訂沙盒策略',
+    desc: '使用者自訂參數',
+    minScore: parseInt(document.getElementById('bt-min-score')?.value, 10) || 80,
+    maxBias20: parseFloat(document.getElementById('bt-max-bias')?.value) || 11,
+    stopLossPct: parseFloat(document.getElementById('bt-stop')?.value) || 8,
+    partialTriggerPct: parseFloat(document.getElementById('bt-partial')?.value) || 0,
+    trailingDropPct: 10,
+    maxHoldDays: parseInt(document.getElementById('bt-hold')?.value, 10) || 30,
+    useMarketFilter: Boolean(document.getElementById('bt-use-market')?.checked),
+    useRS: Boolean(document.getElementById('bt-use-rs')?.checked),
+    useAntiChaseFilter: Boolean(document.getElementById('bt-use-antichase')?.checked),
+    ma20Exit: Boolean(document.getElementById('bt-use-ma20exit')?.checked),
+    minFundamental: 60,
+    minChips: 65,
+    minTechnical: 60,
+    minTrustDays: 3,
+    maxPositions: 5
+  };
+}
+
+function renderBacktestLab(customOnly = false) {
+  if (!state.backtestDataset) {
+    state.backtestDataset = generateTaiwanMarketDataset(750, state.backtestSeed);
+  }
+  const ds = state.backtestDataset;
+  const seedLabel = document.getElementById('bt-seed-label');
+  if (seedLabel) seedLabel.textContent = `情境種子 #${state.backtestSeed}（750 交易日 × 18 檔）`;
+
+  const vResults = STRATEGY_VERSIONS.map((v) => ({
+    full: runStrategyBacktest(ds, v, 60, 748),
+    oos: runStrategyBacktest(ds, v, 500, 748)
+  }));
+
+  if (!customOnly) {
+    const tbody = document.getElementById('ablation-tbody');
+    if (tbody) {
+      tbody.innerHTML = vResults
+        .map(({ full, oos }, idx) => {
+          const isBest = idx === vResults.length - 1;
+          return `
+            <tr class="${isBest ? 'row-highlight' : ''}">
+              <td>
+                <strong>${escapeHTML(full.name)}</strong>
+                <span class="bt-version-desc">${escapeHTML(full.desc)}</span>
+              </td>
+              <td class="num mono">${full.totalTrades}</td>
+              <td class="num mono ${full.winRate >= 70 ? 'text-up' : ''}"><strong>${full.winRate.toFixed(1)}%</strong></td>
+              <td class="num mono ${oos.winRate >= 70 ? 'text-up' : ''}">${oos.winRate.toFixed(1)}% <span class="bt-version-desc">(${oos.totalTrades}筆)</span></td>
+              <td class="num mono text-gold"><strong>${full.profitFactor.toFixed(2)}</strong></td>
+              <td class="num mono ${full.totalReturnPct >= 0 ? 'text-up' : 'text-down'}">${full.totalReturnPct >= 0 ? '+' : ''}${full.totalReturnPct.toFixed(1)}%</td>
+              <td class="num mono text-down">-${full.maxDrawdown.toFixed(1)}%</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+  }
+
+  // Custom sandbox run
+  const customCfg = getCustomBacktestConfig();
+  const customRes = runStrategyBacktest(ds, customCfg, 60, 748);
+
+  document.getElementById('bt-custom-wr').textContent = `${customRes.winRate.toFixed(1)}%`;
+  document.getElementById('bt-custom-pf').textContent = customRes.profitFactor.toFixed(2);
+  document.getElementById('bt-custom-ret').textContent = `${customRes.totalReturnPct >= 0 ? '+' : ''}${customRes.totalReturnPct.toFixed(1)}%`;
+  document.getElementById('bt-custom-mdd').textContent = `-${customRes.maxDrawdown.toFixed(1)}%`;
+
+  // Render equity curve comparison (V1 vs V5 vs Custom)
+  const v1 = vResults[0].full;
+  const v5 = vResults[vResults.length - 1].full;
+  document.getElementById('bt-equity-chart').innerHTML = renderEquityCurveSVG(
+    [
+      { label: 'V1 基準版', data: v1.dailyEquity, color: 'var(--ink-muted)', strokeWidth: 1.6, dashed: true },
+      { label: 'V5 終極狙擊版', data: v5.dailyEquity, color: 'var(--up)', strokeWidth: 2.3 },
+      { label: '自訂沙盒', data: customRes.dailyEquity, color: 'var(--gold)', strokeWidth: 1.9 }
+    ],
+    500
+  );
+
+  // Recent 12 trades table
+  const tradesTbody = document.getElementById('bt-trades-tbody');
+  if (tradesTbody) {
+    const recent = customRes.trades.slice(-12).reverse();
+    tradesTbody.innerHTML = recent.length
+      ? recent
+          .map(
+            (t) => `
+          <tr>
+            <td><strong>${escapeHTML(t.code)}</strong> ${escapeHTML(t.name)}</td>
+            <td class="num mono">${t.entryPrice} → ${t.exitPrice}</td>
+            <td class="num mono ${t.win ? 'text-up' : 'text-down'}">${t.netRetPct >= 0 ? '+' : ''}${t.netRetPct.toFixed(1)}%</td>
+            <td>${escapeHTML(t.exitReason)}</td>
+          </tr>
+        `
+          )
+          .join('')
+      : `<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);">目前條件過嚴，查無交易紀錄</td></tr>`;
+  }
 }
 
 // ==================== Bootstrap ====================

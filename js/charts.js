@@ -173,3 +173,76 @@ export function renderRadarSVG(axes = []) {
     </svg>
   `;
 }
+
+/**
+ * 多策略淨值曲線對比圖 (V1 基準版 vs V5 終極狙擊版 vs 自訂沙盒)
+ */
+export function renderEquityCurveSVG(seriesList = [], oosSplitDay = 500) {
+  if (!seriesList.length || !seriesList[0].data.length) return '';
+  const w = 680;
+  const h = 230;
+  const padL = 44;
+  const padR = 16;
+  const padT = 16;
+  const padB = 28;
+
+  const allEquities = seriesList.flatMap((s) => s.data.map((p) => p.equity));
+  const minY = Math.min(90, ...allEquities);
+  const maxY = Math.max(115, ...allEquities);
+  const rangeY = maxY - minY || 1;
+
+  const days = seriesList[0].data.map((p) => p.day);
+  const minX = days[0];
+  const maxX = days[days.length - 1];
+  const rangeX = maxX - minX || 1;
+
+  const toX = (day) => padL + ((day - minX) / rangeX) * (w - padL - padR);
+  const toY = (eq) => h - padB - ((eq - minY) / rangeY) * (h - padT - padB);
+
+  // Horizontal grid lines
+  const yTicks = 4;
+  const gridLines = Array.from({ length: yTicks + 1 }, (_, i) => {
+    const val = minY + (rangeY * i) / yTicks;
+    const y = toY(val);
+    return `
+      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${i === 0 ? '' : '3 3'}" />
+      <text x="${padL - 8}" y="${y.toFixed(1)}" text-anchor="end" dominant-baseline="central" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">${Math.round(val)}</text>
+    `;
+  }).join('');
+
+  // In-Sample / Out-of-Sample vertical divider
+  const splitX = toX(oosSplitDay);
+  const splitMarker = oosSplitDay > minX && oosSplitDay < maxX
+    ? `
+      <line x1="${splitX.toFixed(1)}" y1="${padT}" x2="${splitX.toFixed(1)}" y2="${h - padB}" stroke="var(--gold)" stroke-width="1.2" stroke-dasharray="4 3" />
+      <text x="${(splitX + 6).toFixed(1)}" y="${padT + 10}" fill="var(--gold)" font-size="10" font-weight="600">樣本外驗證區 (OOS) →</text>
+    `
+    : '';
+
+  // Base 100 line
+  const y100 = toY(100);
+  const baseLine = `<line x1="${padL}" y1="${y100.toFixed(1)}" x2="${w - padR}" y2="${y100.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" />`;
+
+  // Downsample points for crisp SVG rendering
+  const polylines = seriesList.map((s) => {
+    const step = Math.max(1, Math.floor(s.data.length / 180));
+    const pts = [];
+    for (let i = 0; i < s.data.length; i += step) {
+      pts.push(`${toX(s.data[i].day).toFixed(1)},${toY(s.data[i].equity).toFixed(1)}`);
+    }
+    const last = s.data[s.data.length - 1];
+    pts.push(`${toX(last.day).toFixed(1)},${toY(last.equity).toFixed(1)}`);
+    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.strokeWidth || 2}" stroke-dasharray="${s.dashed ? '5 3' : ''}" stroke-linecap="round" stroke-linejoin="round" />`;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="多策略淨值曲線對比圖">
+      ${gridLines}
+      ${baseLine}
+      ${splitMarker}
+      ${polylines}
+      <text x="${padL}" y="${h - 8}" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">Day ${minX}</text>
+      <text x="${w - padR}" y="${h - 8}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">Day ${maxX} (淨值基準=100)</text>
+    </svg>
+  `;
+}

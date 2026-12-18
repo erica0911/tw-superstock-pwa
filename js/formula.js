@@ -274,6 +274,32 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     }
   ];
 
+  // V5 回測驗證高勝率狙擊檢核 (4 大防線)
+  const sniperChecks = [
+    {
+      key: 'balance',
+      label: '三維均衡共振 (基≥60 / 籌≥65 / 技≥60)',
+      pass: fundamentalScore >= 60 && chipsScore >= 65 && technicalScore >= 60
+    },
+    {
+      key: 'trust',
+      label: '投信連續買超確認 (≥3日)',
+      pass: stock.trustBuyDays >= 3
+    },
+    {
+      key: 'bias',
+      label: '乖離防追高安全區 (0% ~ 11%)',
+      pass: stock.bias20 >= 0 && stock.bias20 <= 11
+    },
+    {
+      key: 'trend',
+      label: '多頭均線結構 (站上月線)',
+      pass: stock.maAlign === 'bullish_all' || stock.maAlign === 'bullish_short'
+    }
+  ];
+  const sniperPassCount = sniperChecks.filter((c) => c.pass).length;
+  const isSniperQualified = totalScore >= 80 && sniperPassCount === sniperChecks.length;
+
   return {
     totalScore,
     grade,
@@ -284,7 +310,10 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
       technical: technicalScore
     },
     radarAxes,
-    factors
+    factors,
+    sniperChecks,
+    sniperPassCount,
+    isSniperQualified
   };
 }
 

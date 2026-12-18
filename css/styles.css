@@ -1465,3 +1465,105 @@ body {
     justify-content: center;
   }
 }
+
+/* ==================== BACKTEST LAB & V5 SNIPER BADGE ==================== */
+.chip-sniper {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
+}
+.chip-sniper.active {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #FFFFFF;
+}
+
+.sniper-tag {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--up);
+  background: var(--up-bg);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+.method-note {
+  padding: 13px 16px;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+.method-note code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: var(--bg-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.panel-header-bar {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.curve-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+  flex-wrap: wrap;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.bt-toggles {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.bt-kpi-strip {
+  grid-template-columns: repeat(2, 1fr);
+  margin-bottom: 10px;
+}
+.bt-kpi-strip .summary-cell:nth-child(2) {
+  border-right: none;
+}
+.bt-kpi-strip .summary-cell:nth-child(1),
+.bt-kpi-strip .summary-cell:nth-child(2) {
+  border-bottom: 1px solid var(--border);
+}
+
+.compact-table th,
+.compact-table td {
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+
+.bt-version-desc {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.row-highlight {
+  background: var(--up-bg);
+}
+

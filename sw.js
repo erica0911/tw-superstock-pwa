@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-superstock-pwa-v1.0.0';
+const CACHE_NAME = 'tw-superstock-pwa-v1.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   './js/data.js',
   './js/formula.js',
   './js/charts.js',
+  './js/backtest.js',
   './icons/favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',

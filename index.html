@@ -39,6 +39,7 @@
       <nav class="desktop-nav" aria-label="主導覽選單">
         <button class="nav-btn active" data-view="screener" id="nav-screener">選股雷達</button>
         <button class="nav-btn" data-view="analyzer" id="nav-analyzer">個股診斷</button>
+        <button class="nav-btn" data-view="backtest" id="nav-backtest">回測實驗室</button>
         <button class="nav-btn" data-view="calculator" id="nav-calculator">風控計算</button>
         <button class="nav-btn" data-view="watchlist" id="nav-watchlist">
           自選追蹤
@@ -123,6 +124,7 @@
             <button class="chip-btn" data-preset="institutional" id="preset-institutional">投信認養</button>
             <button class="chip-btn" data-preset="revenue" id="preset-revenue">營收爆發</button>
             <button class="chip-btn" data-preset="breakout" id="preset-breakout">帶量突破</button>
+            <button class="chip-btn chip-sniper" id="btn-sniper-only" aria-pressed="false">僅看 V5 狙擊合格</button>
           </div>
 
           <div class="weight-sliders">
@@ -546,6 +548,161 @@
         <button class="btn-primary btn-sm" id="btn-go-screener">前往選股雷達</button>
       </div>
     </section>
+
+    <!-- ==================== VIEW 5: BACKTEST LAB ==================== -->
+    <section id="view-backtest" class="view" aria-labelledby="backtest-heading">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">杜絕未來函數 ・ 納入台股真實稅費滑價 (0.62%/筆) ・ 樣本內外驗證</p>
+          <h2 id="backtest-heading" class="page-title">必勝方程式回測與勝率實驗室</h2>
+        </div>
+        <div class="market-meta">
+          <label class="btn-secondary btn-sm file-label" title="上傳 Yahoo Finance 或券商匯出的台股日 K CSV (Date,Open,High,Low,Close,Volume)">
+            上傳真實台股 CSV 回測
+            <input type="file" id="input-csv-backtest" accept=".csv,text/csv" class="sr-only" />
+          </label>
+          <button class="btn-secondary btn-sm" id="btn-rerun-seed">切換市場情境重測</button>
+        </div>
+      </div>
+
+      <!-- Honest Methodology Banner -->
+      <div class="panel method-note">
+        <strong>回測方法論說明：</strong>內建 750 交易日（約 3 年）× 18 檔台股多空盤勢情境（前 500 日樣本內訓練、後 250 日樣本外驗證），嚴格採「收盤出訊號 → 隔日開盤進場」並扣除手續費、0.3% 證交稅與滑價。亦可點擊右上角「上傳真實台股 CSV 回測」或執行專案內 <code>backtest/fetch_real_twse_backtest.py</code> 以真實歷史股價驗證。
+      </div>
+
+      <!-- Real CSV Backtest Result Box (hidden until uploaded) -->
+      <div id="csv-result-box" class="panel form-panel hidden" style="margin-bottom:16px;">
+        <div class="page-head" style="margin-bottom:10px;">
+          <h3 class="section-title" style="margin:0;border:none;padding:0;" id="csv-result-title">真實台股 CSV 回測結果</h3>
+          <button type="button" class="btn-secondary btn-sm" id="btn-close-csv">關閉</button>
+        </div>
+        <div id="csv-result-body"></div>
+      </div>
+
+      <!-- V1 -> V5 Ablation Comparison Table -->
+      <div class="panel table-panel" style="margin-bottom:16px;">
+        <div class="panel-header-bar">
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">V1 → V5 勝率優化消融實驗對照表</h3>
+          <span class="meta-item" id="bt-seed-label">情境種子 #202603</span>
+        </div>
+        <div class="table-scroll">
+          <table class="stock-table" id="ablation-table">
+            <thead>
+              <tr>
+                <th>策略版本與勝率優化機制</th>
+                <th class="num">交易數</th>
+                <th class="num">全期勝率</th>
+                <th class="num">樣本外勝率 (OOS)</th>
+                <th class="num">獲利因子 (PF)</th>
+                <th class="num">累計報酬</th>
+                <th class="num">最大回撤 (MDD)</th>
+              </tr>
+            </thead>
+            <tbody id="ablation-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Equity Curve Comparison -->
+      <div class="panel form-panel" style="margin-bottom:16px;">
+        <div class="panel-header-bar" style="padding:0 0 10px;border:none;">
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">多策略淨值曲線對比（基準 = 100）</h3>
+          <div class="curve-legend">
+            <span><i class="legend-dot" style="background:var(--ink-muted)"></i>V1 基準版</span>
+            <span><i class="legend-dot" style="background:var(--up)"></i>V5 終極狙擊版</span>
+            <span><i class="legend-dot" style="background:var(--gold)"></i>自訂沙盒</span>
+          </div>
+        </div>
+        <div id="bt-equity-chart"></div>
+      </div>
+
+      <!-- Interactive Parameter Sandbox + Trade Log -->
+      <div class="calc-grid">
+        <div class="panel form-panel">
+          <h3 class="section-title">自訂參數勝率沙盒（即時重算）</h3>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="bt-min-score">進場總分門檻</label>
+              <input type="number" id="bt-min-score" value="80" min="60" max="95" step="2" />
+            </div>
+            <div class="field">
+              <label for="bt-max-bias">20日乖離上限 (%)</label>
+              <input type="number" id="bt-max-bias" value="11" min="5" max="25" step="1" />
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="field">
+              <label for="bt-stop">防守停損 (%)</label>
+              <input type="number" id="bt-stop" value="8" min="4" max="15" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="bt-partial">分批出半門檻 (%)</label>
+              <input type="number" id="bt-partial" value="9" min="0" max="20" step="1" />
+            </div>
+            <div class="field">
+              <label for="bt-hold">最大持有天數</label>
+              <input type="number" id="bt-hold" value="30" min="10" max="60" step="5" />
+            </div>
+          </div>
+
+          <div class="bt-toggles">
+            <label class="check-item">
+              <input type="checkbox" id="bt-use-market" checked />
+              <span>啟用大盤多頭濾網（加權指數 &gt; 20MA 才進場）</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="bt-use-rs" checked />
+              <span>啟用相對強度 RS 濾網（近 20 日跑贏大盤）</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="bt-use-antichase" checked />
+              <span>啟用防追高與爆量長上影避雷針濾網</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="bt-use-ma20exit" checked />
+              <span>分批鎖利後餘下部位沿月線 (20MA) 移動停利</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel calc-output-panel">
+          <h3 class="section-title">自訂沙盒實測績效</h3>
+          <div class="summary-strip bt-kpi-strip">
+            <div class="summary-cell">
+              <span class="summary-label">勝率 (Win Rate)</span>
+              <strong class="summary-value mono text-up" id="bt-custom-wr">0%</strong>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">獲利因子 (PF)</span>
+              <strong class="summary-value mono text-gold" id="bt-custom-pf">0.00</strong>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">累計報酬</span>
+              <strong class="summary-value mono" id="bt-custom-ret">0%</strong>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">最大回撤 (MDD)</span>
+              <strong class="summary-value mono text-down" id="bt-custom-mdd">0%</strong>
+            </div>
+          </div>
+
+          <h4 class="sub-heading" style="margin-top:14px;">近期交易紀錄（最近 12 筆）</h4>
+          <div class="table-scroll" style="max-height:240px;">
+            <table class="stock-table compact-table">
+              <thead>
+                <tr>
+                  <th>標的</th>
+                  <th class="num">進 / 出場</th>
+                  <th class="num">淨報酬</th>
+                  <th>出場原因</th>
+                </tr>
+              </thead>
+              <tbody id="bt-trades-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Mobile Bottom Navigation (PWA Native Feel) -->
@@ -563,6 +720,12 @@
         <path d="m19 9-5 5-4-4-3 3" />
       </svg>
       <span>診斷</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="backtest">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+      </svg>
+      <span>回測</span>
     </button>
     <button class="mobile-nav-btn" data-view="calculator">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
