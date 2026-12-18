@@ -1,0 +1,38 @@
+name: Daily TWSE Post-Market V5 Picks Update
+
+on:
+  schedule:
+    # 每週一至週五 UTC 08:30 = 台灣時間 16:30（台股盤後且證交所公布三大法人後）
+    - cron: "30 8 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-daily-picks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch post-market TWSE & Yahoo data and compute V5 picks
+        run: python3 scripts/update_daily_picks.py
+
+      - name: Commit and push updated daily_picks.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily_picks.json
+          if git diff --staged --quiet; then
+            echo "No changes to daily_picks.json today."
+          else
+            TW_DATE=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
+            git commit -m "chore(data): 自動更新 ${TW_DATE} 台股盤後 V5 飆股推薦名單"
+            git push
+          fi

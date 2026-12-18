@@ -1,0 +1,70 @@
+{
+  "updatedAt": "2026-12-18 16:30 TST（初始範例，待排程首次更新）",
+  "source": "GitHub Actions 每日盤後自動排程（TWSE OpenAPI + T86 籌碼 + Yahoo Finance 日K）",
+  "market": {
+    "close": 23150.0,
+    "ma20": 22780.0,
+    "ret20Pct": 2.45,
+    "bullish": true,
+    "statusText": "大盤站上月線 (20MA) — 多頭濾網通過，可依 V5 紀律布局（等待 GitHub Actions 首次同步最新指數）"
+  },
+  "v5TopPicks": [
+    {
+      "code": "6782",
+      "name": "視陽",
+      "sector": "生技隱形眼鏡",
+      "price": 340.0,
+      "changePct": 1.34,
+      "score": 93,
+      "sniperQualified": true,
+      "revYoY": 55.6,
+      "trustBuyDays": 5
+    },
+    {
+      "code": "2059",
+      "name": "川湖",
+      "sector": "AI 伺服器導軌",
+      "price": 1485.0,
+      "changePct": 3.85,
+      "score": 98,
+      "sniperQualified": true,
+      "revYoY": 64.2,
+      "trustBuyDays": 9
+    },
+    {
+      "code": "3017",
+      "name": "奇鋐",
+      "sector": "AI 散熱模組",
+      "price": 685.0,
+      "changePct": 4.58,
+      "score": 97,
+      "sniperQualified": true,
+      "revYoY": 42.5,
+      "trustBuyDays": 7
+    }
+  ],
+  "stocks": [
+    {
+      "code": "6782",
+      "name": "視陽",
+      "sector": "生技隱形眼鏡",
+      "price": 340.0,
+      "changePct": 1.34,
+      "revYoY": 55.6,
+      "epsYoY": 48.0,
+      "gmDelta": 1.5,
+      "pe": 18.3,
+      "trustBuyDays": 5,
+      "instNet5d": 1240,
+      "bigHolderDelta": 1.15,
+      "marginRatio": 8.2,
+      "maAlign": "bullish_all",
+      "volRatio": 1.68,
+      "bias20": 6.2,
+      "momentum": "golden_strong",
+      "ret20Pct": 14.8,
+      "rsBeatMarket": true,
+      "history": [288, 292, 296, 295, 301, 305, 303, 308, 312, 315, 318, 322, 320, 326, 331, 328, 333, 336, 335.5, 340]
+    }
+  ]
+}

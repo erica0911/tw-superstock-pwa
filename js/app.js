@@ -1257,6 +1257,75 @@ function renderBacktestLab(customOnly = false) {
   }
 }
 
+// ==================== Daily Auto-Updated V5 Picks Loader ====================
+async function loadDailyPicks() {
+  const regimeText = document.getElementById('market-regime-text');
+  const regimeDot = document.getElementById('market-regime-dot');
+  const updatedEl = document.getElementById('daily-updated-at');
+  const chipsWrap = document.getElementById('daily-top-chips');
+
+  try {
+    const res = await fetch(`./data/daily_picks.json?t=${Math.floor(Date.now() / 60000)}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    // 1. 更新大盤多頭濾網燈號
+    if (data.market && regimeText && regimeDot) {
+      regimeText.textContent = data.market.statusText || '大盤多頭濾網已就緒';
+      regimeDot.classList.toggle('bear', data.market.bullish === false);
+    }
+    if (data.updatedAt && updatedEl) {
+      updatedEl.textContent = `盤後更新：${data.updatedAt}`;
+      const srcLabel = document.getElementById('data-source-label');
+      if (srcLabel) srcLabel.textContent = `每日自動排程（${data.updatedAt}）`;
+    }
+
+    // 2. 合併自動抓取的最新個股報價與籌碼（保留使用者自訂的新增標的）
+    if (Array.isArray(data.stocks) && data.stocks.length > 0) {
+      const mergedMap = new Map(state.stocks.map((s) => [s.code, s]));
+      for (const fresh of data.stocks) {
+        if (fresh && fresh.code) {
+          mergedMap.set(fresh.code, fresh);
+        }
+      }
+      state.stocks = Array.from(mergedMap.values());
+      saveJSON(STORAGE_KEYS.stocks, state.stocks);
+      populateSectorFilter();
+      populateAnalyzerPresetSelect();
+      renderScreener();
+      if (state.view === 'watchlist') renderWatchlist();
+    }
+
+    // 3. 渲染今日 V5 精選推薦點擊標籤
+    if (chipsWrap) {
+      const picks = Array.isArray(data.v5TopPicks) && data.v5TopPicks.length > 0
+        ? data.v5TopPicks
+        : state.stocks
+            .map((s) => ({ ...s, ...evaluateStock(s, state.weights) }))
+            .sort((a, b) => b.totalScore - a.totalScore)
+            .slice(0, 5)
+            .map((x) => ({ code: x.code, name: x.name, score: x.totalScore }));
+
+      chipsWrap.innerHTML = picks
+        .map(
+          (p) => `
+          <button type="button" class="pick-chip" data-pick-code="${escapeHTML(p.code)}">
+            <span>${escapeHTML(p.code)} ${escapeHTML(p.name)}</span>
+            <span class="pick-score">${p.score}分</span>
+          </button>
+        `
+        )
+        .join('');
+
+      chipsWrap.querySelectorAll('[data-pick-code]').forEach((btn) => {
+        btn.addEventListener('click', () => openStockDrawer(btn.dataset.pickCode));
+      });
+    }
+  } catch {
+    if (regimeText) regimeText.textContent = '離線模式：顯示本機快取標的與 V5 評分';
+  }
+}
+
 // ==================== Bootstrap ====================
 function init() {
   initTheme();
@@ -1270,6 +1339,7 @@ function init() {
   initChecklist();
   bindEvents();
   initPWA();
+  loadDailyPicks();
 
   const initialHash = window.location.hash.replace('#', '');
   if (initialHash) {
