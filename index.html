@@ -38,6 +38,7 @@
 
       <nav class="desktop-nav" aria-label="主導覽選單">
         <button class="nav-btn active" data-view="screener" id="nav-screener">選股雷達</button>
+        <button class="nav-btn" data-view="rotation" id="nav-rotation">資金輪動</button>
         <button class="nav-btn" data-view="analyzer" id="nav-analyzer">個股診斷</button>
         <button class="nav-btn" data-view="backtest" id="nav-backtest">回測實驗室</button>
         <button class="nav-btn" data-view="calculator" id="nav-calculator">風控計算</button>
@@ -725,6 +726,81 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== VIEW 6: CAPITAL ROTATION RADAR ==================== -->
+    <section id="view-rotation" class="view" aria-labelledby="rotation-heading">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">全市場上市股盤後掃描 ・ 12 大主流板塊 RRG 四象限 ・ 動態黑馬發掘</p>
+          <h2 id="rotation-heading" class="page-title">台股資金輪動趨勢雷達</h2>
+        </div>
+        <div class="market-meta">
+          <span class="meta-item mono" id="rotation-updated-at">每日 16:30 自動更新</span>
+        </div>
+      </div>
+
+      <!-- 4-Quadrant Summary KPI Strip -->
+      <div class="summary-strip" aria-label="資金輪動總覽">
+        <div class="summary-cell">
+          <span class="summary-label">領漲主升族群</span>
+          <strong class="summary-value mono text-up" id="rot-leading-count">0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">資金切入（提早卡位）</span>
+          <strong class="summary-value mono text-gold" id="rot-improving-count">0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">高檔調節族群</span>
+          <strong class="summary-value mono" id="rot-weakening-count">0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">資金流出（弱勢避開）</span>
+          <strong class="summary-value mono text-down" id="rot-lagging-count">0</strong>
+        </div>
+      </div>
+
+      <!-- RRG 4-Quadrant Chart -->
+      <div class="panel form-panel" style="margin-bottom:16px;">
+        <div class="panel-header-bar" style="padding:0 0 10px;border:none;">
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">台股 12 大主流族群資金輪動四象限圖（氣泡大小＝成交值佔比）</h3>
+          <span class="meta-item">建議優先布局「資金切入」與「領漲主升」族群</span>
+        </div>
+        <div id="rotation-rrg-chart"></div>
+      </div>
+
+      <!-- Dynamic Dark Horses discovered from full market -->
+      <div class="panel form-panel" style="margin-bottom:16px;">
+        <div class="panel-header-bar" style="padding:0 0 12px;border:none;">
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">全市場每日動態黑馬掃描（營收爆發 × 法人買超 × 資金輪動）</h3>
+          <span class="meta-item">自動從 1,000+ 檔上市股撈出輪動新星</span>
+        </div>
+        <div id="dark-horse-grid" class="watchlist-grid"></div>
+      </div>
+
+      <!-- 12-Sector Money Flow Ranking Table -->
+      <div class="panel table-panel">
+        <div class="panel-header-bar">
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">12 大主流族群資金流向排行</h3>
+          <span class="meta-item">點擊領頭羊個股可直接開啟 V5 戰力抽屜</span>
+        </div>
+        <div class="table-scroll">
+          <table class="stock-table" id="rotation-table">
+            <thead>
+              <tr>
+                <th>主流族群</th>
+                <th>輪動象限</th>
+                <th class="num">成交金額 / 佔比</th>
+                <th class="num">族群均漲跌</th>
+                <th class="num">近5日法人淨買超</th>
+                <th class="num">投信認養數</th>
+                <th class="num">族群領頭羊</th>
+              </tr>
+            </thead>
+            <tbody id="rotation-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Mobile Bottom Navigation (PWA Native Feel) -->
@@ -735,6 +811,13 @@
         <path d="M12 3v9l6 3" />
       </svg>
       <span>雷達</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="rotation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 3v18M3 12h18" />
+      </svg>
+      <span>輪動</span>
     </button>
     <button class="mobile-nav-btn" data-view="analyzer">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

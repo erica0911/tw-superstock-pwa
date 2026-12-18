@@ -246,3 +246,100 @@ export function renderEquityCurveSVG(seriesList = [], oosSplitDay = 500) {
     </svg>
   `;
 }
+
+/**
+ * 資金輪動四象限 (RRG 概念) 氣泡散點圖
+ * 橫軸：價量動能 (0-100) | 縱軸：法人資金流入 (0-100) | 氣泡大小：成交值佔比
+ */
+export function renderRotationQuadrantSVG(sectors = []) {
+  if (!sectors.length) return '';
+  const w = 680;
+  const h = 360;
+  const padL = 48;
+  const padR = 24;
+  const padT = 34;
+  const padB = 34;
+
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const toX = (score) => padL + (Math.max(7, Math.min(93, score)) / 100) * plotW;
+  const toY = (score) => padT + ((100 - Math.max(8, Math.min(90, score))) / 100) * plotH;
+
+  const midX = toX(52);
+  const midY = toY(52);
+
+  const quadBg = `
+    <rect x="${midX.toFixed(1)}" y="${padT}" width="${(w - padR - midX).toFixed(1)}" height="${(midY - padT).toFixed(1)}" fill="var(--up-bg)" opacity="0.55" />
+    <rect x="${padL}" y="${padT}" width="${(midX - padL).toFixed(1)}" height="${(midY - padT).toFixed(1)}" fill="var(--gold-bg)" opacity="0.45" />
+    <rect x="${padL}" y="${midY.toFixed(1)}" width="${(midX - padL).toFixed(1)}" height="${(h - padB - midY).toFixed(1)}" fill="var(--down-bg)" opacity="0.35" />
+  `;
+
+  const quadLabels = `
+    <text x="${w - padR - 6}" y="${padT - 10}" text-anchor="end" fill="var(--up)" font-size="11" font-weight="700">↗ 領漲主升（主流強勢）</text>
+    <text x="${padL + 4}" y="${padT - 10}" text-anchor="start" fill="var(--gold)" font-size="11" font-weight="700">↖ 資金切入（提早卡位）</text>
+    <text x="${w - padR - 8}" y="${h - padB - 8}" text-anchor="end" fill="var(--ink-secondary)" font-size="10.5" font-weight="600">↘ 高檔調節</text>
+    <text x="${padL + 8}" y="${h - padB - 8}" text-anchor="start" fill="var(--down)" font-size="10.5" font-weight="600">↙ 資金流出</text>
+  `;
+
+  const shortNames = {
+    semi: '半導體設備',
+    aiserver: 'AI伺服器',
+    thermal: 'AI散熱',
+    pcb: 'CCL/載板',
+    icdesign: 'IC設計',
+    optics: '網通CPO',
+    memory: '記憶體被動',
+    power: '重電綠能',
+    biotech: '生技隱眼',
+    shipping: '航運航空',
+    finance: '金融壽險',
+    trad: '塑化鋼鐵'
+  };
+
+  const colorMap = {
+    leading: 'var(--up)',
+    improving: 'var(--gold)',
+    weakening: 'var(--ink-secondary)',
+    lagging: 'var(--down)'
+  };
+
+  const placedLabels = [];
+  const bubbles = sectors.map((sec) => {
+    const cx = toX(sec.momentumScore);
+    const cy = toY(sec.flowScore);
+    const r = Math.max(7, Math.min(18, 6 + Math.sqrt(sec.volumeSharePct || 1) * 2.8));
+    const fill = colorMap[sec.quadrant] || 'var(--ink)';
+    const label = shortNames[sec.id] || sec.name.slice(0, 5);
+
+    // 簡易標籤防重疊：預設放氣泡上方，若與已放置標籤衝突則改放下方或微調
+    let ly = cy - r - 6;
+    if (ly < padT + 14) ly = cy + r + 13;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const collides = placedLabels.some((p) => Math.abs(p.x - cx) < 56 && Math.abs(p.y - ly) < 15);
+      if (!collides) break;
+      ly = attempt === 0 ? cy + r + 13 : ly + 14;
+    }
+    placedLabels.push({ x: cx, y: ly });
+
+    return `
+      <g class="rrg-node">
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="0.22" stroke="${fill}" stroke-width="2" />
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.8" fill="${fill}" />
+        <text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="600">${label}</text>
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="台股12大族群資金輪動四象限圖">
+      ${quadBg}
+      <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="var(--border-strong)" stroke-width="1" />
+      <line x1="${midX.toFixed(1)}" y1="${padT}" x2="${midX.toFixed(1)}" y2="${h - padB}" stroke="var(--border-strong)" stroke-dasharray="4 3" />
+      <line x1="${padL}" y1="${midY.toFixed(1)}" x2="${w - padR}" y2="${midY.toFixed(1)}" stroke="var(--border-strong)" stroke-dasharray="4 3" />
+      ${quadLabels}
+      ${bubbles}
+      <text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5">價量動能與相對強度 →</text>
+      <text x="14" y="${padT + plotH / 2}" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" transform="rotate(-90 14 ${padT + plotH / 2})">法人資金流入動能 →</text>
+    </svg>
+  `;
+}

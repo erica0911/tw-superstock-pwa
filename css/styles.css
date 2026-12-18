@@ -1644,4 +1644,39 @@ body {
   color: var(--up);
 }
 
+.quad-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.quad-leading { background: var(--up-bg); color: var(--up); }
+.quad-improving { background: var(--gold-bg); color: var(--gold); }
+.quad-weakening { background: var(--bg-subtle); color: var(--ink-secondary); }
+.quad-lagging { background: var(--down-bg); color: var(--down); }
+
+.dark-horse-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.dark-horse-card:hover {
+  border-color: var(--brand-red);
+  transform: translateY(-1px);
+}
+.dh-reason {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+
 

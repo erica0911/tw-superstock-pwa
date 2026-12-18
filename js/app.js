@@ -8,7 +8,8 @@ import {
   renderDetailPriceChartSVG,
   renderGaugeSVG,
   renderRadarSVG,
-  renderEquityCurveSVG
+  renderEquityCurveSVG,
+  renderRotationQuadrantSVG
 } from './charts.js';
 import {
   generateTaiwanMarketDataset,
@@ -46,6 +47,9 @@ const state = {
   },
   backtestSeed: 202603,
   backtestDataset: null,
+  sectorRotation: [],
+  dynamicDarkHorses: [],
+  dailyUpdatedAt: '',
   drawerCode: null,
   deferredInstallPrompt: null
 };
@@ -139,7 +143,7 @@ function applyTheme(theme) {
 
 // ==================== View Routing ====================
 function switchView(viewName) {
-  const validViews = ['screener', 'analyzer', 'backtest', 'calculator', 'watchlist'];
+  const validViews = ['screener', 'rotation', 'analyzer', 'backtest', 'calculator', 'watchlist'];
   const target = validViews.includes(viewName) ? viewName : 'screener';
   state.view = target;
 
@@ -159,6 +163,7 @@ function switchView(viewName) {
   if (target === 'analyzer') runAnalyzer();
   if (target === 'calculator') runCalculator();
   if (target === 'backtest') renderBacktestLab();
+  if (target === 'rotation') renderRotationView();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1275,10 +1280,19 @@ async function loadDailyPicks() {
       regimeDot.classList.toggle('bear', data.market.bullish === false);
     }
     if (data.updatedAt && updatedEl) {
+      state.dailyUpdatedAt = data.updatedAt;
       updatedEl.textContent = `盤後更新：${data.updatedAt}`;
       const srcLabel = document.getElementById('data-source-label');
       if (srcLabel) srcLabel.textContent = `每日自動排程（${data.updatedAt}）`;
     }
+
+    if (Array.isArray(data.sectorRotation)) {
+      state.sectorRotation = data.sectorRotation;
+    }
+    if (Array.isArray(data.dynamicDarkHorses)) {
+      state.dynamicDarkHorses = data.dynamicDarkHorses;
+    }
+    renderRotationView();
 
     // 2. 合併自動抓取的最新個股報價與籌碼（保留使用者自訂的新增標的）
     if (Array.isArray(data.stocks) && data.stocks.length > 0) {
@@ -1307,14 +1321,16 @@ async function loadDailyPicks() {
             .map((x) => ({ code: x.code, name: x.name, score: x.totalScore }));
 
       chipsWrap.innerHTML = picks
-        .map(
-          (p) => `
+        .map((p) => {
+          const matched = state.stocks.find((s) => s.code === p.code);
+          const liveScore = matched ? evaluateStock(matched, state.weights).totalScore : p.score;
+          return `
           <button type="button" class="pick-chip" data-pick-code="${escapeHTML(p.code)}">
             <span>${escapeHTML(p.code)} ${escapeHTML(p.name)}</span>
-            <span class="pick-score">${p.score}分</span>
+            <span class="pick-score">${liveScore}分</span>
           </button>
-        `
-        )
+        `;
+        })
         .join('');
 
       chipsWrap.querySelectorAll('[data-pick-code]').forEach((btn) => {
@@ -1323,6 +1339,106 @@ async function loadDailyPicks() {
     }
   } catch {
     if (regimeText) regimeText.textContent = '離線模式：顯示本機快取標的與 V5 評分';
+  }
+}
+
+// ==================== Capital Rotation Radar View ====================
+function renderRotationView() {
+  const sectors = state.sectorRotation || [];
+  const darkHorses = state.dynamicDarkHorses || [];
+
+  const updatedEl = document.getElementById('rotation-updated-at');
+  if (updatedEl && state.dailyUpdatedAt) {
+    updatedEl.textContent = `盤後掃描：${state.dailyUpdatedAt}`;
+  }
+
+  const countBy = (q) => sectors.filter((s) => s.quadrant === q).length;
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  };
+  setTxt('rot-leading-count', countBy('leading'));
+  setTxt('rot-improving-count', countBy('improving'));
+  setTxt('rot-weakening-count', countBy('weakening'));
+  setTxt('rot-lagging-count', countBy('lagging'));
+
+  const chartWrap = document.getElementById('rotation-rrg-chart');
+  if (chartWrap) {
+    chartWrap.innerHTML = sectors.length
+      ? renderRotationQuadrantSVG(sectors)
+      : '<p class="empty-state">尚未載入族群資金輪動資料。</p>';
+  }
+
+  const dhGrid = document.getElementById('dark-horse-grid');
+  if (dhGrid) {
+    dhGrid.innerHTML = darkHorses.length
+      ? darkHorses
+          .map((dh) => {
+            const matched = state.stocks.find((s) => s.code === dh.code);
+            const liveScore = matched ? evaluateStock(matched, state.weights).totalScore : dh.score;
+            return `
+          <article class="dark-horse-card" data-dh-code="${escapeHTML(dh.code)}">
+            <div class="watch-card-top">
+              <div>
+                <div class="stock-name-row">
+                  <span class="stock-code">${escapeHTML(dh.code)}</span>
+                  <span class="stock-name">${escapeHTML(dh.name)}</span>
+                  <span class="sniper-tag">${liveScore}分</span>
+                </div>
+                <span class="stock-sector">${escapeHTML(dh.sector)}</span>
+              </div>
+              <div class="price-cell">
+                <span class="price-main mono ${dh.changePct >= 0 ? 'text-up' : 'text-down'}">${formatPrice(dh.price)}</span>
+                <span class="pct-pill ${dh.changePct >= 0 ? 'pct-up' : 'pct-down'}">${formatPct(dh.changePct)}</span>
+              </div>
+            </div>
+            <p class="dh-reason">${escapeHTML(dh.reason)}</p>
+          </article>
+        `;
+          })
+          .join('')
+      : '<p class="meta-item">今日盤後未偵測到符合門檻的新增黑馬股，請持續關注核心 V5 標的。</p>';
+
+    dhGrid.querySelectorAll('[data-dh-code]').forEach((card) => {
+      card.addEventListener('click', () => openStockDrawer(card.dataset.dhCode));
+    });
+  }
+
+  const tbody = document.getElementById('rotation-tbody');
+  if (tbody) {
+    tbody.innerHTML = sectors
+      .map((s) => {
+        const chgClass = s.avgChangePct >= 0 ? 'text-up' : 'text-down';
+        const instClass = s.instNet5dLots >= 0 ? 'text-up' : 'text-down';
+        return `
+          <tr>
+            <td><strong>${escapeHTML(s.name)}</strong></td>
+            <td><span class="quad-badge quad-${escapeHTML(s.quadrant)}">${escapeHTML(s.quadrantLabel)}</span></td>
+            <td class="num mono">${s.tradeValueBillion} 億 <span class="bt-version-desc">佔比 ${s.volumeSharePct}%</span></td>
+            <td class="num mono ${chgClass}">${s.avgChangePct >= 0 ? '+' : ''}${s.avgChangePct.toFixed(2)}%</td>
+            <td class="num mono ${instClass}">${s.instNet5dLots >= 0 ? '+' : ''}${s.instNet5dLots.toLocaleString('zh-TW')} 張</td>
+            <td class="num mono text-gold">${s.trustActiveCount} 檔</td>
+            <td class="num">
+              <button type="button" class="pick-chip" data-rot-leader="${escapeHTML(s.leaderCode)}">
+                <span>${escapeHTML(s.leaderCode)} ${escapeHTML(s.leaderName)}</span>
+                <span class="${s.leaderChangePct >= 0 ? 'text-up' : 'text-down'} mono">${s.leaderChangePct >= 0 ? '+' : ''}${s.leaderChangePct}%</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.querySelectorAll('[data-rot-leader]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.dataset.rotLeader;
+        if (state.stocks.some((st) => st.code === code)) {
+          openStockDrawer(code);
+        } else {
+          showToast(`${code} 為族群領頭羊，可至「個股診斷」輸入數值深入檢核`);
+        }
+      });
+    });
   }
 }
 
