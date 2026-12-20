@@ -46,24 +46,50 @@ for _sec in SECTOR_BASKETS:
     for _c in _sec["codes"]:
         CODE_TO_SECTOR[_c] = _sec["name"]
 
-# 台灣財經 Podcast 公開 RSS 清單（可自由增刪）
+# 台灣財經 Podcast 公開 RSS 清單（重點權重：股癌 3x 置頂、兆華與股惑仔 2x）
 PODCAST_FEEDS = [
-    {"name": "股癌 Gooaye", "url": "https://feeds.soundon.fm/podcasts/954689a5-3096-43a4-a80b-7810b219cef3.xml"},
-    {"name": "財報狗 Podcast", "url": "https://feeds.soundon.fm/podcasts/78570e19-3e6e-495a-a2a5-027f8c26d881.xml"},
-    {"name": "游庭皓的財經皓角", "url": "https://feeds.soundon.fm/podcasts/55b78c74-9603-4e0e-8977-8a14141d6755.xml"},
+    {
+        "name": "股癌 Gooaye",
+        "url": "https://feeds.soundon.fm/podcasts/954689a5-3096-43a4-a80b-7810b219cef3.xml",
+        "weight": 3,
+        "max_items": 4,
+        "primary": True,
+    },
+    {
+        "name": "兆華與股惑仔",
+        "url": "https://feeds.soundon.fm/podcasts/91be014b-9f55-4bf3-a910-b232eda82d11.xml",
+        "weight": 2,
+        "max_items": 3,
+        "primary": False,
+    },
+    {
+        "name": "財報狗 Podcast",
+        "url": "https://feeds.soundon.fm/podcasts/78570e19-3e6e-495a-a2a5-027f8c26d881.xml",
+        "weight": 1,
+        "max_items": 2,
+        "primary": False,
+    },
+    {
+        "name": "游庭皓的財經皓角",
+        "url": "https://feeds.soundon.fm/podcasts/55b78c74-9603-4e0e-8977-8a14141d6755.xml",
+        "weight": 1,
+        "max_items": 2,
+        "primary": False,
+    },
 ]
 
 # Podcast 關鍵字 → 對應台股輪動主題詞典
 TREND_KEYWORDS = {
     "AI 伺服器 / 算力": ["AI", "輝達", "NVIDIA", "GB200", "GB300", "Rubin", "伺服器", "CSP", "算力", "資料中心"],
-    "半導體 / 先進封裝": ["台積電", "CoWoS", "先進封裝", "2奈米", "設備", "晶圓", "半導體", "ASIC"],
+    "半導體 / 先進封裝": ["台積電", "CoWoS", "先進封裝", "2奈米", "設備", "晶圓", "半導體", "ASIC", "美光"],
     "散熱 / 電源": ["散熱", "液冷", "水冷", "BBU", "電源", "奇鋐", "雙鴻", "台達電"],
     "CCL / PCB 載板": ["CCL", "銅箔基板", "PCB", "ABF", "載板", "台光電", "聯茂", "欣興"],
     "矽光子 / CPO 網通": ["矽光子", "CPO", "光通訊", "交換器", "800G", "1.6T", "智邦", "上詮"],
-    "記憶體 / 漲價題材": ["記憶體", "HBM", "DRAM", "NAND", "漲價", "被動元件", "MLCC"],
+    "機器人 / 自動化": ["機器人", "人形機器人", "自動化", "工具機", "上銀", "所羅門"],
+    "記憶體 / 漲價題材": ["記憶體", "HBM", "DRAM", "NAND", "漲價", "被動元件", "MLCC", "美光"],
     "重電 / 能源電力": ["重電", "電網", "核電", "儲能", "電力", "華城"],
     "生技 / 醫療消費": ["生技", "隱形眼鏡", "新藥", "醫療", "視陽", "藥華藥"],
-    "總經 / 聯準會利率": ["聯準會", "Fed", "降息", "通膨", "CPI", "關稅", "美債", "匯率", "景氣"],
+    "總經 / 聯準會與內資": ["聯準會", "Fed", "降息", "升息", "通膨", "CPI", "關稅", "國安基金", "內資", "投信"],
 }
 
 # 核心固定追蹤標的池（上市 TW + 上櫃 TWO）
@@ -307,16 +333,18 @@ def fetch_twse_institutional_recent(max_days: int = 7):
 
 
 def fetch_podcast_trends():
-    """抓取台灣財經 Podcast RSS 最新集數標題與大綱，自動萃取熱議產業趨勢關鍵字"""
+    """抓取台灣財經 Podcast RSS 最新集數標題與大綱，依權重（股癌 3x、兆華 2x）萃取熱議趨勢"""
     episodes = []
     topic_hits = {k: 0 for k in TREND_KEYWORDS}
     clean_tag = re.compile(r"<[^>]+>")
 
     for feed in PODCAST_FEEDS:
+        weight = feed.get("weight", 1)
+        max_items = feed.get("max_items", 2)
         try:
             xml_text = http_get_text(feed["url"], timeout=10)
             root = ET.fromstring(xml_text)
-            items = root.findall(".//item")[:3]
+            items = root.findall(".//item")[:max_items]
             for item in items:
                 title = (item.findtext("title") or "").strip()
                 desc = clean_tag.sub(" ", item.findtext("description") or "").strip()
@@ -328,18 +356,18 @@ def fetch_podcast_trends():
                 matched_topics = []
                 for topic, kws in TREND_KEYWORDS.items():
                     if any(kw.lower() in combined for kw in kws):
-                        topic_hits[topic] += 1
+                        topic_hits[topic] += weight
                         matched_topics.append(topic)
 
                 episodes.append({
-                    "podcast": feed["name"],
+                    "podcast": feed["name"] + (" ★重點" if feed.get("primary") else ""),
                     "title": title,
                     "summary": desc_short + ("..." if len(desc) > 140 else ""),
                     "pubDate": pub,
                     "link": link,
                     "topics": matched_topics[:3],
                 })
-            print(f"  ✓ Podcast RSS {feed['name']}: 抓取 {len(items)} 集")
+            print(f"  ✓ Podcast RSS {feed['name']} (權重{weight}x): 抓取 {len(items)} 集")
         except Exception as e:
             print(f"[WARN] Podcast RSS {feed['name']} failed: {e}")
 
@@ -349,7 +377,7 @@ def fetch_podcast_trends():
         if c > 0
     ][:6]
 
-    return {"hotTopics": hot_topics, "episodes": episodes[:6]}
+    return {"hotTopics": hot_topics, "episodes": episodes[:8]}
 
 
 def fetch_yahoo_ohlcv(symbol: str, range_str: str = "6mo"):

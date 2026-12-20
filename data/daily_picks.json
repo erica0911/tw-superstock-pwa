@@ -204,27 +204,27 @@
   ],
   "podcastTrends": {
     "hotTopics": [
-      { "topic": "AI 伺服器 / 算力", "mentions": 4 },
-      { "topic": "CCL / PCB 載板", "mentions": 3 },
-      { "topic": "矽光子 / CPO 網通", "mentions": 2 },
-      { "topic": "生技 / 醫療消費", "mentions": 2 }
+      { "topic": "AI 伺服器 / 算力", "mentions": 6 },
+      { "topic": "半導體 / 先進封裝", "mentions": 5 },
+      { "topic": "機器人 / 自動化", "mentions": 3 },
+      { "topic": "總經 / 聯準會與內資", "mentions": 3 }
     ],
     "episodes": [
       {
-        "podcast": "股癌 Gooaye",
-        "title": "AI 供應鏈輪動與高階 CCL / 散熱訂單觀察（待排程同步最新集數）",
-        "summary": "每日盤後 GitHub Actions 將自動解析最新台灣財經 Podcast RSS 標題與大綱，自動萃取熱議族群關鍵字。",
+        "podcast": "股癌 Gooaye ★重點",
+        "title": "AI 供應鏈與機器人族群輪動觀察（待排程同步最新集數）",
+        "summary": "以 3 倍權重優先追蹤股癌最新 4 集標題與大綱，萃取主流科技與台股供應鏈風向。",
         "pubDate": "每日 16:30 自動同步",
-        "link": "",
-        "topics": ["AI 伺服器 / 算力", "CCL / PCB 載板"]
+        "link": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3",
+        "topics": ["AI 伺服器 / 算力", "機器人 / 自動化"]
       },
       {
-        "podcast": "財報狗 Podcast",
-        "title": "月營收創新高族群與半導體設備資本支出追蹤（待排程同步最新集數）",
-        "summary": "追蹤上市櫃月營收年增率爆發產業，對照 RRG 資金輪動四象限發掘起漲板塊。",
+        "podcast": "兆華與股惑仔",
+        "title": "投信換股與內資作帳產業追蹤（待排程同步最新集數）",
+        "summary": "以 2 倍權重追蹤兆華與股惑仔最新 3 集來賓實戰觀點，對照台股 12 大族群資金輪動。",
         "pubDate": "每日 16:30 自動同步",
-        "link": "",
-        "topics": ["半導體 / 先進封裝", "生技 / 醫療消費"]
+        "link": "https://player.soundon.fm/p/91be014b-9f55-4bf3-a910-b232eda82d11",
+        "topics": ["半導體 / 先進封裝", "總經 / 聯準會與內資"]
       }
     ]
   },
