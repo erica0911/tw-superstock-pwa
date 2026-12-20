@@ -1,12 +1,51 @@
 {
   "updatedAt": "2026-12-20",
   "summary": {
-    "totalTracked": 3,
+    "totalTracked": 6,
     "evaluatedCount": 3,
     "winRatePct": 100.0,
-    "avgReturnPct": 6.4
+    "avgReturnPct": 210.61
   },
   "signals": [
+    {
+      "signalDate": "2026-12-20",
+      "code": "3036",
+      "name": "文曄",
+      "sector": "上市輪動黑馬",
+      "score": 88,
+      "entryPrice": 194.0,
+      "currentPrice": 194.0,
+      "returnPct": 0.0,
+      "maxReturnPct": 0.0,
+      "daysElapsed": 0,
+      "status": "今日新訊號"
+    },
+    {
+      "signalDate": "2026-12-20",
+      "code": "3702",
+      "name": "大聯大",
+      "sector": "上市輪動黑馬",
+      "score": 89,
+      "entryPrice": 85.2,
+      "currentPrice": 85.2,
+      "returnPct": 0.0,
+      "maxReturnPct": 0.0,
+      "daysElapsed": 0,
+      "status": "今日新訊號"
+    },
+    {
+      "signalDate": "2026-12-20",
+      "code": "2382",
+      "name": "廣達",
+      "sector": "AI 伺服器與電源",
+      "score": 90,
+      "entryPrice": 281.0,
+      "currentPrice": 281.0,
+      "returnPct": 0.0,
+      "maxReturnPct": 0.0,
+      "daysElapsed": 0,
+      "status": "今日新訊號"
+    },
     {
       "signalDate": "2026-12-18",
       "code": "6782",
@@ -14,8 +53,8 @@
       "sector": "生技醫療與隱眼",
       "score": 87,
       "entryPrice": 335.5,
-      "currentPrice": 340.0,
-      "returnPct": 1.34,
+      "currentPrice": 346.5,
+      "returnPct": 3.28,
       "maxReturnPct": 4.77,
       "daysElapsed": 2,
       "status": "追蹤中"
@@ -27,9 +66,9 @@
       "sector": "AI 伺服器與電源",
       "score": 98,
       "entryPrice": 1350.0,
-      "currentPrice": 1485.0,
-      "returnPct": 10.0,
-      "maxReturnPct": 10.8,
+      "currentPrice": 5860.0,
+      "returnPct": 334.07,
+      "maxReturnPct": 334.07,
       "daysElapsed": 10,
       "status": "已達分批鎖利 (+9%)"
     },
@@ -40,9 +79,9 @@
       "sector": "AI 散熱與高速傳輸",
       "score": 97,
       "entryPrice": 635.0,
-      "currentPrice": 685.0,
-      "returnPct": 7.87,
-      "maxReturnPct": 9.45,
+      "currentPrice": 2505.0,
+      "returnPct": 294.49,
+      "maxReturnPct": 294.49,
       "daysElapsed": 12,
       "status": "已達分批鎖利 (+9%)"
     }
