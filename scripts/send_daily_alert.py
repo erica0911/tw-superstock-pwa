@@ -12,6 +12,7 @@
 
 import json
 import os
+import urllib.error
 import urllib.request
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -93,6 +94,9 @@ def main():
             )
             print(f"✓ LINE Bot 主動推播成功 (HTTP {st})")
             sent_any = True
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            print(f"[WARN] LINE push failed (HTTP {e.code}): {err_body}")
         except Exception as e:
             print(f"[WARN] LINE push failed: {e}")
 
