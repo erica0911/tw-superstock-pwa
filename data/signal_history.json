@@ -1,12 +1,51 @@
 {
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "summary": {
-    "totalTracked": 6,
-    "evaluatedCount": 3,
-    "winRatePct": 100.0,
-    "avgReturnPct": 210.61
+    "totalTracked": 9,
+    "evaluatedCount": 6,
+    "winRatePct": 50.0,
+    "avgReturnPct": 105.31
   },
   "signals": [
+    {
+      "signalDate": "2026-12-21",
+      "code": "6285",
+      "name": "啟碁",
+      "sector": "低軌衛星 / 太空通訊",
+      "score": 90,
+      "entryPrice": 252.0,
+      "currentPrice": 252.0,
+      "returnPct": 0.0,
+      "maxReturnPct": 0.0,
+      "daysElapsed": 0,
+      "status": "今日新訊號"
+    },
+    {
+      "signalDate": "2026-12-21",
+      "code": "2382",
+      "name": "廣達",
+      "sector": "AI 伺服器與電源",
+      "score": 90,
+      "entryPrice": 281.0,
+      "currentPrice": 281.0,
+      "returnPct": 0.0,
+      "maxReturnPct": 0.0,
+      "daysElapsed": 0,
+      "status": "今日新訊號"
+    },
+    {
+      "signalDate": "2026-12-21",
+      "code": "3036",
+      "name": "文曄",
+      "sector": "上市輪動黑馬",
+      "score": 90,
+      "entryPrice": 194.0,
+      "currentPrice": 194.0,
+      "returnPct": 0.0,
+      "maxReturnPct": 0.0,
+      "daysElapsed": 0,
+      "status": "今日新訊號"
+    },
     {
       "signalDate": "2026-12-20",
       "code": "3036",
@@ -17,7 +56,7 @@
       "currentPrice": 194.0,
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
-      "daysElapsed": 0,
+      "daysElapsed": 1,
       "status": "追蹤中"
     },
     {
@@ -30,7 +69,7 @@
       "currentPrice": 85.2,
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
-      "daysElapsed": 0,
+      "daysElapsed": 1,
       "status": "追蹤中"
     },
     {
@@ -43,7 +82,7 @@
       "currentPrice": 281.0,
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
-      "daysElapsed": 0,
+      "daysElapsed": 1,
       "status": "追蹤中"
     },
     {
@@ -56,7 +95,7 @@
       "currentPrice": 346.5,
       "returnPct": 3.28,
       "maxReturnPct": 4.77,
-      "daysElapsed": 2,
+      "daysElapsed": 3,
       "status": "追蹤中"
     },
     {
@@ -69,7 +108,7 @@
       "currentPrice": 5860.0,
       "returnPct": 334.07,
       "maxReturnPct": 334.07,
-      "daysElapsed": 10,
+      "daysElapsed": 11,
       "status": "已達分批鎖利 (+9%)"
     },
     {
@@ -82,7 +121,7 @@
       "currentPrice": 2505.0,
       "returnPct": 294.49,
       "maxReturnPct": 294.49,
-      "daysElapsed": 12,
+      "daysElapsed": 13,
       "status": "已達分批鎖利 (+9%)"
     }
   ]
