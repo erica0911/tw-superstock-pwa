@@ -141,6 +141,7 @@
             <button class="chip-btn" data-preset="revenue" id="preset-revenue">營收爆發</button>
             <button class="chip-btn" data-preset="breakout" id="preset-breakout">帶量突破</button>
             <button class="chip-btn chip-sniper" id="btn-sniper-only" aria-pressed="false">僅看 V5 狙擊合格</button>
+            <button class="chip-btn chip-pullback" id="btn-pullback-only" aria-pressed="false">僅看黃金回測</button>
           </div>
 
           <div class="weight-sliders">
@@ -558,6 +559,25 @@
         </div>
       </div>
 
+      <div id="portfolio-summary-strip" class="summary-strip" aria-label="持股帳本總覽">
+        <div class="summary-cell">
+          <span class="summary-label">已登錄持股成本</span>
+          <strong class="summary-value mono" id="pf-total-cost">NT$ 0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">預估總市值</span>
+          <strong class="summary-value mono" id="pf-total-value">NT$ 0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">未實現總損益</span>
+          <strong class="summary-value mono" id="pf-total-pnl">NT$ 0</strong>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">V5 鎖利 / 停損提醒</span>
+          <strong class="summary-value mono text-gold" id="pf-alert-count">0 檔</strong>
+        </div>
+      </div>
+
       <div id="watchlist-grid" class="watchlist-grid"></div>
       <div id="watchlist-empty" class="panel empty-state hidden">
         <p>目前尚無自選追蹤標的。請在「選股雷達」點擊星號，或在「個股診斷」儲存標的。</p>
@@ -570,7 +590,7 @@
       <div class="page-head">
         <div>
           <p class="eyebrow">杜絕未來函數 ・ 納入台股真實稅費滑價 (0.62%/筆) ・ 樣本內外 70/30 驗證</p>
-          <h2 id="backtest-heading" class="page-title">必勝方程式回測與勝率實驗室</h2>
+          <h2 id="backtest-heading" class="page-title">必勝方程式回測與實戰戰績室</h2>
         </div>
         <div class="market-meta">
           <label for="bt-horizon" class="sr-only">回測期間</label>
@@ -585,6 +605,29 @@
             <input type="file" id="input-csv-backtest" accept=".csv,text/csv" class="sr-only" />
           </label>
           <button class="btn-secondary btn-sm" id="btn-rerun-seed">切換市場情境重測</button>
+        </div>
+      </div>
+
+      <!-- Live Signal Track Record Wall -->
+      <div class="panel table-panel" style="margin-bottom:16px;">
+        <div class="panel-header-bar">
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">每日 V5 推薦「實戰戰績追蹤牆」（GitHub Actions 自動追蹤真實報酬）</h3>
+          <span class="meta-item mono" id="live-track-summary">載入中...</span>
+        </div>
+        <div class="table-scroll" style="max-height:260px;">
+          <table class="stock-table compact-table" id="live-track-table">
+            <thead>
+              <tr>
+                <th>推薦日</th>
+                <th>標的 / 族群</th>
+                <th class="num">進場參考價 → 現價</th>
+                <th class="num">目前報酬</th>
+                <th class="num">波段最高</th>
+                <th>V5 紀律狀態</th>
+              </tr>
+            </thead>
+            <tbody id="live-track-tbody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -771,10 +814,20 @@
       <!-- Dynamic Dark Horses discovered from full market -->
       <div class="panel form-panel" style="margin-bottom:16px;">
         <div class="panel-header-bar" style="padding:0 0 12px;border:none;">
-          <h3 class="section-title" style="margin:0;border:none;padding:0;">全市場每日動態黑馬掃描（營收爆發 × 法人買超 × 資金輪動）</h3>
-          <span class="meta-item">自動從 1,000+ 檔上市股撈出輪動新星</span>
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">全市場每日動態黑馬掃描（上市＋上櫃 1,800+ 檔 × 融資籌碼）</h3>
+          <span class="meta-item">自動從全市場撈出輪動起漲新星</span>
         </div>
         <div id="dark-horse-grid" class="watchlist-grid"></div>
+      </div>
+
+      <!-- Taiwan Finance Podcast RSS Trend Radar -->
+      <div class="panel form-panel" style="margin-bottom:16px;">
+        <div class="panel-header-bar" style="padding:0 0 12px;border:none;">
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">財經 Podcast 趨勢雷達（每日 RSS 自動萃取市場熱議族群）</h3>
+          <span class="meta-item">股癌 Gooaye・財報狗・財經皓角</span>
+        </div>
+        <div id="podcast-topics-row" class="daily-top-chips" style="margin-bottom:12px;"></div>
+        <div id="podcast-episodes-grid" class="podcast-grid"></div>
       </div>
 
       <!-- 12-Sector Money Flow Ranking Table -->

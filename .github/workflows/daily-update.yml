@@ -21,18 +21,27 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch post-market TWSE & Yahoo data and compute V5 picks
+      - name: Fetch post-market TWSE+TPEx, margin, Podcast RSS and update signal history
         run: python3 scripts/update_daily_picks.py
 
-      - name: Commit and push updated daily_picks.json
+      - name: Commit and push updated daily_picks.json and signal_history.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/daily_picks.json
+          git add data/daily_picks.json data/signal_history.json
           if git diff --staged --quiet; then
-            echo "No changes to daily_picks.json today."
+            echo "No changes to data files today."
           else
             TW_DATE=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
-            git commit -m "chore(data): 自動更新 ${TW_DATE} 台股盤後 V5 飆股推薦名單"
+            git commit -m "chore(data): 自動更新 ${TW_DATE} 台股上市櫃盤後 V5 推薦、資金輪動與戰績追蹤"
             git push
           fi
+
+      - name: Send optional daily mobile alert (LINE Bot / Telegram / Discord)
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 scripts/send_daily_alert.py

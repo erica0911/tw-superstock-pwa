@@ -1,36 +1,39 @@
 #!/usr/bin/env python3
 """
-台股飆股必勝方程式 — 每日盤後自動抓取資料、全市場 12 大族群資金輪動與動態黑馬掃描腳本
+台股飆股必勝方程式 — 每日盤後全市場掃描引擎 (V3 終極版)
 由 GitHub Actions (.github/workflows/daily-update.yml) 於每週一至週五台灣時間 16:30 自動執行。
 
-三大核心模組（全免費官方 / 市場公開端點，零金鑰、零第三方套件依賴）：
-1. 全市場 12 大族群資金輪動引擎 (RRG 四象限)：
-   - 掃描證交所 STOCK_DAY_ALL (1,000+ 檔上市股成交金額與漲跌) + T86 近 7 日三大法人買賣超
-   - 計算各族群成交值佔比、平均漲跌、5 日法人淨買超、投信認養家數，分類為：
-     領漲主升 (leading) / 資金切入 (improving) / 高檔調節 (weakening) / 資金流出 (lagging)
-2. 每日全市場動態黑馬掃描 (Dynamic Dark Horses)：
-   - 自動從 1,000+ 檔上市股撈出「非核心清單、今日收紅、成交額 ≥ 3 億、月營收 YoY ≥ 15%、法人買超或投信連買」之輪動黑馬股 Top 5
-3. V5 必勝方程式評分 + 大盤多頭濾網 (^TWII vs 20MA)
+涵蓋 6 大自動化模組（零外部套件依賴、全免費公開官方 / RSS 端點）：
+1. 上市 (TWSE) + 上櫃 (TPEx) 完整台股 1,800+ 檔收盤、月營收與籌碼掃描
+2. 證交所真實融資融券餘額 (MI_MARGN) 檢核（偵測融資減、籌碼安定）
+3. 12 大主流族群 RRG 四象限資金輪動引擎 + 全市場動態黑馬掃描
+4. 「黃金回測第二買點」訊號偵測（多頭排列 + 投信連買 + 量縮回測 5MA/10MA 不破）
+5. 實戰推薦戰績自動追蹤牆 (data/signal_history.json)：自動記錄並追蹤每日推薦後 5/10/20 日真實報酬與勝率
+6. 台灣財經 Podcast RSS 趨勢雷達：自動抓取最新集數標題與大綱，萃取市場熱議產業關鍵字
 """
 
 import json
 import os
+import re
 import time
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
 TZ_TW = timezone(timedelta(hours=8))
-OUTPUT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "daily_picks.json")
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTPUT_PATH = os.path.join(ROOT_DIR, "data", "daily_picks.json")
+HISTORY_PATH = os.path.join(ROOT_DIR, "data", "signal_history.json")
 
-# 12 大台股主流資金輪動板塊（涵蓋電子、AI、生技、傳產、金融）
+# 12 大台股主流資金輪動板塊（涵蓋上市與上櫃代表股）
 SECTOR_BASKETS = [
-    {"id": "semi", "name": "晶圓代工 / 半導體設備", "codes": ["2330", "2303", "3711", "2449", "3532", "6139", "3583", "2404", "3413"]},
+    {"id": "semi", "name": "晶圓代工 / 半導體設備", "codes": ["2330", "2303", "3711", "2449", "3532", "6139", "3583", "2404", "3131", "3587"]},
     {"id": "aiserver", "name": "AI 伺服器與電源", "codes": ["2317", "2382", "3231", "6669", "2376", "2356", "2308", "2301", "8210", "2059"]},
-    {"id": "thermal", "name": "AI 散熱與高速傳輸", "codes": ["3017", "3653", "2421", "3665", "3533", "6230", "3013"]},
-    {"id": "pcb", "name": "CCL / PCB 與載板", "codes": ["2383", "6213", "2313", "3037", "3189", "8046", "4958", "2368", "3044"]},
-    {"id": "icdesign", "name": "IC 設計 / ASIC", "codes": ["2454", "3661", "3443", "3034", "2379", "5269", "3035", "6531", "2458"]},
-    {"id": "optics", "name": "網通 / 光通訊 CPO", "codes": ["2345", "6285", "5388", "6442", "2455", "3042", "2412", "4904"]},
-    {"id": "memory", "name": "記憶體與被動元件", "codes": ["2408", "2344", "2337", "2327", "2492", "3026", "2456"]},
+    {"id": "thermal", "name": "AI 散熱與高速傳輸", "codes": ["3017", "3653", "2421", "3665", "3533", "6230", "3324", "3013"]},
+    {"id": "pcb", "name": "CCL / PCB 與載板", "codes": ["2383", "6213", "2313", "3037", "3189", "8046", "4958", "2368", "6274"]},
+    {"id": "icdesign", "name": "IC 設計 / ASIC", "codes": ["2454", "3661", "3443", "3034", "2379", "5269", "3035", "6531", "5274"]},
+    {"id": "optics", "name": "網通 / 光通訊 CPO", "codes": ["2345", "6285", "5388", "6442", "3081", "3363", "3163", "4979"]},
+    {"id": "memory", "name": "記憶體與被動元件", "codes": ["2408", "2344", "2337", "2327", "2492", "3026", "8299"]},
     {"id": "power", "name": "重電綠能與電機", "codes": ["1519", "1513", "1503", "1504", "1514", "1609", "2049"]},
     {"id": "biotech", "name": "生技醫療與隱眼", "codes": ["6782", "6446", "1795", "6491", "4771", "6472", "4105", "1760"]},
     {"id": "shipping", "name": "航運與航空", "codes": ["2603", "2609", "2615", "2618", "2610", "2637", "2606"]},
@@ -43,7 +46,27 @@ for _sec in SECTOR_BASKETS:
     for _c in _sec["codes"]:
         CODE_TO_SECTOR[_c] = _sec["name"]
 
-# 核心固定追蹤標的池
+# 台灣財經 Podcast 公開 RSS 清單（可自由增刪）
+PODCAST_FEEDS = [
+    {"name": "股癌 Gooaye", "url": "https://feeds.soundon.fm/podcasts/954689a5-3096-43a4-a80b-7810b219cef3.xml"},
+    {"name": "財報狗 Podcast", "url": "https://feeds.soundon.fm/podcasts/78570e19-3e6e-495a-a2a5-027f8c26d881.xml"},
+    {"name": "游庭皓的財經皓角", "url": "https://feeds.soundon.fm/podcasts/55b78c74-9603-4e0e-8977-8a14141d6755.xml"},
+]
+
+# Podcast 關鍵字 → 對應台股輪動主題詞典
+TREND_KEYWORDS = {
+    "AI 伺服器 / 算力": ["AI", "輝達", "NVIDIA", "GB200", "GB300", "Rubin", "伺服器", "CSP", "算力", "資料中心"],
+    "半導體 / 先進封裝": ["台積電", "CoWoS", "先進封裝", "2奈米", "設備", "晶圓", "半導體", "ASIC"],
+    "散熱 / 電源": ["散熱", "液冷", "水冷", "BBU", "電源", "奇鋐", "雙鴻", "台達電"],
+    "CCL / PCB 載板": ["CCL", "銅箔基板", "PCB", "ABF", "載板", "台光電", "聯茂", "欣興"],
+    "矽光子 / CPO 網通": ["矽光子", "CPO", "光通訊", "交換器", "800G", "1.6T", "智邦", "上詮"],
+    "記憶體 / 漲價題材": ["記憶體", "HBM", "DRAM", "NAND", "漲價", "被動元件", "MLCC"],
+    "重電 / 能源電力": ["重電", "電網", "核電", "儲能", "電力", "華城"],
+    "生技 / 醫療消費": ["生技", "隱形眼鏡", "新藥", "醫療", "視陽", "藥華藥"],
+    "總經 / 聯準會利率": ["聯準會", "Fed", "降息", "通膨", "CPI", "關稅", "美債", "匯率", "景氣"],
+}
+
+# 核心固定追蹤標的池（上市 TW + 上櫃 TWO）
 UNIVERSE = [
     {"code": "6782", "name": "視陽", "sector": "生技醫療與隱眼", "market": "TW"},
     {"code": "3017", "name": "奇鋐", "sector": "AI 散熱與高速傳輸", "market": "TW"},
@@ -65,38 +88,46 @@ UNIVERSE = [
     {"code": "3037", "name": "欣興", "sector": "CCL / PCB 與載板", "market": "TW"},
     {"code": "3443", "name": "創意", "sector": "IC 設計 / ASIC", "market": "TW"},
     {"code": "3363", "name": "上詮", "sector": "網通 / 光通訊 CPO", "market": "TWO"},
+    {"code": "5274", "name": "信驊", "sector": "IC 設計 / ASIC", "market": "TWO"},
+    {"code": "6274", "name": "台燿", "sector": "CCL / PCB 與載板", "market": "TWO"},
     {"code": "3231", "name": "緯創", "sector": "AI 伺服器與電源", "market": "TW"},
     {"code": "2603", "name": "長榮", "sector": "航運與航空", "market": "TW"},
     {"code": "2002", "name": "中鋼", "sector": "傳產塑化與鋼鐵", "market": "TW"},
 ]
 
 
-def http_get_json(url: str, timeout: int = 12):
+def http_get_text(url: str, timeout: int = 12) -> str:
     req = urllib.request.Request(
         url,
         headers={
             "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
-            "Accept": "application/json",
+            "Accept": "*/*",
         },
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def http_get_json(url: str, timeout: int = 12):
+    return json.loads(http_get_text(url, timeout=timeout))
 
 
 def to_float(val, default=0.0):
     try:
         s = str(val).replace(",", "").replace("+", "").replace("X", "").strip()
-        if not s or s in ("-", "--", "N/A", "None"):
+        if not s or s in ("-", "--", "N/A", "None", "---"):
             return default
         return float(s)
     except Exception:
         return default
 
 
-def fetch_twse_stock_day_all():
-    """抓取證交所全市場 1,000+ 檔上市股日收盤價、漲跌、成交金額"""
+def fetch_all_market_quotes():
+    """同時抓取上市 (TWSE) + 上櫃 (TPEx) 全市場 1,800+ 檔收盤行情"""
     day_map = {}
     total_market_value = 0.0
+
+    # 1. 上市 TWSE
     try:
         rows = http_get_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL")
         for r in rows:
@@ -114,45 +145,111 @@ def fetch_twse_stock_day_all():
             day_map[code] = {
                 "code": code,
                 "name": str(r.get("Name", "")).strip(),
+                "market": "TW",
                 "close": close,
                 "changePct": pct,
-                "tradeValue": trade_val,  # 元
+                "tradeValue": trade_val,
             }
-        print(f"  ✓ STOCK_DAY_ALL: {len(day_map)} 檔上市股，總成交額 {total_market_value / 1e8:,.1f} 億元")
+        print(f"  ✓ TWSE 上市：{len(day_map)} 檔")
     except Exception as e:
-        print(f"[WARN] STOCK_DAY_ALL failed: {e}")
+        print(f"[WARN] TWSE STOCK_DAY_ALL failed: {e}")
+
+    # 2. 上櫃 TPEx
+    tpex_count = 0
+    try:
+        rows = http_get_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes")
+        for r in rows:
+            code = str(r.get("SecuritiesCompanyCode", "")).strip()
+            if not code or len(code) != 4 or not code.isdigit() or code in day_map:
+                continue
+            close = to_float(r.get("Close"), 0.0)
+            change = to_float(r.get("Change"), 0.0)
+            trade_val = to_float(r.get("TransactionAmount"), 0.0)
+            if close <= 0:
+                continue
+            prev = close - change
+            pct = round((change / prev) * 100.0, 2) if prev > 0 else 0.0
+            total_market_value += trade_val
+            tpex_count += 1
+            day_map[code] = {
+                "code": code,
+                "name": str(r.get("CompanyName", "")).strip(),
+                "market": "TWO",
+                "close": close,
+                "changePct": pct,
+                "tradeValue": trade_val,
+            }
+        print(f"  ✓ TPEx 上櫃：{tpex_count} 檔（合計全市場 {len(day_map)} 檔）")
+    except Exception as e:
+        print(f"[WARN] TPEx quotes failed: {e}")
+
     return day_map, total_market_value
 
 
-def fetch_twse_pe_map():
+def fetch_pe_map():
+    """抓取上市 + 上櫃本益比 (PE)"""
     pe_map = {}
     try:
-        rows = http_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL")
-        for r in rows:
+        for r in http_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL"):
             code = str(r.get("Code", "")).strip()
             pe = to_float(r.get("PEratio"), 0.0)
             if code and pe > 0:
                 pe_map[code] = round(pe, 1)
     except Exception as e:
-        print(f"[WARN] BWIBBU_ALL failed: {e}")
+        print(f"[WARN] TWSE BWIBBU_ALL failed: {e}")
+
+    try:
+        for r in http_get_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis"):
+            code = str(r.get("SecuritiesCompanyCode", "")).strip()
+            pe = to_float(r.get("PriceEarningRatio"), 0.0)
+            if code and pe > 0:
+                pe_map[code] = round(pe, 1)
+    except Exception as e:
+        print(f"[WARN] TPEx PE failed: {e}")
     return pe_map
 
 
-def fetch_twse_revenue_yoy_map():
+def fetch_revenue_yoy_map():
+    """抓取上市 (t187ap05_L) + 上櫃 (t187ap05_O) 最新月營收年增率 YoY (%)"""
     rev_map = {}
-    try:
-        rows = http_get_json("https://openapi.twse.com.tw/v1/opendata/t187ap05_L")
-        for r in rows:
-            code = str(r.get("公司代號", "")).strip()
-            yoy = to_float(r.get("營業收入-去年同月增減(%)"), None)
-            if code and yoy is not None:
-                rev_map[code] = round(yoy, 1)
-    except Exception as e:
-        print(f"[WARN] t187ap05_L failed: {e}")
+    for url, tag in [
+        ("https://openapi.twse.com.tw/v1/opendata/t187ap05_L", "TWSE"),
+        ("https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O", "TPEx"),
+    ]:
+        try:
+            for r in http_get_json(url):
+                code = str(r.get("公司代號", "")).strip()
+                yoy = to_float(r.get("營業收入-去年同月增減(%)", r.get("去年同月增減(%)")), None)
+                if code and yoy is not None:
+                    rev_map[code] = round(yoy, 1)
+        except Exception as e:
+            print(f"[WARN] {tag} revenue YoY failed: {e}")
     return rev_map
 
 
+def fetch_margin_map():
+    """抓取證交所信用交易融資融券餘額 (MI_MARGN)，計算融資使用率與融資單日增減"""
+    margin_map = {}
+    try:
+        rows = http_get_json("https://openapi.twse.com.tw/v1/exchangeReport/MI_MARGN")
+        for r in rows:
+            code = str(r.get("股票代號", "")).strip()
+            if not code or len(code) != 4:
+                continue
+            prev_bal = to_float(r.get("融資前日餘額"), 0.0)
+            curr_bal = to_float(r.get("融資今日餘額"), 0.0)
+            limit_bal = to_float(r.get("融資限額"), 0.0)
+            ratio = round((curr_bal / limit_bal) * 100.0, 1) if limit_bal > 0 else 12.0
+            delta = int(curr_bal - prev_bal)
+            margin_map[code] = {"marginRatio": min(100.0, max(0.0, ratio)), "marginDelta": delta}
+        print(f"  ✓ MI_MARGN 信用交易：{len(margin_map)} 檔")
+    except Exception as e:
+        print(f"[WARN] MI_MARGN failed: {e}")
+    return margin_map
+
+
 def fetch_twse_institutional_recent(max_days: int = 7):
+    """回溯近 7 個交易日證交所 T86 三大法人買賣超，計算投信連買、土洋合買與 5 日買超"""
     now = datetime.now(TZ_TW)
     daily_records = []
 
@@ -173,9 +270,10 @@ def fetch_twse_institutional_recent(max_days: int = 7):
                 if len(row) < 19:
                     continue
                 code = str(row[0]).strip()
+                foreign_lots = round(to_float(row[4], 0.0) / 1000.0)
                 trust_lots = round(to_float(row[10], 0.0) / 1000.0)
                 total_lots = round(to_float(row[18], 0.0) / 1000.0)
-                day_map[code] = {"trust": trust_lots, "total": total_lots}
+                day_map[code] = {"foreign": foreign_lots, "trust": trust_lots, "total": total_lots}
             if day_map:
                 daily_records.append(day_map)
                 print(f"  ✓ T86 籌碼 {date_str}: {len(day_map)} 檔")
@@ -196,13 +294,62 @@ def fetch_twse_institutional_recent(max_days: int = 7):
             else:
                 break
         net5d = sum(d_map.get(code, {}).get("total", 0) for d_map in daily_records[:5])
+        foreign5d = sum(d_map.get(code, {}).get("foreign", 0) for d_map in daily_records[:5])
+        trust5d = sum(d_map.get(code, {}).get("trust", 0) for d_map in daily_records[:5])
         net1d = daily_records[0].get(code, {}).get("total", 0)
         inst_summary[code] = {
             "trustBuyDays": streak,
             "instNet5d": int(net5d),
             "instNet1d": int(net1d),
+            "coBuy": foreign5d > 200 and trust5d > 100,  # 土洋合買（外資+投信同步買超）
         }
     return inst_summary
+
+
+def fetch_podcast_trends():
+    """抓取台灣財經 Podcast RSS 最新集數標題與大綱，自動萃取熱議產業趨勢關鍵字"""
+    episodes = []
+    topic_hits = {k: 0 for k in TREND_KEYWORDS}
+    clean_tag = re.compile(r"<[^>]+>")
+
+    for feed in PODCAST_FEEDS:
+        try:
+            xml_text = http_get_text(feed["url"], timeout=10)
+            root = ET.fromstring(xml_text)
+            items = root.findall(".//item")[:3]
+            for item in items:
+                title = (item.findtext("title") or "").strip()
+                desc = clean_tag.sub(" ", item.findtext("description") or "").strip()
+                desc_short = re.sub(r"\s+", " ", desc)[:140]
+                pub = (item.findtext("pubDate") or "")[:16]
+                link = (item.findtext("link") or "").strip()
+
+                combined = f"{title} {desc}".lower()
+                matched_topics = []
+                for topic, kws in TREND_KEYWORDS.items():
+                    if any(kw.lower() in combined for kw in kws):
+                        topic_hits[topic] += 1
+                        matched_topics.append(topic)
+
+                episodes.append({
+                    "podcast": feed["name"],
+                    "title": title,
+                    "summary": desc_short + ("..." if len(desc) > 140 else ""),
+                    "pubDate": pub,
+                    "link": link,
+                    "topics": matched_topics[:3],
+                })
+            print(f"  ✓ Podcast RSS {feed['name']}: 抓取 {len(items)} 集")
+        except Exception as e:
+            print(f"[WARN] Podcast RSS {feed['name']} failed: {e}")
+
+    hot_topics = [
+        {"topic": t, "mentions": c}
+        for t, c in sorted(topic_hits.items(), key=lambda x: x[1], reverse=True)
+        if c > 0
+    ][:6]
+
+    return {"hotTopics": hot_topics, "episodes": episodes[:6]}
 
 
 def fetch_yahoo_ohlcv(symbol: str, range_str: str = "6mo"):
@@ -215,21 +362,13 @@ def fetch_yahoo_ohlcv(symbol: str, range_str: str = "6mo"):
         o, h, l, c, v = q["open"][i], q["high"][i], q["low"][i], q["close"][i], q["volume"][i]
         if None in (o, h, l, c) or c <= 0:
             continue
-        bars.append({
-            "open": float(o),
-            "high": float(h),
-            "low": float(l),
-            "close": float(c),
-            "volume": float(v or 0),
-        })
+        bars.append({"open": float(o), "high": float(h), "low": float(l), "close": float(c), "volume": float(v or 0)})
     return bars
 
 
 def compute_sector_rotation(day_map, total_market_val, inst_map):
-    """計算 12 大台股族群資金流向與 RRG 四象限輪動定位"""
     if not day_map:
         return []
-
     raw_sectors = []
     for basket in SECTOR_BASKETS:
         members = [day_map[c] for c in basket["codes"] if c in day_map]
@@ -240,37 +379,27 @@ def compute_sector_rotation(day_map, total_market_val, inst_map):
         share_pct = round((sec_trade_val / max(1.0, total_market_val)) * 100.0, 2)
         avg_chg = round(sum(m["changePct"] for m in members) / len(members), 2)
         up_ratio = sum(1 for m in members if m["changePct"] > 0) / len(members)
-
-        # 三大法人近 5 日淨買超張數與今日淨買超（估算金額億元）
         inst_net_lots = sum(inst_map.get(m["code"], {}).get("instNet5d", 0) for m in members)
         inst_net_1d_lots = sum(inst_map.get(m["code"], {}).get("instNet1d", 0) for m in members)
         trust_active_cnt = sum(1 for m in members if inst_map.get(m["code"], {}).get("trustBuyDays", 0) >= 2)
 
-        # 領頭羊（今日漲幅與法人綜合最強）
         leader = max(
             members,
             key=lambda m: m["changePct"] + (1.5 if inst_map.get(m["code"], {}).get("trustBuyDays", 0) >= 2 else 0),
         )
 
-        # 橫軸：價量動能 (0-100, 50為中線)
         momentum_score = max(8, min(95, round(50 + avg_chg * 11 + (up_ratio - 0.5) * 28)))
-        # 縱軸：法人資金流入動能 (0-100, 50為中線)
         flow_raw = (inst_net_lots / 2500.0) * 14 + (inst_net_1d_lots / 1200.0) * 8 + trust_active_cnt * 6
         flow_score = max(8, min(95, round(46 + flow_raw)))
 
-        # RRG 四象限判定
         if momentum_score >= 52 and flow_score >= 52:
-            quadrant = "leading"
-            quad_label = "領漲主升"
-        elif flow_score >= 52 and momentum_score < 52:
-            quadrant = "improving"
-            quad_label = "資金切入"
-        elif momentum_score >= 52 and flow_score < 52:
-            quadrant = "weakening"
-            quad_label = "高檔調節"
+            quadrant, quad_label = "leading", "領漲主升"
+        elif flow_score >= 52:
+            quadrant, quad_label = "improving", "資金切入"
+        elif momentum_score >= 52:
+            quadrant, quad_label = "weakening", "高檔調節"
         else:
-            quadrant = "lagging"
-            quad_label = "資金流出"
+            quadrant, quad_label = "lagging", "資金流出"
 
         raw_sectors.append({
             "id": basket["id"],
@@ -289,37 +418,61 @@ def compute_sector_rotation(day_map, total_market_val, inst_map):
             "leaderChangePct": leader["changePct"],
         })
 
-    # 依資金動能＋價量動能綜合排序
     raw_sectors.sort(key=lambda s: (s["flowScore"] + s["momentumScore"]), reverse=True)
     return raw_sectors
 
 
-def discover_dark_horses(day_map, rev_map, inst_map, core_codes, limit=5):
-    """從全市場 1,000+ 檔上市股自動掃描「輪動起漲黑馬股」（排除原核心清單）"""
+def discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, limit=6):
+    """從上市 + 上櫃 1,800+ 檔全市場自動掃描輪動黑馬股"""
     candidates = []
     for code, m in day_map.items():
         if code in core_codes:
             continue
-        # 流動性與動能濾網：收紅、成交額 >= 3 億元、排除過熱漲停鎖死
-        if m["tradeValue"] < 3e8 or m["changePct"] <= 0.5 or m["changePct"] > 9.5:
+        if m["tradeValue"] < 2.5e8 or m["changePct"] <= 0.5 or m["changePct"] > 9.5:
             continue
         rev = rev_map.get(code, 0.0)
+        if rev < 15.0:
+            continue
+
         inst = inst_map.get(code, {})
         trust_days = inst.get("trustBuyDays", 0)
         net5d = inst.get("instNet5d", 0)
-        if rev < 15.0:
+        co_buy = inst.get("coBuy", False)
+        margin_delta = margin_map.get(code, {}).get("marginDelta", 0)
+
+        # 上市股要求法人買超或投信連買；上櫃股因 T86 僅含上市，改以高成交值＋高營收爆發＋漲幅篩選
+        if m["market"] == "TW" and net5d < 400 and trust_days < 2:
             continue
-        if net5d < 500 and trust_days < 2:
+        if m["market"] == "TWO" and (rev < 25.0 or m["tradeValue"] < 5e8):
             continue
 
-        rank_score = min(60, rev * 0.6) + trust_days * 8 + min(30, net5d / 300.0) + m["changePct"] * 2.5
+        tags = [f"營收YoY +{rev:.1f}%"]
+        if m["market"] == "TWO":
+            tags.append("上櫃飆股")
+        if co_buy:
+            tags.append("土洋合買")
+        elif trust_days >= 2:
+            tags.append(f"投信連買{trust_days}日")
+        if net5d >= 400:
+            tags.append(f"5日法人+{net5d:,}張")
+        if margin_delta < -50:
+            tags.append("融資減碼")
+
+        rank_score = (
+            min(60, rev * 0.6)
+            + trust_days * 8
+            + (12 if co_buy else 0)
+            + (6 if margin_delta < -50 else 0)
+            + min(30, net5d / 300.0)
+            + m["changePct"] * 2.5
+        )
         candidates.append({
             "code": code,
             "name": m["name"],
-            "sector": CODE_TO_SECTOR.get(code, "輪動黑馬股"),
-            "market": "TW",
+            "sector": CODE_TO_SECTOR.get(code, "上櫃輪動黑馬" if m["market"] == "TWO" else "上市輪動黑馬"),
+            "market": m["market"],
             "rankScore": rank_score,
-            "reason": f"營收YoY +{rev:.1f}%・投信連買{trust_days}日・5日法人+{net5d:,}張",
+            "reason": "・".join(tags[:4]),
         })
 
     candidates.sort(key=lambda x: x["rankScore"], reverse=True)
@@ -368,6 +521,86 @@ def evaluate_v5_score(stock):
     return total, f_score, c_score, t_score, sniper_ok
 
 
+def update_signal_history(today_str: str, v5_picks: list, price_lookup: dict):
+    """更新實戰推薦戰績追蹤牆 (data/signal_history.json)"""
+    history = {"updatedAt": today_str, "signals": []}
+    if os.path.exists(HISTORY_PATH):
+        try:
+            with open(HISTORY_PATH, "r", encoding="utf-8") as f:
+                history = json.load(f)
+        except Exception:
+            pass
+
+    signals = history.get("signals", [])
+    existing_keys = {(s["signalDate"], s["code"]) for s in signals}
+
+    # 1. 更新既有訊號的現價、最高漲幅、持有天數與 V5 觸發狀態
+    for sig in signals:
+        cur_p = price_lookup.get(sig["code"])
+        if not cur_p or cur_p <= 0:
+            continue
+        entry = sig["entryPrice"]
+        sig["currentPrice"] = round(cur_p, 2)
+        ret_pct = round(((cur_p - entry) / entry) * 100.0, 2)
+        sig["returnPct"] = ret_pct
+        sig["maxReturnPct"] = round(max(sig.get("maxReturnPct", ret_pct), ret_pct), 2)
+
+        try:
+            d0 = datetime.strptime(sig["signalDate"], "%Y-%m-%d")
+            d1 = datetime.strptime(today_str, "%Y-%m-%d")
+            sig["daysElapsed"] = max(0, (d1 - d0).days)
+        except Exception:
+            sig["daysElapsed"] = sig.get("daysElapsed", 0)
+
+        if sig["maxReturnPct"] >= 9.0:
+            sig["status"] = "已達分批鎖利 (+9%)"
+        elif ret_pct <= -7.5:
+            sig["status"] = "觸及停損防線"
+        else:
+            sig["status"] = "追蹤中"
+
+    # 2. 加入今日最新 V5 精選訊號 (最多前 3 檔，避免重複)
+    for pick in v5_picks[:3]:
+        key = (today_str, pick["code"])
+        if key in existing_keys:
+            continue
+        signals.insert(0, {
+            "signalDate": today_str,
+            "code": pick["code"],
+            "name": pick["name"],
+            "sector": pick["sector"],
+            "score": pick["score"],
+            "entryPrice": pick["price"],
+            "currentPrice": pick["price"],
+            "returnPct": 0.0,
+            "maxReturnPct": 0.0,
+            "daysElapsed": 0,
+            "status": "今日新訊號",
+        })
+
+    # 保留最近 60 筆實戰追蹤紀錄
+    signals = signals[:60]
+    evaluated = [s for s in signals if s.get("daysElapsed", 0) >= 1]
+    wins = [s for s in evaluated if s.get("returnPct", 0) > 0 or s.get("maxReturnPct", 0) >= 9.0]
+    win_rate = round((len(wins) / len(evaluated)) * 100.0, 1) if evaluated else 0.0
+    avg_ret = round(sum(s.get("returnPct", 0) for s in evaluated) / len(evaluated), 2) if evaluated else 0.0
+
+    history_out = {
+        "updatedAt": today_str,
+        "summary": {
+            "totalTracked": len(signals),
+            "evaluatedCount": len(evaluated),
+            "winRatePct": win_rate,
+            "avgReturnPct": avg_ret,
+        },
+        "signals": signals,
+    }
+    os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)
+    with open(HISTORY_PATH, "w", encoding="utf-8") as f:
+        json.dump(history_out, f, ensure_ascii=False, indent=2)
+    print(f"  ✓ 實戰戰績牆已更新：{len(signals)} 筆追蹤訊號（已評估 {len(evaluated)} 筆，勝率 {win_rate}%）")
+
+
 def load_existing_data():
     if not os.path.exists(OUTPUT_PATH):
         return {}
@@ -380,27 +613,29 @@ def load_existing_data():
 
 def main():
     now_tw = datetime.now(TZ_TW)
-    print(f"[{now_tw.strftime('%Y-%m-%d %H:%M TST')}] 開始執行台股盤後全市場資金輪動與 V5 推薦名單計算...")
+    today_str = now_tw.strftime("%Y-%m-%d")
+    print(f"[{now_tw.strftime('%Y-%m-%d %H:%M TST')}] 開始執行 V3 盤後全市場（上市+上櫃）與 Podcast 趨勢掃描...")
 
     existing = load_existing_data()
     existing_map = {s["code"]: s for s in existing.get("stocks", [])}
 
-    day_map, total_market_val = fetch_twse_stock_day_all()
-    pe_map = fetch_twse_pe_map()
-    rev_map = fetch_twse_revenue_yoy_map()
+    day_map, total_market_val = fetch_all_market_quotes()
+    pe_map = fetch_pe_map()
+    rev_map = fetch_revenue_yoy_map()
+    margin_map = fetch_margin_map()
     inst_map = fetch_twse_institutional_recent(max_days=7)
+    podcast_trends = fetch_podcast_trends()
+    if not podcast_trends.get("episodes"):
+        podcast_trends = existing.get("podcastTrends", {"hotTopics": [], "episodes": []})
 
-    # 1. 計算 12 大族群資金輪動 (RRG 四象限)
     sector_rotation = compute_sector_rotation(day_map, total_market_val, inst_map)
     if not sector_rotation:
         sector_rotation = existing.get("sectorRotation", [])
 
-    # 2. 全市場動態黑馬掃描
     core_codes = {u["code"] for u in UNIVERSE}
-    dark_horses = discover_dark_horses(day_map, rev_map, inst_map, core_codes, limit=5)
+    dark_horses = discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, limit=6)
     print(f"  ✓ 全市場動態掃描黑馬股：{len(dark_horses)} 檔")
 
-    # 3. 大盤加權指數 (^TWII) 多頭濾網
     market_info = existing.get("market", {
         "close": 0, "ma20": 0, "ret20Pct": 0.0, "bullish": True, "statusText": "大盤多頭濾網：資料更新中"
     })
@@ -427,9 +662,8 @@ def main():
     except Exception as e:
         print(f"[WARN] ^TWII fetch failed: {e}")
 
-    # 4. 合併核心追蹤池 + 今日動態黑馬股，逐檔抓 Yahoo 60 日日 K 算技術指標
     combined_targets = list(UNIVERSE) + [
-        {"code": dh["code"], "name": dh["name"], "sector": dh["sector"], "market": "TW", "isDarkHorse": True, "reason": dh["reason"]}
+        {"code": dh["code"], "name": dh["name"], "sector": dh["sector"], "market": dh["market"], "isDarkHorse": True, "reason": dh["reason"]}
         for dh in dark_horses
     ]
 
@@ -442,10 +676,11 @@ def main():
         bars = []
         try:
             bars = fetch_yahoo_ohlcv(symbol, "6mo")
-            time.sleep(0.16)
+            time.sleep(0.15)
         except Exception as e:
             print(f"  ✗ {symbol} {item['name']} 抓取失敗 ({e})")
 
+        ma5 = ma10 = ma20 = 0.0
         if len(bars) >= 20:
             last = bars[-1]
             prev_bar = bars[-2]
@@ -483,14 +718,14 @@ def main():
             history = [round(b["close"], 2) for b in bars[-20:]]
         elif code in day_map:
             m = day_map[code]
-            price = m["close"]
-            change_pct = m["changePct"]
-            vol_ratio = prev.get("volRatio", 1.5)
-            bias20 = prev.get("bias20", 4.0)
-            ma_align = prev.get("maAlign", "bullish_short")
-            momentum = prev.get("momentum", "bullish_hold")
+            price, change_pct = m["close"], m["changePct"]
+            vol_ratio, bias20 = prev.get("volRatio", 1.3), prev.get("bias20", 4.0)
+            ma_align, momentum = prev.get("maAlign", "bullish_short"), prev.get("momentum", "bullish_hold")
             history = prev.get("history", [round(price * 0.96, 2), round(price * 0.98, 2), price])
             ret20 = prev.get("ret20Pct", change_pct * 2)
+            ma20 = round(price / (1 + bias20 / 100.0), 2)
+            ma10 = round(price * 0.98, 2)
+            ma5 = round(price * 0.99, 2)
         else:
             if not prev:
                 continue
@@ -498,39 +733,64 @@ def main():
             vol_ratio, bias20 = prev["volRatio"], prev["bias20"]
             ma_align, momentum = prev["maAlign"], prev["momentum"]
             history, ret20 = prev["history"], prev.get("ret20Pct", 0.0)
+            ma20 = prev.get("ma20", round(price * 0.95, 2))
+            ma10 = prev.get("ma10", round(price * 0.98, 2))
+            ma5 = prev.get("ma5", round(price * 0.99, 2))
 
         rev_yoy = rev_map.get(code, prev.get("revYoY", 15.0))
         pe = pe_map.get(code, prev.get("pe", 22.0))
         inst_info = inst_map.get(code)
         trust_days = inst_info["trustBuyDays"] if inst_info else prev.get("trustBuyDays", 0)
         inst_net5d = inst_info["instNet5d"] if inst_info else prev.get("instNet5d", 0)
+        co_buy = inst_info.get("coBuy", False) if inst_info else prev.get("coBuy", False)
+
+        m_info = margin_map.get(code)
+        margin_ratio = m_info["marginRatio"] if m_info else prev.get("marginRatio", 12.5)
+        margin_delta = m_info["marginDelta"] if m_info else prev.get("marginDelta", 0)
 
         eps_yoy = prev.get("epsYoY", round(rev_yoy * 1.15, 1))
         gm_delta = prev.get("gmDelta", 1.2 if rev_yoy >= 20 else 0.3)
         big_holder = prev.get("bigHolderDelta", round(0.9 if inst_net5d > 1000 else 0.2 if inst_net5d > 0 else -0.3, 2))
-        margin_ratio = prev.get("marginRatio", 12.5)
+
+        # 黃金回測第二買點訊號：多頭結構 + 站穩月線 + 量縮 (volRatio <= 1.05) + 股價貼近 5MA/10MA (-1.5%~+3%)
+        near_ma10 = ma10 > 0 and (-0.015 <= (price - ma10) / ma10 <= 0.03)
+        near_ma5 = ma5 > 0 and (-0.015 <= (price - ma5) / ma5 <= 0.025)
+        pullback_signal = (
+            ma_align in ("bullish_all", "bullish_short")
+            and (price >= ma20)
+            and (vol_ratio <= 1.05)
+            and (near_ma10 or near_ma5)
+            and (trust_days >= 2 or inst_net5d > 500)
+        )
 
         stock_obj = {
             "code": code,
             "name": item["name"],
             "sector": item["sector"],
+            "market": item["market"],
             "price": price,
             "changePct": change_pct,
+            "ma5": round(ma5, 2),
+            "ma10": round(ma10, 2),
+            "ma20": round(ma20, 2),
             "revYoY": rev_yoy,
             "epsYoY": eps_yoy,
             "gmDelta": gm_delta,
             "pe": pe,
             "trustBuyDays": trust_days,
             "instNet5d": inst_net5d,
+            "coBuy": co_buy,
             "bigHolderDelta": big_holder,
             "marginRatio": margin_ratio,
+            "marginDelta": margin_delta,
             "maAlign": ma_align,
             "volRatio": vol_ratio,
             "bias20": bias20,
             "momentum": momentum,
+            "pullbackSignal": pullback_signal,
             "ret20Pct": round(ret20, 2),
             "rsBeatMarket": ret20 > market_info["ret20Pct"],
-            "isDarkHorse": Boolean(item.get("isDarkHorse", False)) if False else bool(item.get("isDarkHorse", False)),
+            "isDarkHorse": bool(item.get("isDarkHorse", False)),
             "darkHorseReason": item.get("reason", ""),
             "history": history,
         }
@@ -555,6 +815,7 @@ def main():
             "changePct": s["changePct"],
             "score": total,
             "sniperQualified": sniper_ok,
+            "pullbackSignal": s["pullbackSignal"],
             "revYoY": s["revYoY"],
             "trustBuyDays": s["trustBuyDays"],
         }
@@ -566,6 +827,7 @@ def main():
             "code": s["code"],
             "name": s["name"],
             "sector": s["sector"],
+            "market": s["market"],
             "price": s["price"],
             "changePct": s["changePct"],
             "score": evaluate_v5_score(s)[0],
@@ -580,9 +842,10 @@ def main():
 
     output = {
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M TST"),
-        "source": "GitHub Actions 每日盤後全市場掃描（TWSE OpenAPI + T86 籌碼 + Yahoo Finance 日K）",
+        "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast 趨勢）",
         "market": market_info,
         "sectorRotation": sector_rotation,
+        "podcastTrends": podcast_trends,
         "dynamicDarkHorses": dark_horse_cards,
         "v5TopPicks": v5_top,
         "stocks": updated_stocks,
@@ -592,7 +855,13 @@ def main():
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"✓ 已寫入 {OUTPUT_PATH}（{len(updated_stocks)} 檔個股、{len(sector_rotation)} 大輪動族群、{len(dark_horse_cards)} 檔動態黑馬）")
+    # 更新實戰戰績追蹤牆
+    price_lookup = {code: m["close"] for code, m in day_map.items()}
+    for s in updated_stocks:
+        price_lookup[s["code"]] = s["price"]
+    update_signal_history(today_str, v5_top, price_lookup)
+
+    print(f"✓ 已完成 V3 盤後更新：{len(updated_stocks)} 檔標的、{len(sector_rotation)} 族群、{len(dark_horse_cards)} 檔黑馬、{len(podcast_trends.get('episodes', []))} 集 Podcast")
 
 
 if __name__ == "__main__":

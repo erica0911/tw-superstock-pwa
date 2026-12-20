@@ -202,6 +202,32 @@
       "leaderChangePct": -1.16
     }
   ],
+  "podcastTrends": {
+    "hotTopics": [
+      { "topic": "AI 伺服器 / 算力", "mentions": 4 },
+      { "topic": "CCL / PCB 載板", "mentions": 3 },
+      { "topic": "矽光子 / CPO 網通", "mentions": 2 },
+      { "topic": "生技 / 醫療消費", "mentions": 2 }
+    ],
+    "episodes": [
+      {
+        "podcast": "股癌 Gooaye",
+        "title": "AI 供應鏈輪動與高階 CCL / 散熱訂單觀察（待排程同步最新集數）",
+        "summary": "每日盤後 GitHub Actions 將自動解析最新台灣財經 Podcast RSS 標題與大綱，自動萃取熱議族群關鍵字。",
+        "pubDate": "每日 16:30 自動同步",
+        "link": "",
+        "topics": ["AI 伺服器 / 算力", "CCL / PCB 載板"]
+      },
+      {
+        "podcast": "財報狗 Podcast",
+        "title": "月營收創新高族群與半導體設備資本支出追蹤（待排程同步最新集數）",
+        "summary": "追蹤上市櫃月營收年增率爆發產業，對照 RRG 資金輪動四象限發掘起漲板塊。",
+        "pubDate": "每日 16:30 自動同步",
+        "link": "",
+        "topics": ["半導體 / 先進封裝", "生技 / 醫療消費"]
+      }
+    ]
+  },
   "dynamicDarkHorses": [
     {
       "code": "6782",

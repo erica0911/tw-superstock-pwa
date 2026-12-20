@@ -22,6 +22,7 @@ const STORAGE_KEYS = {
   stocks: 'tw_superstock_stocks_v1',
   watchlist: 'tw_superstock_watchlist_v1',
   notes: 'tw_superstock_notes_v1',
+  positions: 'tw_superstock_positions_v1',
   weights: 'tw_superstock_weights_v1',
   theme: 'tw_superstock_theme_v1',
   checklist: 'tw_superstock_checklist_v1'
@@ -31,10 +32,14 @@ const STORAGE_KEYS = {
 const state = {
   view: 'screener',
   stocks: loadJSON(STORAGE_KEYS.stocks, INITIAL_STOCKS),
-  watchlist: loadJSON(STORAGE_KEYS.watchlist, ['3017', '2059', '2330']),
+  watchlist: loadJSON(STORAGE_KEYS.watchlist, ['6782', '3017', '2059', '2330']),
   notes: loadJSON(STORAGE_KEYS.notes, {
+    '6782': '矽水膠彩拋爆單＋11月營收創高，沿月線續抱。',
     '3017': 'AI 液冷散熱主力受惠，投信連買守穩 5MA。',
     '2059': '毛利率創高、籌碼高度集中，沿十日線波段操作。'
+  }),
+  positions: loadJSON(STORAGE_KEYS.positions, {
+    '6782': { buyPrice: 255, lots: 1 }
   }),
   weights: loadJSON(STORAGE_KEYS.weights, { ...STRATEGY_PRESETS.allround.weights }),
   preset: 'allround',
@@ -43,12 +48,15 @@ const state = {
     sector: 'all',
     grade: 'all',
     sortBy: 'score',
-    sniperOnly: false
+    sniperOnly: false,
+    pullbackOnly: false
   },
   backtestSeed: 202603,
   backtestDataset: null,
   sectorRotation: [],
   dynamicDarkHorses: [],
+  podcastTrends: { hotTopics: [], episodes: [] },
+  signalHistory: null,
   dailyUpdatedAt: '',
   drawerCode: null,
   deferredInstallPrompt: null
@@ -254,6 +262,7 @@ function renderScreener() {
     if (state.filters.grade === 'A' && evalResult.totalScore < 75) return false;
     if (state.filters.grade === 'B' && evalResult.totalScore < 65) return false;
     if (state.filters.sniperOnly && !evalResult.isSniperQualified) return false;
+    if (state.filters.pullbackOnly && !evalResult.isPullbackSignal) return false;
     return true;
   });
 
@@ -302,6 +311,7 @@ function renderScreener() {
       const revClass = stock.revYoY >= 20 ? 'text-up' : stock.revYoY < 0 ? 'text-down' : '';
       const { fundamental, chips, technical } = evalResult.pillarScores;
       const sniperBadge = evalResult.isSniperQualified ? '<span class="sniper-tag">V5狙擊</span>' : '';
+      const pullbackBadge = evalResult.isPullbackSignal ? '<span class="pullback-tag">黃金回測</span>' : '';
 
       return `
         <tr data-code="${escapeHTML(stock.code)}">
@@ -318,7 +328,7 @@ function renderScreener() {
               <div class="stock-name-row">
                 <span class="stock-code">${escapeHTML(stock.code)}</span>
                 <span class="stock-name">${escapeHTML(stock.name)}</span>
-                ${sniperBadge}
+                ${sniperBadge}${pullbackBadge}
               </div>
               <span class="stock-sector">${escapeHTML(stock.sector)}</span>
             </div>
@@ -620,7 +630,7 @@ function initChecklist() {
   updateStatus();
 }
 
-// ==================== Watchlist View ====================
+// ==================== Watchlist & Portfolio Ledger View ====================
 function renderWatchlist() {
   const grid = document.getElementById('watchlist-grid');
   const emptyEl = document.getElementById('watchlist-empty');
@@ -630,68 +640,131 @@ function renderWatchlist() {
     .map((code) => state.stocks.find((s) => s.code === code))
     .filter(Boolean);
 
+  let totalCost = 0;
+  let totalValue = 0;
+  let alertCount = 0;
+
   if (items.length === 0) {
     grid.innerHTML = '';
     emptyEl.classList.remove('hidden');
-    return;
+  } else {
+    emptyEl.classList.add('hidden');
+    grid.innerHTML = items
+      .map((stock) => {
+        const ev = evaluateStock(stock, state.weights);
+        const isUp = stock.changePct >= 0;
+        const note = state.notes[stock.code] || '';
+        const pos = state.positions[stock.code] || { buyPrice: '', lots: '' };
+        const buyPrice = parseFloat(pos.buyPrice) || 0;
+        const lots = parseFloat(pos.lots) || 0;
+        const ma20 = stock.ma20 || Number((stock.price / (1 + (stock.bias20 || 0) / 100)).toFixed(1));
+
+        let alertHTML = '';
+        let pnlLine = '';
+        if (buyPrice > 0 && lots > 0) {
+          const shares = lots * 1000;
+          const cost = buyPrice * shares;
+          const val = stock.price * shares;
+          const pnl = val - cost;
+          const pnlPct = ((stock.price - buyPrice) / buyPrice) * 100;
+          totalCost += cost;
+          totalValue += val;
+
+          pnlLine = `<span class="mono ${pnl >= 0 ? 'text-up' : 'text-down'}" style="font-size:0.78rem;font-weight:700;">未實現：${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)</span>`;
+
+          if (pnlPct <= -7.5) {
+            alertCount += 1;
+            alertHTML = `<div class="pos-alert pos-alert-stop">🛑 觸及 V5 防守停損線 (-7.5%)，請嚴守紀律</div>`;
+          } else if (stock.price < ma20 && pnlPct > 0) {
+            alertCount += 1;
+            alertHTML = `<div class="pos-alert pos-alert-warn">⚠️ 收盤跌破月線 (${ma20})，觸發 V5 移動停利防線</div>`;
+          } else if (pnlPct >= 9.0) {
+            alertCount += 1;
+            alertHTML = `<div class="pos-alert pos-alert-profit">🎯 獲利達 +${pnlPct.toFixed(1)}%！達 V5 分批鎖利點，建議出半保本、餘下守月線 (${ma20})</div>`;
+          } else {
+            alertHTML = `<div class="pos-alert pos-alert-warn" style="opacity:0.85;">📌 續抱觀察中｜月線防守參考：${ma20} 元</div>`;
+          }
+        }
+
+        return `
+          <article class="watch-card" data-watch-code="${escapeHTML(stock.code)}">
+            <div class="watch-card-top">
+              <div>
+                <div class="stock-name-row">
+                  <span class="stock-code">${escapeHTML(stock.code)}</span>
+                  <span class="stock-name">${escapeHTML(stock.name)}</span>
+                  <span class="grade-badge grade-${ev.grade}">${ev.grade}</span>
+                </div>
+                <span class="stock-sector">${escapeHTML(stock.sector)}</span>
+              </div>
+              <div class="price-cell">
+                <span class="price-main mono ${isUp ? 'text-up' : 'text-down'}">${formatPrice(stock.price)}</span>
+                <span class="pct-pill ${isUp ? 'pct-up' : 'pct-down'}">${formatPct(stock.changePct)}</span>
+              </div>
+            </div>
+
+            <div class="pos-row">
+              <div class="pos-field">
+                <label>買進均價 (NT$)</label>
+                <input type="number" step="0.5" min="0" data-pos-price="${escapeHTML(stock.code)}" value="${pos.buyPrice !== '' ? escapeHTML(pos.buyPrice) : ''}" placeholder="未持股可留空" />
+              </div>
+              <div class="pos-field">
+                <label>持有張數 (張)</label>
+                <input type="number" step="0.1" min="0" data-pos-lots="${escapeHTML(stock.code)}" value="${pos.lots !== '' ? escapeHTML(pos.lots) : ''}" placeholder="如 1" />
+              </div>
+            </div>
+
+            ${pnlLine}
+            ${alertHTML}
+
+            <div class="watch-metrics">
+              <div>
+                <span class="muted-label">必勝總分</span>
+                <strong class="mono">${ev.totalScore}</strong>
+              </div>
+              <div>
+                <span class="muted-label">營收 YoY</span>
+                <strong class="mono ${stock.revYoY >= 0 ? 'text-up' : 'text-down'}">${stock.revYoY >= 0 ? '+' : ''}${stock.revYoY.toFixed(1)}%</strong>
+              </div>
+              <div>
+                <span class="muted-label">月線 (20MA)</span>
+                <strong class="mono text-gold">${ma20}</strong>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              class="watch-note"
+              data-note-code="${escapeHTML(stock.code)}"
+              value="${escapeHTML(note)}"
+              placeholder="輸入操作筆記、關鍵支撐或停損價位..."
+            />
+
+            <div class="watch-actions">
+              <button type="button" class="btn-secondary btn-sm" data-watch-detail="${escapeHTML(stock.code)}">戰力明細</button>
+              <button type="button" class="btn-secondary btn-sm" data-watch-calc="${escapeHTML(stock.code)}">算部位</button>
+              <button type="button" class="btn-secondary btn-sm" data-watch-remove="${escapeHTML(stock.code)}">移除</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
   }
 
-  emptyEl.classList.add('hidden');
-  grid.innerHTML = items
-    .map((stock) => {
-      const ev = evaluateStock(stock, state.weights);
-      const isUp = stock.changePct >= 0;
-      const note = state.notes[stock.code] || '';
-
-      return `
-        <article class="watch-card" data-watch-code="${escapeHTML(stock.code)}">
-          <div class="watch-card-top">
-            <div>
-              <div class="stock-name-row">
-                <span class="stock-code">${escapeHTML(stock.code)}</span>
-                <span class="stock-name">${escapeHTML(stock.name)}</span>
-                <span class="grade-badge grade-${ev.grade}">${ev.grade}</span>
-              </div>
-              <span class="stock-sector">${escapeHTML(stock.sector)}</span>
-            </div>
-            <div class="price-cell">
-              <span class="price-main mono ${isUp ? 'text-up' : 'text-down'}">${formatPrice(stock.price)}</span>
-              <span class="pct-pill ${isUp ? 'pct-up' : 'pct-down'}">${formatPct(stock.changePct)}</span>
-            </div>
-          </div>
-
-          <div class="watch-metrics">
-            <div>
-              <span class="muted-label">必勝總分</span>
-              <strong class="mono">${ev.totalScore}</strong>
-            </div>
-            <div>
-              <span class="muted-label">營收 YoY</span>
-              <strong class="mono ${stock.revYoY >= 0 ? 'text-up' : 'text-down'}">${stock.revYoY >= 0 ? '+' : ''}${stock.revYoY.toFixed(1)}%</strong>
-            </div>
-            <div>
-              <span class="muted-label">投信連買</span>
-              <strong class="mono text-gold">${stock.trustBuyDays} 日</strong>
-            </div>
-          </div>
-
-          <input
-            type="text"
-            class="watch-note"
-            data-note-code="${escapeHTML(stock.code)}"
-            value="${escapeHTML(note)}"
-            placeholder="輸入操作筆記、關鍵支撐或停損價位..."
-          />
-
-          <div class="watch-actions">
-            <button type="button" class="btn-secondary btn-sm" data-watch-detail="${escapeHTML(stock.code)}">戰力明細</button>
-            <button type="button" class="btn-secondary btn-sm" data-watch-calc="${escapeHTML(stock.code)}">算部位</button>
-            <button type="button" class="btn-secondary btn-sm" data-watch-remove="${escapeHTML(stock.code)}">移除</button>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
+  // 更新持股帳本總覽條
+  const totalPnl = totalValue - totalCost;
+  const setTxt = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+  setTxt('pf-total-cost', formatMoney(totalCost));
+  setTxt('pf-total-value', formatMoney(totalValue));
+  const pnlEl = document.getElementById('pf-total-pnl');
+  if (pnlEl) {
+    pnlEl.textContent = `${totalPnl >= 0 ? '+' : ''}${formatMoney(totalPnl)}`;
+    pnlEl.className = `summary-value mono ${totalPnl > 0 ? 'text-up' : totalPnl < 0 ? 'text-down' : ''}`;
+  }
+  setTxt('pf-alert-count', `${alertCount} 檔`);
 }
 
 // ==================== Modals ====================
@@ -953,9 +1026,26 @@ function bindEvents() {
 
   document.getElementById('watchlist-grid').addEventListener('input', (e) => {
     const noteInput = e.target.closest('[data-note-code]');
-    if (!noteInput) return;
-    state.notes[noteInput.dataset.noteCode] = noteInput.value;
-    saveJSON(STORAGE_KEYS.notes, state.notes);
+    if (noteInput) {
+      state.notes[noteInput.dataset.noteCode] = noteInput.value;
+      saveJSON(STORAGE_KEYS.notes, state.notes);
+      return;
+    }
+    const priceInput = e.target.closest('[data-pos-price]');
+    const lotsInput = e.target.closest('[data-pos-lots]');
+    if (priceInput || lotsInput) {
+      const code = priceInput ? priceInput.dataset.posPrice : lotsInput.dataset.posLots;
+      if (!state.positions[code]) state.positions[code] = { buyPrice: '', lots: '' };
+      if (priceInput) state.positions[code].buyPrice = priceInput.value;
+      if (lotsInput) state.positions[code].lots = lotsInput.value;
+      saveJSON(STORAGE_KEYS.positions, state.positions);
+    }
+  });
+
+  document.getElementById('watchlist-grid').addEventListener('change', (e) => {
+    if (e.target.closest('[data-pos-price]') || e.target.closest('[data-pos-lots]')) {
+      renderWatchlist();
+    }
   });
 
   document.getElementById('btn-go-screener').addEventListener('click', () => switchView('screener'));
@@ -966,6 +1056,7 @@ function bindEvents() {
       exportedAt: new Date().toISOString(),
       watchlist: state.watchlist,
       notes: state.notes,
+      positions: state.positions,
       weights: state.weights
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -975,7 +1066,7 @@ function bindEvents() {
     a.download = `tw-superstock-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('已匯出自選股備份檔 (JSON)');
+    showToast('已匯出自選股與持股帳本備份檔 (JSON)');
   });
 
   document.getElementById('input-import-json').addEventListener('change', async (e) => {
@@ -990,6 +1081,10 @@ function bindEvents() {
       if (data.notes && typeof data.notes === 'object') {
         state.notes = data.notes;
         saveJSON(STORAGE_KEYS.notes, state.notes);
+      }
+      if (data.positions && typeof data.positions === 'object') {
+        state.positions = data.positions;
+        saveJSON(STORAGE_KEYS.positions, state.positions);
       }
       if (data.weights && typeof data.weights === 'object') {
         state.weights = data.weights;
@@ -1066,6 +1161,17 @@ function bindEvents() {
       state.filters.sniperOnly = !state.filters.sniperOnly;
       sniperBtn.classList.toggle('active', state.filters.sniperOnly);
       sniperBtn.setAttribute('aria-pressed', String(state.filters.sniperOnly));
+      renderScreener();
+    });
+  }
+
+  // Golden Pullback filter button
+  const pullbackBtn = document.getElementById('btn-pullback-only');
+  if (pullbackBtn) {
+    pullbackBtn.addEventListener('click', () => {
+      state.filters.pullbackOnly = !state.filters.pullbackOnly;
+      pullbackBtn.classList.toggle('active', state.filters.pullbackOnly);
+      pullbackBtn.setAttribute('aria-pressed', String(state.filters.pullbackOnly));
       renderScreener();
     });
   }
@@ -1292,6 +1398,9 @@ async function loadDailyPicks() {
     if (Array.isArray(data.dynamicDarkHorses)) {
       state.dynamicDarkHorses = data.dynamicDarkHorses;
     }
+    if (data.podcastTrends && typeof data.podcastTrends === 'object') {
+      state.podcastTrends = data.podcastTrends;
+    }
     renderRotationView();
 
     // 2. 合併自動抓取的最新個股報價與籌碼（保留使用者自訂的新增標的）
@@ -1440,6 +1549,92 @@ function renderRotationView() {
       });
     });
   }
+
+  // 渲染財經 Podcast 趨勢雷達
+  const podTopicsWrap = document.getElementById('podcast-topics-row');
+  const podGrid = document.getElementById('podcast-episodes-grid');
+  const pod = state.podcastTrends || { hotTopics: [], episodes: [] };
+
+  if (podTopicsWrap) {
+    podTopicsWrap.innerHTML = (pod.hotTopics || []).length
+      ? pod.hotTopics
+          .map(
+            (t) => `<span class="quad-badge quad-improving">🎙️ ${escapeHTML(t.topic)} (${t.mentions})</span>`
+          )
+          .join('')
+      : '<span class="meta-item">等待排程同步最新 Podcast 熱門趨勢關鍵字</span>';
+  }
+
+  if (podGrid) {
+    podGrid.innerHTML = (pod.episodes || []).length
+      ? pod.episodes
+          .map(
+            (ep) => `
+          <article class="podcast-card">
+            <div class="podcast-meta">
+              <span>${escapeHTML(ep.podcast)}</span>
+              <span class="mono" style="color:var(--ink-muted);font-weight:400;">${escapeHTML(ep.pubDate || '')}</span>
+            </div>
+            <h4 class="podcast-title">${
+              ep.link
+                ? `<a href="${escapeHTML(ep.link)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${escapeHTML(ep.title)} ↗</a>`
+                : escapeHTML(ep.title)
+            }</h4>
+            <p class="podcast-summary">${escapeHTML(ep.summary || '')}</p>
+          </article>
+        `
+          )
+          .join('')
+      : '<p class="meta-item">尚無 Podcast 節目資料。</p>';
+  }
+}
+
+// ==================== Live Signal Track Record Wall ====================
+async function loadSignalHistory() {
+  try {
+    const res = await fetch(`./data/signal_history.json?t=${Math.floor(Date.now() / 60000)}`);
+    if (!res.ok) return;
+    state.signalHistory = await res.json();
+    renderLiveTrackRecord();
+  } catch {
+    // Offline fallback
+  }
+}
+
+function renderLiveTrackRecord() {
+  const sumEl = document.getElementById('live-track-summary');
+  const tbody = document.getElementById('live-track-tbody');
+  const hist = state.signalHistory;
+  if (!tbody) return;
+
+  if (!hist || !Array.isArray(hist.signals) || hist.signals.length === 0) {
+    if (sumEl) sumEl.textContent = '尚無歷史推薦追蹤紀錄';
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);">每日 16:30 排程執行後將自動累積實戰戰績</td></tr>`;
+    return;
+  }
+
+  const sm = hist.summary || {};
+  if (sumEl) {
+    sumEl.textContent = `累計追蹤 ${sm.totalTracked || hist.signals.length} 筆｜實戰勝率 ${sm.winRatePct ?? 0}%｜平均報酬 ${(sm.avgReturnPct || 0) >= 0 ? '+' : ''}${sm.avgReturnPct ?? 0}%`;
+  }
+
+  tbody.innerHTML = hist.signals
+    .slice(0, 15)
+    .map((s) => {
+      const retCls = s.returnPct >= 0 ? 'text-up' : 'text-down';
+      const statusCls = s.status.includes('鎖利') ? 'quad-leading' : s.status.includes('停損') ? 'quad-lagging' : 'quad-improving';
+      return `
+        <tr>
+          <td class="mono">${escapeHTML(s.signalDate)}</td>
+          <td><strong>${escapeHTML(s.code)}</strong> ${escapeHTML(s.name)} <span class="bt-version-desc">${escapeHTML(s.sector || '')}</span></td>
+          <td class="num mono">${formatPrice(s.entryPrice)} → ${formatPrice(s.currentPrice)}</td>
+          <td class="num mono ${retCls}"><strong>${s.returnPct >= 0 ? '+' : ''}${Number(s.returnPct).toFixed(1)}%</strong></td>
+          <td class="num mono text-up">+${Number(s.maxReturnPct || 0).toFixed(1)}%</td>
+          <td><span class="quad-badge ${statusCls}">${escapeHTML(s.status)}</span></td>
+        </tr>
+      `;
+    })
+    .join('');
 }
 
 // ==================== Bootstrap ====================
@@ -1456,6 +1651,7 @@ function init() {
   bindEvents();
   initPWA();
   loadDailyPicks();
+  loadSignalHistory();
 
   const initialHash = window.location.hash.replace('#', '');
   if (initialHash) {

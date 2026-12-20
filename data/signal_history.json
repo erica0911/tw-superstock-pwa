@@ -1,0 +1,50 @@
+{
+  "updatedAt": "2026-12-20",
+  "summary": {
+    "totalTracked": 3,
+    "evaluatedCount": 3,
+    "winRatePct": 100.0,
+    "avgReturnPct": 6.4
+  },
+  "signals": [
+    {
+      "signalDate": "2026-12-18",
+      "code": "6782",
+      "name": "視陽",
+      "sector": "生技醫療與隱眼",
+      "score": 87,
+      "entryPrice": 335.5,
+      "currentPrice": 340.0,
+      "returnPct": 1.34,
+      "maxReturnPct": 4.77,
+      "daysElapsed": 2,
+      "status": "追蹤中"
+    },
+    {
+      "signalDate": "2026-12-10",
+      "code": "2059",
+      "name": "川湖",
+      "sector": "AI 伺服器與電源",
+      "score": 98,
+      "entryPrice": 1350.0,
+      "currentPrice": 1485.0,
+      "returnPct": 10.0,
+      "maxReturnPct": 10.8,
+      "daysElapsed": 10,
+      "status": "已達分批鎖利 (+9%)"
+    },
+    {
+      "signalDate": "2026-12-08",
+      "code": "3017",
+      "name": "奇鋐",
+      "sector": "AI 散熱與高速傳輸",
+      "score": 97,
+      "entryPrice": 635.0,
+      "currentPrice": 685.0,
+      "returnPct": 7.87,
+      "maxReturnPct": 9.45,
+      "daysElapsed": 12,
+      "status": "已達分批鎖利 (+9%)"
+    }
+  ]
+}

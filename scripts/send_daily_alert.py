@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""
+台股飆股必勝方程式 — 每日盤後自動手機推播腳本
+支援（可同時或擇一啟用，未設定 Secret 自動安靜略過）：
+1. LINE Messaging API Push（純主動推播 /v2/bot/message/push，完全不影響您原本 LINE Bot 的 Webhook 網頁！）
+   - Secrets: LINE_CHANNEL_ACCESS_TOKEN, LINE_USER_ID
+2. Telegram Bot
+   - Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+3. Discord Webhook
+   - Secrets: DISCORD_WEBHOOK_URL
+"""
+
+import json
+import os
+import urllib.request
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PICKS_PATH = os.path.join(ROOT_DIR, "data", "daily_picks.json")
+PWA_URL = "https://erica0911.github.io/tw-superstock-pwa/"
+
+
+def post_json(url: str, payload: dict, headers: dict = None):
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req_headers = {"Content-Type": "application/json", "User-Agent": "TW-Superstock-PWA/1.5"}
+    if headers:
+        req_headers.update(headers)
+    req = urllib.request.Request(url, data=body, headers=req_headers, method="POST")
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        return resp.status
+
+
+def build_daily_message(data: dict) -> str:
+    updated = data.get("updatedAt", "")
+    mkt = data.get("market", {})
+    lamp = "🔴 多頭安全" if mkt.get("bullish", True) else "🟢 空頭警戒"
+    mkt_text = mkt.get("statusText", "")
+
+    sectors = data.get("sectorRotation", [])
+    hot_secs = [s for s in sectors if s.get("quadrant") in ("leading", "improving")][:3]
+    sec_lines = "\n".join(
+        f"• [{s['quadrantLabel']}] {s['name']}（佔比 {s['volumeSharePct']}%，領頭：{s['leaderCode']} {s['leaderName']}）"
+        for s in hot_secs
+    ) or "• 暫無強勢流入族群"
+
+    picks = data.get("v5TopPicks", [])[:3]
+    pick_lines = "\n".join(
+        f"• {p['code']} {p['name']}｜{p['price']}元 ({p['changePct']:+.1f}%)｜{p['score']}分"
+        + ("【黃金回測】" if p.get("pullbackSignal") else "")
+        for p in picks
+    ) or "• 今日無符合門檻標的"
+
+    dh = data.get("dynamicDarkHorses", [])[:2]
+    dh_lines = "\n".join(
+        f"• {d['code']} {d['name']} ({d['price']}元)：{d.get('reason', '')}"
+        for d in dh
+    ) or "• 今日無新增動態黑馬"
+
+    pod = data.get("podcastTrends", {}).get("hotTopics", [])[:3]
+    pod_str = "、".join(t["topic"] for t in pod) if pod else "無更新"
+
+    return (
+        f"📈 台股飆股必勝方程式｜盤後日報\n"
+        f"時間：{updated}\n"
+        f"大盤濾網：{lamp}\n"
+        f"{mkt_text}\n\n"
+        f"🔥 資金輪動強勢前 3 族群：\n{sec_lines}\n\n"
+        f"🎯 今日 V5 精選推薦：\n{pick_lines}\n\n"
+        f"🐎 全市場動態黑馬：\n{dh_lines}\n\n"
+        f"🎙️ 財經 Podcast 熱議：{pod_str}\n"
+        f"👉 完整明細：{PWA_URL}"
+    )
+
+
+def main():
+    if not os.path.exists(PICKS_PATH):
+        print("[SKIP] daily_picks.json not found.")
+        return
+    with open(PICKS_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    msg = build_daily_message(data)
+    sent_any = False
+
+    # 1. LINE Messaging API Push (不干擾既有 Webhook)
+    line_token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "").strip()
+    line_user = os.environ.get("LINE_USER_ID", "").strip()
+    if line_token and line_user:
+        try:
+            st = post_json(
+                "https://api.line.me/v2/bot/message/push",
+                {"to": line_user, "messages": [{"type": "text", "text": msg[:4800]}]},
+                headers={"Authorization": f"Bearer {line_token}"},
+            )
+            print(f"✓ LINE Bot 主動推播成功 (HTTP {st})")
+            sent_any = True
+        except Exception as e:
+            print(f"[WARN] LINE push failed: {e}")
+
+    # 2. Telegram Bot
+    tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if tg_token and tg_chat:
+        try:
+            st = post_json(
+                f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                {"chat_id": tg_chat, "text": msg, "disable_web_page_preview": True},
+            )
+            print(f"✓ Telegram 推播成功 (HTTP {st})")
+            sent_any = True
+        except Exception as e:
+            print(f"[WARN] Telegram push failed: {e}")
+
+    # 3. Discord Webhook
+    discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if discord_url:
+        try:
+            st = post_json(discord_url, {"content": msg[:1950]})
+            print(f"✓ Discord Webhook 推播成功 (HTTP {st})")
+            sent_any = True
+        except Exception as e:
+            print(f"[WARN] Discord push failed: {e}")
+
+    if not sent_any:
+        print("[INFO] 尚未設定推播 Secrets (LINE/Telegram/Discord)，本次僅更新網頁資料。")
+
+
+if __name__ == "__main__":
+    main()

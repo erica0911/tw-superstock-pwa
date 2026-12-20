@@ -300,6 +300,17 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
   const sniperPassCount = sniperChecks.filter((c) => c.pass).length;
   const isSniperQualified = totalScore >= 80 && sniperPassCount === sniperChecks.length;
 
+  // 黃金回測第二買點：多頭結構 + 投信/法人支撐 + 量縮整理或貼近短均線 (乖離 0%~5.5%)
+  const isPullbackSignal = Boolean(
+    stock.pullbackSignal ||
+    (
+      (stock.maAlign === 'bullish_all' || stock.maAlign === 'bullish_short') &&
+      (stock.trustBuyDays >= 2 || stock.instNet5d > 500) &&
+      stock.bias20 >= -1.0 && stock.bias20 <= 5.5 &&
+      stock.volRatio <= 1.35
+    )
+  );
+
   return {
     totalScore,
     grade,
@@ -313,7 +324,8 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     factors,
     sniperChecks,
     sniperPassCount,
-    isSniperQualified
+    isSniperQualified,
+    isPullbackSignal
   };
 }
 

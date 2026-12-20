@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-superstock-pwa-v1.4.0';
+const CACHE_NAME = 'tw-superstock-pwa-v1.5.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './js/charts.js',
   './js/backtest.js',
   './data/daily_picks.json',
+  './data/signal_history.json',
   './icons/favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -46,8 +47,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // External TWSE API & daily_picks.json: Network-first with cache fallback
-  if (url.hostname.includes('twse.com.tw') || url.pathname.endsWith('daily_picks.json')) {
+  // External TWSE API, daily_picks.json & signal_history.json: Network-first with cache fallback
+  if (
+    url.hostname.includes('twse.com.tw') ||
+    url.pathname.endsWith('daily_picks.json') ||
+    url.pathname.endsWith('signal_history.json')
+  ) {
     event.respondWith(
       fetch(request)
         .then((response) => {
