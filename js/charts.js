@@ -282,6 +282,8 @@ export function renderRotationQuadrantSVG(sectors = []) {
   `;
 
   const shortNames = {
+    satellite: '低軌衛星',
+    cyber: '資安憑證',
     semi: '半導體設備',
     aiserver: 'AI伺服器',
     thermal: 'AI散熱',

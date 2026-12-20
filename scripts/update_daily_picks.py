@@ -25,8 +25,10 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT_PATH = os.path.join(ROOT_DIR, "data", "daily_picks.json")
 HISTORY_PATH = os.path.join(ROOT_DIR, "data", "signal_history.json")
 
-# 12 大台股主流資金輪動板塊（涵蓋上市與上櫃代表股）
+# 14 大台股主流資金輪動板塊（涵蓋電子、AI、股癌重點低軌衛星與資安、生技、傳產、金融）
 SECTOR_BASKETS = [
+    {"id": "satellite", "name": "低軌衛星 / 太空通訊", "codes": ["3491", "2313", "6285", "2367", "2312", "2314", "6271"]},
+    {"id": "cyber", "name": "資安軟體 / 數位憑證", "codes": ["6690", "2471", "3029", "8272", "6231", "3147", "6870"]},
     {"id": "semi", "name": "晶圓代工 / 半導體設備", "codes": ["2330", "2303", "3711", "2449", "3532", "6139", "3583", "2404", "3131", "3587"]},
     {"id": "aiserver", "name": "AI 伺服器與電源", "codes": ["2317", "2382", "3231", "6669", "2376", "2356", "2308", "2301", "8210", "2059"]},
     {"id": "thermal", "name": "AI 散熱與高速傳輸", "codes": ["3017", "3653", "2421", "3665", "3533", "6230", "3324", "3013"]},
@@ -78,23 +80,31 @@ PODCAST_FEEDS = [
     },
 ]
 
-# Podcast 關鍵字 → 對應台股輪動主題詞典
+# Podcast 關鍵字 → 對應台股輪動主題詞典（納入股癌最新低軌衛星、資安憑證與太空資料中心主軸）
 TREND_KEYWORDS = {
-    "AI 伺服器 / 算力": ["AI", "輝達", "NVIDIA", "GB200", "GB300", "Rubin", "伺服器", "CSP", "算力", "資料中心"],
+    "低軌衛星 / 太空通訊": ["低軌衛星", "衛星", "Satellite", "SpaceX", "馬斯克", "太空資料中心", "昇達科", "華通", "啟碁"],
+    "資安 / 數位憑證": ["資安", "數位憑證", "駭客", "釣魚", "AI Agent", "安碁", "資通", "零壹", "全景"],
+    "AI 伺服器 / 算力": ["AI", "輝達", "NVIDIA", "GB200", "GB300", "Rubin", "伺服器", "CSP", "算力", "資料中心", "Neo Cloud"],
     "半導體 / 先進封裝": ["台積電", "CoWoS", "先進封裝", "2奈米", "設備", "晶圓", "半導體", "ASIC", "美光"],
     "散熱 / 電源": ["散熱", "液冷", "水冷", "BBU", "電源", "奇鋐", "雙鴻", "台達電"],
-    "CCL / PCB 載板": ["CCL", "銅箔基板", "PCB", "ABF", "載板", "台光電", "聯茂", "欣興"],
+    "CCL / PCB 載板": ["CCL", "銅箔基板", "PCB", "ABF", "載板", "Substrate", "台光電", "聯茂", "欣興"],
     "矽光子 / CPO 網通": ["矽光子", "CPO", "光通訊", "交換器", "800G", "1.6T", "智邦", "上詮"],
     "機器人 / 自動化": ["機器人", "人形機器人", "自動化", "工具機", "上銀", "所羅門"],
     "記憶體 / 漲價題材": ["記憶體", "HBM", "DRAM", "NAND", "漲價", "被動元件", "MLCC", "美光"],
     "重電 / 能源電力": ["重電", "電網", "核電", "儲能", "電力", "華城"],
     "生技 / 醫療消費": ["生技", "隱形眼鏡", "新藥", "醫療", "視陽", "藥華藥"],
-    "總經 / 聯準會與內資": ["聯準會", "Fed", "降息", "升息", "通膨", "CPI", "關稅", "國安基金", "內資", "投信"],
+    "總經 / 聯準會與內資": ["聯準會", "Fed", "RMP", "降息", "升息", "通膨", "CPI", "關稅", "國安基金", "內資", "投信"],
 }
 
-# 核心固定追蹤標的池（上市 TW + 上櫃 TWO）
+# 核心固定追蹤標的池（上市 TW + 上櫃 TWO，納入股癌低軌衛星、資安與載板核心）
 UNIVERSE = [
     {"code": "6782", "name": "視陽", "sector": "生技醫療與隱眼", "market": "TW"},
+    {"code": "3491", "name": "昇達科", "sector": "低軌衛星 / 太空通訊", "market": "TWO"},
+    {"code": "2313", "name": "華通", "sector": "低軌衛星 / 太空通訊", "market": "TW"},
+    {"code": "6285", "name": "啟碁", "sector": "低軌衛星 / 太空通訊", "market": "TW"},
+    {"code": "6690", "name": "安碁資訊", "sector": "資安軟體 / 數位憑證", "market": "TWO"},
+    {"code": "2471", "name": "資通", "sector": "資安軟體 / 數位憑證", "market": "TW"},
+    {"code": "3029", "name": "零壹", "sector": "資安軟體 / 數位憑證", "market": "TW"},
     {"code": "3017", "name": "奇鋐", "sector": "AI 散熱與高速傳輸", "market": "TW"},
     {"code": "2059", "name": "川湖", "sector": "AI 伺服器與電源", "market": "TW"},
     {"code": "2330", "name": "台積電", "sector": "晶圓代工 / 半導體設備", "market": "TW"},
@@ -112,6 +122,8 @@ UNIVERSE = [
     {"code": "2383", "name": "台光電", "sector": "CCL / PCB 與載板", "market": "TW"},
     {"code": "6213", "name": "聯茂", "sector": "CCL / PCB 與載板", "market": "TW"},
     {"code": "3037", "name": "欣興", "sector": "CCL / PCB 與載板", "market": "TW"},
+    {"code": "3189", "name": "景碩", "sector": "CCL / PCB 與載板", "market": "TW"},
+    {"code": "8046", "name": "南電", "sector": "CCL / PCB 與載板", "market": "TW"},
     {"code": "3443", "name": "創意", "sector": "IC 設計 / ASIC", "market": "TW"},
     {"code": "3363", "name": "上詮", "sector": "網通 / 光通訊 CPO", "market": "TWO"},
     {"code": "5274", "name": "信驊", "sector": "IC 設計 / ASIC", "market": "TWO"},
@@ -709,6 +721,7 @@ def main():
             print(f"  ✗ {symbol} {item['name']} 抓取失敗 ({e})")
 
         ma5 = ma10 = ma20 = 0.0
+        new_high_60d = False
         if len(bars) >= 20:
             last = bars[-1]
             prev_bar = bars[-2]
@@ -718,6 +731,8 @@ def main():
             ma10 = sum(b["close"] for b in bars[-10:]) / 10.0
             ma20 = sum(b["close"] for b in bars[-20:]) / 20.0
             ma60 = sum(b["close"] for b in bars[-min(60, len(bars)):]) / min(60, len(bars))
+            high60 = max(b["high"] for b in bars[-min(60, len(bars)):])
+            new_high_60d = bool(high60 > 0 and price >= high60 * 0.99)
 
             avg_vol5 = sum(b["volume"] for b in bars[-6:-1]) / 5.0 if len(bars) >= 6 else last["volume"]
             vol_ratio = round(last["volume"] / max(1.0, avg_vol5), 2)
@@ -754,6 +769,7 @@ def main():
             ma20 = round(price / (1 + bias20 / 100.0), 2)
             ma10 = round(price * 0.98, 2)
             ma5 = round(price * 0.99, 2)
+            new_high_60d = bool(prev.get("newHigh60d", False))
         else:
             if not prev:
                 continue
@@ -764,6 +780,7 @@ def main():
             ma20 = prev.get("ma20", round(price * 0.95, 2))
             ma10 = prev.get("ma10", round(price * 0.98, 2))
             ma5 = prev.get("ma5", round(price * 0.99, 2))
+            new_high_60d = bool(prev.get("newHigh60d", False))
 
         rev_yoy = rev_map.get(code, prev.get("revYoY", 15.0))
         pe = pe_map.get(code, prev.get("pe", 22.0))
@@ -816,6 +833,7 @@ def main():
             "bias20": bias20,
             "momentum": momentum,
             "pullbackSignal": pullback_signal,
+            "newHigh60d": new_high_60d,
             "ret20Pct": round(ret20, 2),
             "rsBeatMarket": ret20 > market_info["ret20Pct"],
             "isDarkHorse": bool(item.get("isDarkHorse", False)),
@@ -844,6 +862,7 @@ def main():
             "score": total,
             "sniperQualified": sniper_ok,
             "pullbackSignal": s["pullbackSignal"],
+            "newHigh60d": s["newHigh60d"],
             "revYoY": s["revYoY"],
             "trustBuyDays": s["trustBuyDays"],
         }

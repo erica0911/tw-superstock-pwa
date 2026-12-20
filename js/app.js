@@ -312,6 +312,7 @@ function renderScreener() {
       const { fundamental, chips, technical } = evalResult.pillarScores;
       const sniperBadge = evalResult.isSniperQualified ? '<span class="sniper-tag">V5狙擊</span>' : '';
       const pullbackBadge = evalResult.isPullbackSignal ? '<span class="pullback-tag">黃金回測</span>' : '';
+      const newHighBadge = stock.newHigh60d ? '<span class="newhigh-tag">創60日新高</span>' : '';
 
       return `
         <tr data-code="${escapeHTML(stock.code)}">
@@ -328,7 +329,7 @@ function renderScreener() {
               <div class="stock-name-row">
                 <span class="stock-code">${escapeHTML(stock.code)}</span>
                 <span class="stock-name">${escapeHTML(stock.name)}</span>
-                ${sniperBadge}${pullbackBadge}
+                ${sniperBadge}${pullbackBadge}${newHighBadge}
               </div>
               <span class="stock-sector">${escapeHTML(stock.sector)}</span>
             </div>

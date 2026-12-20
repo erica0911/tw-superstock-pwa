@@ -1699,6 +1699,18 @@ body {
   margin-left: 4px;
   vertical-align: middle;
 }
+.newhigh-tag {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--up);
+  background: var(--up-bg);
+  border: 1px solid rgba(196, 38, 29, 0.28);
+  padding: 0 5px;
+  border-radius: 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
 
 /* Portfolio Ledger inside Watchlist */
 .pos-row {

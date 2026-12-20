@@ -47,6 +47,7 @@ def build_daily_message(data: dict) -> str:
     pick_lines = "\n".join(
         f"• {p['code']} {p['name']}｜{p['price']}元 ({p['changePct']:+.1f}%)｜{p['score']}分"
         + ("【黃金回測】" if p.get("pullbackSignal") else "")
+        + ("【創60日新高】" if p.get("newHigh60d") else "")
         for p in picks
     ) or "• 今日無符合門檻標的"
 
