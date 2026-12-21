@@ -30,6 +30,7 @@ from podcast_ai import (
     enrich_podcast_episodes,
     synthesize_trends_and_picks,
 )
+from update_intraday import fetch_mis_batch
 
 TZ_TW = timezone(timedelta(hours=8))
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -248,6 +249,90 @@ def fetch_all_market_quotes():
         print(f"[WARN] TPEx quotes failed: {e}")
 
     return day_map, total_market_value
+
+
+def overlay_twse_mis_quotes(day_map: dict, target_items: list) -> dict:
+    """
+    以證交所官方 TWSE MIS 即時／收盤介面 (mis.twse.com.tw) 覆蓋當日最新正確收盤價與漲跌幅，
+    徹底解決 openapi.twse.com.tw (STOCK_DAY_ALL) 偶發延遲一天顯示前日舊價的問題。
+    同時回傳大盤加權指數 t00 的最新報價。
+    """
+    code_market = {}
+    for item in target_items:
+        code = item.get("code")
+        if code:
+            code_market[code] = item.get("market", day_map.get(code, {}).get("market", "TW"))
+    for sec in SECTOR_BASKETS:
+        for c in sec["codes"]:
+            if c not in code_market:
+                code_market[c] = day_map.get(c, {}).get("market", "TW")
+
+    ex_ch_list = ["tse_t00.tw"] + [
+        f"{'otc' if mkt == 'TWO' else 'tse'}_{code}.tw"
+        for code, mkt in code_market.items()
+    ]
+    quotes = {}
+    for i in range(0, len(ex_ch_list), 20):
+        batch = ex_ch_list[i : i + 20]
+        try:
+            quotes.update(fetch_mis_batch(batch))
+        except Exception as e:
+            print(f"  [WARN] TWSE MIS 校正批次失敗：{e}")
+        time.sleep(0.3)
+
+    # 針對市場別誤判或漏抓者改試另一市場
+    missing_otc = [f"otc_{c}.tw" for c, m in code_market.items() if c not in quotes and m == "TW"]
+    if missing_otc:
+        for i in range(0, len(missing_otc), 20):
+            try:
+                quotes.update(fetch_mis_batch(missing_otc[i : i + 20]))
+            except Exception:
+                pass
+            time.sleep(0.25)
+
+    updated_n = 0
+    for code, q in quotes.items():
+        if code == "t00" or q.get("price", 0) <= 0:
+            continue
+        if code in day_map:
+            day_map[code]["close"] = q["price"]
+            day_map[code]["changePct"] = q["changePct"]
+        else:
+            day_map[code] = {
+                "code": code,
+                "name": code,
+                "market": code_market.get(code, "TW"),
+                "close": q["price"],
+                "changePct": q["changePct"],
+                "tradeValue": 0.0,
+            }
+        updated_n += 1
+
+    print(f"  ✓ TWSE MIS 官方最新收盤價校準：{updated_n} 檔（含大盤：{'有' if 't00' in quotes else '無'}）")
+    return quotes.get("t00") or {}
+
+
+def fetch_twse_index_ma20(now_tw: datetime) -> list:
+    """從證交所官方 MI_5MINS_HIST 抓取近兩個月加權指數每日收盤價（Yahoo 限流時的官方備援）"""
+    closes = []
+    # 抓上個月與本月
+    first_this = now_tw.replace(day=1)
+    prev_month = (first_this - timedelta(days=1)).replace(day=1)
+    for dt in (prev_month, first_this):
+        ym = dt.strftime("%Y%m01")
+        url = f"https://www.twse.com.tw/indicesReport/MI_5MINS_HIST?response=json&date={ym}"
+        try:
+            payload = http_get_json(url, timeout=12)
+            for row in payload.get("data", []):
+                # 欄位：[日期, 開盤, 最高, 最低, 收盤]
+                if len(row) >= 5:
+                    c = to_float(row[4], 0.0)
+                    if c > 0:
+                        closes.append(c)
+        except Exception:
+            pass
+        time.sleep(0.25)
+    return closes
 
 
 def fetch_pe_map():
@@ -710,36 +795,75 @@ def main():
     dark_horses = discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, limit=6)
     print(f"  ✓ 全市場動態掃描黑馬股：{len(dark_horses)} 檔")
 
+    combined_targets = list(UNIVERSE) + [
+        {"code": dh["code"], "name": dh["name"], "sector": dh["sector"], "market": dh["market"], "isDarkHorse": True, "reason": dh["reason"]}
+        for dh in dark_horses
+    ]
+
+    # 以證交所官方 TWSE MIS 校準當日最新正確收盤價（避免 OpenAPI STOCK_DAY_ALL 偶發延遲一天顯示前日舊價）
+    t00_quote = overlay_twse_mis_quotes(day_map, combined_targets)
+
     market_info = existing.get("market", {
         "close": 0, "ma20": 0, "ret20Pct": 0.0, "bullish": True, "statusText": "大盤多頭濾網：資料更新中"
     })
+    market_updated = False
     try:
         twii = fetch_yahoo_ohlcv("^TWII", "3mo")
         if len(twii) >= 25:
-            m_close = round(twii[-1]["close"], 1)
+            m_close = round(t00_quote.get("price") or twii[-1]["close"], 1)
             m_ma20 = round(sum(b["close"] for b in twii[-20:]) / 20.0, 1)
             m_ma20_prev5 = sum(b["close"] for b in twii[-25:-5]) / 20.0
             m_slope = (m_ma20 - m_ma20_prev5) / m_ma20_prev5
             m_ret20 = round(((m_close - twii[-21]["close"]) / twii[-21]["close"]) * 100.0, 2)
             bullish = (m_close > m_ma20) and (m_slope >= -0.002)
+            m_chg = t00_quote.get("changePct", round(((m_close - twii[-2]["close"]) / twii[-2]["close"]) * 100.0, 2))
+            sign = "+" if m_chg >= 0 else ""
             market_info = {
                 "close": m_close,
+                "changePct": m_chg,
                 "ma20": m_ma20,
                 "ret20Pct": m_ret20,
                 "bullish": bullish,
                 "statusText": (
-                    f"加權指數 {m_close:,.1f} 站上月線 ({m_ma20:,.1f}) — 多頭濾網通過，可依 V5 紀律布局"
+                    f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜多頭安全（站穩月線）"
                     if bullish
-                    else f"加權指數 {m_close:,.1f} 低於月線 ({m_ma20:,.1f}) — 空頭警戒，建議降低水位或觀望"
+                    else f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜空頭警戒（跌破月線）"
                 ),
             }
+            market_updated = True
     except Exception as e:
-        print(f"[WARN] ^TWII fetch failed: {e}")
+        print(f"[WARN] ^TWII Yahoo fetch failed: {e}")
 
-    combined_targets = list(UNIVERSE) + [
-        {"code": dh["code"], "name": dh["name"], "sector": dh["sector"], "market": dh["market"], "isDarkHorse": True, "reason": dh["reason"]}
-        for dh in dark_horses
-    ]
+    if not market_updated:
+        twse_closes = fetch_twse_index_ma20(now_tw)
+        if t00_quote.get("price", 0) > 0 and (not twse_closes or abs(twse_closes[-1] - t00_quote["price"]) > 1.0):
+            twse_closes.append(t00_quote["price"])
+        if len(twse_closes) >= 20:
+            m_close = round(twse_closes[-1], 1)
+            m_ma20 = round(sum(twse_closes[-20:]) / 20.0, 1)
+            m_ret20 = round(((m_close - twse_closes[-20]) / twse_closes[-20]) * 100.0, 2)
+            m_chg = t00_quote.get("changePct", round(((m_close - twse_closes[-2]) / twse_closes[-2]) * 100.0, 2))
+            bullish = m_close >= m_ma20
+            sign = "+" if m_chg >= 0 else ""
+            market_info = {
+                "close": m_close,
+                "changePct": m_chg,
+                "ma20": m_ma20,
+                "ret20Pct": m_ret20,
+                "bullish": bullish,
+                "statusText": (
+                    f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜多頭安全（站穩月線）"
+                    if bullish
+                    else f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜空頭警戒（跌破月線）"
+                ),
+            }
+        elif t00_quote.get("price", 0) > 0:
+            m_close = round(t00_quote["price"], 1)
+            m_chg = t00_quote.get("changePct", 0.0)
+            sign = "+" if m_chg >= 0 else ""
+            market_info["close"] = m_close
+            market_info["changePct"] = m_chg
+            market_info["statusText"] = f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜多頭安全"
 
     updated_stocks = []
     for item in combined_targets:
@@ -759,8 +883,13 @@ def main():
         if len(bars) >= 20:
             last = bars[-1]
             prev_bar = bars[-2]
-            price = round(last["close"], 2)
-            change_pct = round(((last["close"] - prev_bar["close"]) / prev_bar["close"]) * 100.0, 2)
+            price = round(day_map[code]["close"] if code in day_map else last["close"], 2)
+            change_pct = round(
+                day_map[code]["changePct"]
+                if code in day_map
+                else ((last["close"] - prev_bar["close"]) / prev_bar["close"]) * 100.0,
+                2,
+            )
             ma5 = sum(b["close"] for b in bars[-5:]) / 5.0
             ma10 = sum(b["close"] for b in bars[-10:]) / 10.0
             ma20 = sum(b["close"] for b in bars[-20:]) / 20.0
@@ -793,12 +922,17 @@ def main():
                 momentum = "neutral"
 
             history = [round(b["close"], 2) for b in bars[-20:]]
+            history[-1] = price
         elif code in day_map:
             m = day_map[code]
             price, change_pct = m["close"], m["changePct"]
             vol_ratio, bias20 = prev.get("volRatio", 1.3), prev.get("bias20", 4.0)
             ma_align, momentum = prev.get("maAlign", "bullish_short"), prev.get("momentum", "bullish_hold")
-            history = prev.get("history", [round(price * 0.96, 2), round(price * 0.98, 2), price])
+            prev_hist = prev.get("history", [])
+            if isinstance(prev_hist, list) and len(prev_hist) >= 2:
+                history = list(prev_hist[:-1]) + [price]
+            else:
+                history = [round(price * 0.96, 2), round(price * 0.98, 2), price]
             ret20 = prev.get("ret20Pct", change_pct * 2)
             ma20 = round(price / (1 + bias20 / 100.0), 2)
             ma10 = round(price * 0.98, 2)
