@@ -1823,16 +1823,16 @@ async function refreshIntradayQuotes() {
 }
 
 function configureProxyUrl() {
-  const current = localStorage.getItem(STORAGE_KEYS.proxyUrl) || '';
+  const current = getActiveProxyUrl();
   const input = window.prompt(
-    '請貼上您的 Cloudflare Worker 即時報價代理網址（例如 https://twse-proxy.你的帳號.workers.dev）。\n留空按確定可清除設定，改用 GitHub 盤中排程快照：',
+    '請確認或修改您的 Cloudflare Worker 即時報價代理網址。\n留空按確定可停用即時代理，改用 GitHub 盤中排程快照：',
     current
   );
   if (input === null) return;
   const trimmed = input.trim();
   if (!trimmed) {
-    localStorage.removeItem(STORAGE_KEYS.proxyUrl);
-    showToast('已清除即時代理，將使用 GitHub 盤中快照');
+    localStorage.setItem(STORAGE_KEYS.proxyUrl, '');
+    showToast('已停用即時代理，將使用 GitHub 盤中快照');
     return;
   }
   if (!/^https?:\/\//i.test(trimmed)) {

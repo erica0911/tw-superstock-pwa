@@ -47,7 +47,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No intraday data changes to commit."
           else
-            git pull --rebase origin ${{ github.ref_name }}
             git commit -m "chore(intraday): 盤中即時報價與推薦標的績效更新 $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')"
+            git pull --rebase origin ${{ github.ref_name }}
             git push
           fi
