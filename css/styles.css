@@ -1780,6 +1780,37 @@ body {
   color: var(--ink-secondary);
   line-height: 1.5;
 }
+.podcast-ai-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: var(--up-bg);
+  color: var(--up);
+}
+.podcast-points {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.podcast-warn {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: var(--down);
+  background: var(--down-bg);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+.podcast-pick-verdict {
+  margin: 4px 0 2px;
+}
 
 /* Intraday Live Refresh & Recommended Performance Board */
 .daily-bar-actions {

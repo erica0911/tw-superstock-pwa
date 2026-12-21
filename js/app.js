@@ -1566,19 +1566,86 @@ function renderRotationView() {
     });
   }
 
-  // 渲染財經 Podcast 趨勢雷達
+  // 渲染財經 Podcast AI 內化趨勢與籌碼驗證標的
+  const podModeEl = document.getElementById('podcast-ai-mode-badge');
   const podTopicsWrap = document.getElementById('podcast-topics-row');
+  const podPicksGrid = document.getElementById('podcast-picks-grid');
   const podGrid = document.getElementById('podcast-episodes-grid');
-  const pod = state.podcastTrends || { hotTopics: [], episodes: [] };
+  const pod = state.podcastTrends || { hotTopics: [], synthesizedPicks: [], episodes: [] };
+
+  if (podModeEl) {
+    podModeEl.textContent = pod.aiEnabled
+      ? '🎙️ Gemini 音檔內化已啟用｜自動除業配 × 籌碼交叉驗證'
+      : '📝 除業配文字解析模式（於 GitHub Secrets 設定 GEMINI_API_KEY 即可聽音檔內化）';
+  }
 
   if (podTopicsWrap) {
     podTopicsWrap.innerHTML = (pod.hotTopics || []).length
       ? pod.hotTopics
-          .map(
-            (t) => `<span class="quad-badge quad-improving">🎙️ ${escapeHTML(t.topic)} (${t.mentions})</span>`
-          )
+          .map((t) => {
+            const stanceCls =
+              t.stance === 'bullish'
+                ? 'quad-leading'
+                : t.stance === 'caution'
+                  ? 'quad-lagging'
+                  : 'quad-improving';
+            const stanceTag = t.stanceLabel ? `・${escapeHTML(t.stanceLabel)}` : '';
+            const titleAttr = t.rationale ? ` title="${escapeHTML(t.rationale)}"` : '';
+            return `<span class="quad-badge ${stanceCls}"${titleAttr}>🎙️ ${escapeHTML(t.topic)}${stanceTag} (${Number(t.mentions) || 0})</span>`;
+          })
           .join('')
-      : '<span class="meta-item">等待排程同步最新 Podcast 熱門趨勢關鍵字</span>';
+      : '<span class="meta-item">等待排程同步最新 Podcast 內化趨勢關鍵字</span>';
+  }
+
+  if (podPicksGrid) {
+    const synthPicks = pod.synthesizedPicks || [];
+    podPicksGrid.innerHTML = synthPicks.length
+      ? synthPicks
+          .map((p) => {
+            const matched = state.stocks.find((s) => s.code === p.code);
+            const liveScore = matched ? evaluateStock(matched, state.weights).totalScore : p.score;
+            const verdictCls =
+              p.verdictType === 'pullback' || p.verdictType === 'confirmed'
+                ? 'quad-leading'
+                : p.verdictType === 'caution' || p.verdictType === 'overheated'
+                  ? 'quad-lagging'
+                  : 'quad-improving';
+            return `
+          <article class="dark-horse-card podcast-pick-card" data-pod-pick="${escapeHTML(p.code)}">
+            <div class="watch-card-top">
+              <div>
+                <div class="stock-name-row">
+                  <span class="stock-code">${escapeHTML(p.code)}</span>
+                  <span class="stock-name">${escapeHTML(p.name)}</span>
+                  <span class="sniper-tag">${Number(liveScore) || 0}分</span>
+                </div>
+                <span class="stock-sector">🎙️ ${escapeHTML(p.theme || p.sector)}</span>
+              </div>
+              <div class="price-cell">
+                <span class="price-main mono ${Number(p.changePct) >= 0 ? 'text-up' : 'text-down'}">${formatPrice(p.price)}</span>
+                <span class="pct-pill ${Number(p.changePct) >= 0 ? 'pct-up' : 'pct-down'}">${formatPct(p.changePct)}</span>
+              </div>
+            </div>
+            <div class="podcast-pick-verdict">
+              <span class="quad-badge ${verdictCls}">${escapeHTML(p.verdict || '')}</span>
+            </div>
+            <p class="dh-reason">${escapeHTML(p.reason || '')}</p>
+          </article>
+        `;
+          })
+          .join('')
+      : '<p class="meta-item">排程完成內化後，將在此自動列出「Podcast 趨勢 × 台股籌碼驗證」具體標的。</p>';
+
+    podPicksGrid.querySelectorAll('[data-pod-pick]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const code = card.dataset.podPick;
+        if (state.stocks.some((st) => st.code === code)) {
+          openStockDrawer(code);
+        } else {
+          showToast(`${code} 為 Podcast 趨勢驗證標的，可至「個股診斷」輸入數值深入檢核`);
+        }
+      });
+    });
   }
 
   if (podGrid) {
@@ -1586,10 +1653,22 @@ function renderRotationView() {
       ? pod.episodes
           .map((ep) => {
             const safeLink = sanitizeExternalUrl(ep.link);
+            const aiTag = ep.aiAnalyzed ? '<span class="podcast-ai-tag">AI 音檔內化</span>' : '';
+            const pointsHtml =
+              Array.isArray(ep.keyPoints) && ep.keyPoints.length > 0
+                ? `<ul class="podcast-points">${ep.keyPoints
+                    .slice(0, 3)
+                    .map((pt) => `<li>${escapeHTML(pt)}</li>`)
+                    .join('')}</ul>`
+                : `<p class="podcast-summary">${escapeHTML(ep.summary || '')}</p>`;
+            const warnHtml =
+              Array.isArray(ep.riskWarnings) && ep.riskWarnings.length > 0
+                ? `<p class="podcast-warn">⚠️ ${escapeHTML(ep.riskWarnings[0])}</p>`
+                : '';
             return `
           <article class="podcast-card">
             <div class="podcast-meta">
-              <span>${escapeHTML(ep.podcast)}</span>
+              <span>${escapeHTML(ep.podcast)} ${aiTag}</span>
               <span class="mono" style="color:var(--ink-muted);font-weight:400;">${escapeHTML(ep.pubDate || '')}</span>
             </div>
             <h4 class="podcast-title">${
@@ -1597,7 +1676,8 @@ function renderRotationView() {
                 ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${escapeHTML(ep.title)} ↗</a>`
                 : escapeHTML(ep.title)
             }</h4>
-            <p class="podcast-summary">${escapeHTML(ep.summary || '')}</p>
+            ${pointsHtml}
+            ${warnHtml}
           </article>
         `;
           })

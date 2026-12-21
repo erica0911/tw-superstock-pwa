@@ -15,10 +15,21 @@
 import json
 import os
 import re
+import sys
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from podcast_ai import (
+    clean_rss_description,
+    enrich_podcast_episodes,
+    synthesize_trends_and_picks,
+)
 
 TZ_TW = timezone(timedelta(hours=8))
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -94,6 +105,21 @@ TREND_KEYWORDS = {
     "重電 / 能源電力": ["重電", "電網", "核電", "儲能", "電力", "華城"],
     "生技 / 醫療消費": ["生技", "隱形眼鏡", "新藥", "醫療", "視陽", "藥華藥"],
     "總經 / 聯準會與內資": ["聯準會", "Fed", "RMP", "降息", "升息", "通膨", "CPI", "關稅", "國安基金", "內資", "投信"],
+}
+
+TOPIC_TO_SECTOR = {
+    "低軌衛星 / 太空通訊": "satellite",
+    "資安 / 數位憑證": "cyber",
+    "AI 伺服器 / 算力": "aiserver",
+    "半導體 / 先進封裝": "semi",
+    "散熱 / 電源": "thermal",
+    "CCL / PCB 載板": "pcb",
+    "矽光子 / CPO 網通": "optics",
+    "機器人 / 自動化": "power",
+    "記憶體 / 漲價題材": "memory",
+    "重電 / 能源電力": "power",
+    "生技 / 醫療消費": "biotech",
+    "總經 / 聯準會與內資": "macro",
 }
 
 # 核心固定追蹤標的池（上市 TW + 上櫃 TWO，納入股癌低軌衛星、資安與載板核心）
@@ -345,10 +371,8 @@ def fetch_twse_institutional_recent(max_days: int = 7):
 
 
 def fetch_podcast_trends():
-    """抓取台灣財經 Podcast RSS 最新集數標題與大綱，依權重（股癌 3x、兆華 2x）萃取熱議趨勢"""
+    """抓取台灣財經 Podcast RSS 最新集數與音檔網址，除業配後透過 Gemini 音檔內化（無金鑰則退回精準文字分析）"""
     episodes = []
-    topic_hits = {k: 0 for k in TREND_KEYWORDS}
-    clean_tag = re.compile(r"<[^>]+>")
 
     for feed in PODCAST_FEEDS:
         weight = feed.get("weight", 1)
@@ -359,39 +383,44 @@ def fetch_podcast_trends():
             items = root.findall(".//item")[:max_items]
             for item in items:
                 title = (item.findtext("title") or "").strip()
-                desc = clean_tag.sub(" ", item.findtext("description") or "").strip()
-                desc_short = re.sub(r"\s+", " ", desc)[:140]
+                raw_desc = item.findtext("description") or ""
+                clean_desc = clean_rss_description(raw_desc)
                 pub = (item.findtext("pubDate") or "")[:16]
+                guid = (item.findtext("guid") or "").strip()
                 link = (item.findtext("link") or "").strip()
                 if not link.startswith(("https://", "http://")):
                     link = ""
 
-                combined = f"{title} {desc}".lower()
-                matched_topics = []
-                for topic, kws in TREND_KEYWORDS.items():
-                    if any(kw.lower() in combined for kw in kws):
-                        topic_hits[topic] += weight
-                        matched_topics.append(topic)
+                audio_url = ""
+                enc = item.find("enclosure")
+                if enc is not None:
+                    enc_url = (enc.attrib.get("url") or "").strip()
+                    if enc_url.startswith(("https://", "http://")):
+                        audio_url = enc_url
 
                 episodes.append({
                     "podcast": feed["name"] + (" ★重點" if feed.get("primary") else ""),
+                    "weight": weight,
                     "title": title,
-                    "summary": desc_short + ("..." if len(desc) > 140 else ""),
+                    "cleanDesc": clean_desc,
+                    "summary": clean_desc[:130] + ("..." if len(clean_desc) > 130 else ""),
                     "pubDate": pub,
+                    "guid": guid or link or f"{feed['name']}:{title}",
                     "link": link,
-                    "topics": matched_topics[:3],
+                    "audioUrl": audio_url,
+                    "topics": [],
                 })
             print(f"  ✓ Podcast RSS {feed['name']} (權重{weight}x): 抓取 {len(items)} 集")
         except Exception as e:
             print(f"[WARN] Podcast RSS {feed['name']} failed: {e}")
 
-    hot_topics = [
-        {"topic": t, "mentions": c}
-        for t, c in sorted(topic_hits.items(), key=lambda x: x[1], reverse=True)
-        if c > 0
-    ][:6]
-
-    return {"hotTopics": hot_topics, "episodes": episodes[:8]}
+    enriched, ai_enabled = enrich_podcast_episodes(episodes, TREND_KEYWORDS, TOPIC_TO_SECTOR)
+    return {
+        "aiEnabled": ai_enabled,
+        "hotTopics": [],
+        "synthesizedPicks": [],
+        "episodes": enriched[:8],
+    }
 
 
 def fetch_yahoo_ohlcv(symbol: str, range_str: str = "6mo"):
@@ -889,9 +918,30 @@ def main():
         if s.get("isDarkHorse")
     ]
 
+    # 將 Podcast 內化趨勢與全市場籌碼／V5 評分交叉驗證，產出具體「趨勢共鳴標的」
+    if podcast_trends and podcast_trends.get("episodes"):
+        synth = synthesize_trends_and_picks(
+            podcast_trends["episodes"],
+            SECTOR_BASKETS,
+            updated_stocks,
+            day_map,
+            inst_map,
+            rev_map,
+            evaluate_v5_score,
+        )
+        podcast_trends["hotTopics"] = synth["hotTopics"]
+        podcast_trends["synthesizedPicks"] = synth["synthesizedPicks"]
+        for ep in podcast_trends["episodes"]:
+            for k in ("cleanDesc", "audioUrl", "guid", "weight"):
+                ep.pop(k, None)
+        print(
+            f"  ✓ Podcast 內化趨勢：{len(synth['hotTopics'])} 項主題、"
+            f"{len(synth['synthesizedPicks'])} 檔籌碼驗證標的（AI 音檔模式：{'啟用' if podcast_trends.get('aiEnabled') else '待設定 GEMINI_API_KEY'}）"
+        )
+
     output = {
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M TST"),
-        "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast 趨勢）",
+        "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast AI 趨勢內化）",
         "market": market_info,
         "sectorRotation": sector_rotation,
         "podcastTrends": podcast_trends,

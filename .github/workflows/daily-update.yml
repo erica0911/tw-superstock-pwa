@@ -21,19 +21,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch post-market TWSE+TPEx, margin, Podcast RSS and update signal history
+      - name: Fetch post-market TWSE+TPEx, margin, Podcast AI trends and update signal history
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python3 scripts/update_daily_picks.py
 
-      - name: Commit and push updated daily_picks.json and signal_history.json
+      - name: Commit and push updated daily_picks.json, signal_history.json and podcast_cache.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/daily_picks.json data/signal_history.json
+          if [ -f data/podcast_cache.json ]; then
+            git add data/podcast_cache.json
+          fi
           if git diff --staged --quiet; then
             echo "No changes to data files today."
           else
             TW_DATE=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
-            git commit -m "chore(data): 自動更新 ${TW_DATE} 台股上市櫃盤後 V5 推薦、資金輪動與戰績追蹤"
+            git commit -m "chore(data): 自動更新 ${TW_DATE} 台股上市櫃盤後 V5 推薦、資金輪動與 Podcast 內化趨勢"
             git push
           fi
 

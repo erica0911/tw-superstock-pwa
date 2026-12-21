@@ -76,8 +76,17 @@ def build_daily_message(data: dict, history: dict = None) -> str:
         for d in dh
     ) or "• 今日無新增動態黑馬"
 
-    pod = data.get("podcastTrends", {}).get("hotTopics", [])[:3]
-    pod_str = "、".join(t["topic"] for t in pod) if pod else "無更新"
+    pod_data = data.get("podcastTrends", {})
+    pod = pod_data.get("hotTopics", [])[:3]
+    pod_str = "、".join(
+        f"{t['topic']}({t.get('stanceLabel', '追蹤')})" for t in pod
+    ) if pod else "無更新"
+    pod_picks = pod_data.get("synthesizedPicks", [])[:3]
+    pod_pick_lines = "\n".join(
+        f"• {p['code']} {p['name']} ({p['price']}元 {p['changePct']:+.1f}%)｜{p.get('verdict', '')}"
+        for p in pod_picks
+    )
+    pod_pick_block = f"\n🎯 Podcast 趨勢驗證標的：\n{pod_pick_lines}\n" if pod_pick_lines else ""
 
     return (
         f"📈 台股飆股必勝方程式｜盤後日報\n"
@@ -88,7 +97,8 @@ def build_daily_message(data: dict, history: dict = None) -> str:
         f"🎯 今日 V5 精選推薦：\n{pick_lines}\n\n"
         f"🔥 資金輪動強勢前 3 族群：\n{sec_lines}\n\n"
         f"🐎 全市場動態黑馬：\n{dh_lines}\n\n"
-        f"🎙️ 財經 Podcast 熱議：{pod_str}\n"
+        f"🎙️ 財經 Podcast 內化趨勢：{pod_str}\n"
+        f"{pod_pick_block}"
         f"👉 完整明細：{PWA_URL}"
     )
 
