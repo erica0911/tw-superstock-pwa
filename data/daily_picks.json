@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 22:38 TST",
+  "updatedAt": "2026-12-21 22:48 TST",
   "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast AI 趨勢內化）",
   "market": {
     "close": 39520.69,
@@ -242,13 +242,12 @@
         "topic": "AI 伺服器與電源",
         "rawTheme": "AI應用擴散與人形機器人硬體需求",
         "sectorId": "aiserver",
-        "mentions": 32,
+        "mentions": 30,
         "stance": "bullish",
         "stanceLabel": "偏多聚焦",
         "rationale": "資金由賣鏟轉向用鏟端，機器人與AI終端應用有長線潛力但短期需提防過早炒作。",
         "sources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
+          "股癌 Gooaye"
         ],
         "mentionedCompanies": [
           "NVIDIA",
@@ -262,7 +261,7 @@
         "topic": "資安軟體 / 數位憑證",
         "rawTheme": "資安一站式平台與PQC後量子加密換機潮",
         "sectorId": "cyber",
-        "mentions": 14,
+        "mentions": 20,
         "stance": "bullish",
         "stanceLabel": "偏多聚焦",
         "rationale": "AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。",
@@ -279,29 +278,10 @@
         ]
       },
       {
-        "topic": "晶圓代工 / 半導體設備",
-        "rawTheme": "地緣政治升級與半導體供應鏈審查",
-        "sectorId": "semi",
-        "mentions": 14,
-        "stance": "caution",
-        "stanceLabel": "警戒／防過熱",
-        "rationale": "美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。",
-        "sources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
-        ],
-        "mentionedCompanies": [
-          "TSMC",
-          "台積電",
-          "博通",
-          "美光"
-        ]
-      },
-      {
         "topic": "記憶體與被動元件",
         "rawTheme": "記憶體市況分歧",
         "sectorId": "memory",
-        "mentions": 14,
+        "mentions": 16,
         "stance": "caution",
         "stanceLabel": "警戒／防過熱",
         "rationale": "大廠追加晶圓投片支撐合約價，但現貨價走跌，反映下游短期拉貨節奏出現雜音。",
@@ -311,6 +291,23 @@
         ],
         "mentionedCompanies": [
           "美光"
+        ]
+      },
+      {
+        "topic": "晶圓代工 / 半導體設備",
+        "rawTheme": "地緣政治升級與半導體供應鏈審查",
+        "sectorId": "semi",
+        "mentions": 12,
+        "stance": "bullish",
+        "stanceLabel": "偏多聚焦",
+        "rationale": "美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。",
+        "sources": [
+          "股癌 Gooaye"
+        ],
+        "mentionedCompanies": [
+          "TSMC",
+          "台積電",
+          "博通"
         ]
       },
       {
@@ -365,8 +362,7 @@
         "bias20": 5.67,
         "newHigh60d": false,
         "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
+          "股癌 Gooaye"
         ]
       },
       {
@@ -389,8 +385,30 @@
         "bias20": 8.88,
         "newHigh60d": false,
         "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
+          "股癌 Gooaye"
+        ]
+      },
+      {
+        "code": "2330",
+        "name": "台積電",
+        "sector": "晶圓代工 / 半導體設備",
+        "price": 2125.0,
+        "changePct": 1.67,
+        "score": 73,
+        "sniperQualified": false,
+        "inRadar": true,
+        "theme": "晶圓代工 / 半導體設備",
+        "stance": "bullish",
+        "verdict": "✅ 趨勢×法人籌碼共鳴",
+        "verdictType": "confirmed",
+        "reason": "節目直接點名｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +4,972 張）",
+        "trustBuyDays": 1,
+        "instNet5d": 4972,
+        "revYoY": 63.5,
+        "bias20": 7.43,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye"
         ]
       },
       {
@@ -411,78 +429,6 @@
         "instNet5d": 1733,
         "revYoY": 120.0,
         "bias20": 10.44,
-        "newHigh60d": false,
-        "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
-        ]
-      },
-      {
-        "code": "2330",
-        "name": "台積電",
-        "sector": "晶圓代工 / 半導體設備",
-        "price": 2125.0,
-        "changePct": 1.67,
-        "score": 73,
-        "sniperQualified": false,
-        "inRadar": true,
-        "theme": "晶圓代工 / 半導體設備",
-        "stance": "caution",
-        "verdict": "🛑 節目警示風險（保守觀望）",
-        "verdictType": "caution",
-        "reason": "節目直接點名｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +4,972 張）",
-        "trustBuyDays": 1,
-        "instNet5d": 4972,
-        "revYoY": 63.5,
-        "bias20": 7.43,
-        "newHigh60d": false,
-        "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
-        ]
-      },
-      {
-        "code": "2303",
-        "name": "聯電",
-        "sector": "晶圓代工 / 半導體設備",
-        "price": 86.0,
-        "changePct": -0.12,
-        "score": 72,
-        "sniperQualified": false,
-        "inRadar": false,
-        "theme": "晶圓代工 / 半導體設備",
-        "stance": "caution",
-        "verdict": "🛑 節目警示風險（保守觀望）",
-        "verdictType": "caution",
-        "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（投信連買 2 日）",
-        "trustBuyDays": 2,
-        "instNet5d": 18554,
-        "revYoY": 17.5,
-        "bias20": 0.0,
-        "newHigh60d": false,
-        "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
-        ]
-      },
-      {
-        "code": "2449",
-        "name": "京元電子",
-        "sector": "晶圓代工 / 半導體設備",
-        "price": 171.0,
-        "changePct": -0.58,
-        "score": 72,
-        "sniperQualified": false,
-        "inRadar": false,
-        "theme": "晶圓代工 / 半導體設備",
-        "stance": "caution",
-        "verdict": "🛑 節目警示風險（保守觀望）",
-        "verdictType": "caution",
-        "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +4,491 張）",
-        "trustBuyDays": 1,
-        "instNet5d": 4491,
-        "revYoY": 35.8,
-        "bias20": 0.0,
         "newHigh60d": false,
         "podcastSources": [
           "股癌 Gooaye",
@@ -535,6 +481,52 @@
         "podcastSources": [
           "股癌 Gooaye",
           "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "2303",
+        "name": "聯電",
+        "sector": "晶圓代工 / 半導體設備",
+        "price": 86.0,
+        "changePct": -0.12,
+        "score": 72,
+        "sniperQualified": false,
+        "inRadar": false,
+        "theme": "晶圓代工 / 半導體設備",
+        "stance": "bullish",
+        "verdict": "👀 題材觀察（靜待籌碼表態）",
+        "verdictType": "watch",
+        "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（投信連買 2 日）",
+        "trustBuyDays": 2,
+        "instNet5d": 18554,
+        "revYoY": 17.5,
+        "bias20": 0.0,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye"
+        ]
+      },
+      {
+        "code": "2449",
+        "name": "京元電子",
+        "sector": "晶圓代工 / 半導體設備",
+        "price": 171.0,
+        "changePct": -0.58,
+        "score": 72,
+        "sniperQualified": false,
+        "inRadar": false,
+        "theme": "晶圓代工 / 半導體設備",
+        "stance": "bullish",
+        "verdict": "👀 題材觀察（靜待籌碼表態）",
+        "verdictType": "watch",
+        "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +4,491 張）",
+        "trustBuyDays": 1,
+        "instNet5d": 4491,
+        "revYoY": 35.8,
+        "bias20": 0.0,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye"
         ]
       }
     ],
@@ -776,95 +768,130 @@
       {
         "podcast": "兆華與股惑仔",
         "title": "EP1249｜反彈近5000點，外資放假、內資活躍局！資安、機器人接棒成為主流，CES展暖身，保持風險意識、關注新趨勢！ft.題材獵人 林漢偉",
-        "summary": "反彈近5000點，外資放假、內資活躍局！資安、機器人接棒成為主流，CES展暖身，保持風險意識、關注新趨勢！",
+        "summary": "台股反彈站上月線，年底前外資休假且無重大干擾，盤面由內資主導作帳與題材輪動行情。 ｜ 馬斯克概念股強勢，機器人受惠大模型技術突破與CES展預期，硬體製造門檻股更具優勢。",
         "pubDate": "Mon, 21 Dec 2026",
         "link": "https://player.soundon.fm/p/91be014b-9f55-4bf3-a910-b232eda82d11/episodes/09be67ba-cb36-4deb-94ff-f78c944076b5",
         "topics": [
-          "資安 / 數位憑證",
-          "機器人 / 自動化",
-          "總經 / 聯準會與內資"
+          "人型機器人與自動化零組件",
+          "資安軟硬體與工業電腦",
+          "網通與低軌衛星設備"
         ],
-        "aiAnalyzed": false,
+        "aiAnalyzed": true,
         "keyPoints": [
-          "反彈近5000點，外資放假、內資活躍局！資安、機器人接棒成為主流，CES展暖身，保持風險意識、關注新趨勢！"
+          "台股反彈站上月線，年底前外資休假且無重大干擾，盤面由內資主導作帳與題材輪動行情。",
+          "馬斯克概念股強勢，機器人受惠大模型技術突破與CES展預期，硬體製造門檻股更具優勢。",
+          "資安預算拉高帶動相關軟硬體需求，題材擴散至網通與工業電腦，但多數純軟體股需留意追高風險。",
+          "老AI股短線多屬跌深反彈，外資大部隊歸隊前，具備強於大盤線型與投信作帳股較具勝算。"
         ],
         "trends": [
           {
-            "theme": "資安 / 數位憑證",
-            "sectorId": "cyber",
-            "stance": "bullish",
-            "rationale": "節目標題／大綱提及 資安",
-            "mentionedCompanies": [
-              "資安"
-            ]
-          },
-          {
-            "theme": "機器人 / 自動化",
+            "theme": "人型機器人與自動化零組件",
             "sectorId": "power",
             "stance": "bullish",
-            "rationale": "節目標題／大綱提及 機器人",
+            "rationale": "AI大模型取得突破且CES展催化，具製造門檻的機器人關節與傳動元件廠迎評價拉升。",
             "mentionedCompanies": [
-              "機器人"
+              "上銀",
+              "大銀微系統",
+              "台灣精銳"
             ]
           },
           {
-            "theme": "總經 / 聯準會與內資",
-            "sectorId": "macro",
+            "theme": "資安軟硬體與工業電腦",
+            "sectorId": "cyber",
             "stance": "bullish",
-            "rationale": "節目標題／大綱提及 內資",
+            "rationale": "企業明年度資安預算名列前茅，邊緣運算與資安防護帶動工業電腦及晶片認證需求。",
             "mentionedCompanies": [
-              "內資"
-            ]
-          }
-        ],
-        "riskWarnings": []
-      },
-      {
-        "podcast": "兆華與股惑仔",
-        "title": "EP1248｜盧特尼克挺輝達、釘台廠，美光盤後大跌，千點被沒收！投信停損股被外資接走，4個產業內資續買，慢慢走才走得遠？ft.操盤手 黃豐凱",
-        "summary": "盧特尼克挺輝達、釘台廠，美光盤後大跌，千點被沒收！投信停損股被外資接走，4個產業內資續買，慢慢走才走得遠？",
-        "pubDate": "Fri, 18 Dec 2026",
-        "link": "https://player.soundon.fm/p/91be014b-9f55-4bf3-a910-b232eda82d11/episodes/ba076998-dd03-4b4d-90c4-c5193a1f9f9d",
-        "topics": [
-          "AI 伺服器 / 算力",
-          "半導體 / 先進封裝",
-          "記憶體 / 漲價題材"
-        ],
-        "aiAnalyzed": false,
-        "keyPoints": [
-          "盧特尼克挺輝達、釘台廠，美光盤後大跌，千點被沒收！投信停損股被外資接走，4個產業內資續買，慢慢走才走得遠？"
-        ],
-        "trends": [
-          {
-            "theme": "AI 伺服器 / 算力",
-            "sectorId": "aiserver",
-            "stance": "caution",
-            "rationale": "節目標題／大綱提及 輝達",
-            "mentionedCompanies": [
-              "輝達"
+              "中華資安",
+              "力旺",
+              "研華",
+              "凌華",
+              "新唐"
             ]
           },
           {
-            "theme": "半導體 / 先進封裝",
-            "sectorId": "semi",
-            "stance": "caution",
-            "rationale": "節目標題／大綱提及 美光",
+            "theme": "網通與低軌衛星設備",
+            "sectorId": "optics",
+            "stance": "bullish",
+            "rationale": "基期偏低具備估值優勢，受惠低軌衛星拓展及資安硬體換機潮，族群浮現補漲動能。",
             "mentionedCompanies": [
-              "美光"
-            ]
-          },
-          {
-            "theme": "記憶體 / 漲價題材",
-            "sectorId": "memory",
-            "stance": "caution",
-            "rationale": "節目標題／大綱提及 美光",
-            "mentionedCompanies": [
-              "美光"
+              "智邦",
+              "中磊",
+              "啟碁",
+              "正文"
             ]
           }
         ],
         "riskWarnings": [
-          "節目提及市場修正或停損風險，操作請嚴守乖離與停損紀律"
+          "部分資安股多屬代理性質且獲利未見顯著爆發，短線漲多不宜盲目追價，需嚴設停損停利。",
+          "市場資金環境依然偏緊，大型權值股缺乏量能突破年線與季線前，恐以震盪整理為主。"
+        ]
+      },
+      {
+        "podcast": "兆華與股惑仔",
+        "title": "EP1248｜盧特尼克挺輝達、釘台廠，美光盤後大跌，千點被沒收！投信停損股被外資接走，4個產業內資續買，慢慢走才走得遠？ft.操盤手 黃豐凱",
+        "summary": "美商務部長強硬挺輝達但嚴查轉運，輝達只租不售壓低代工廠超額利潤，短期形成短空長多格局 ｜ 投信被動停損遭外資低檔反手承接，ABF載板與伺服器板在週線低檔打底，明年產能需求仍看增",
+        "pubDate": "Fri, 18 Dec 2026",
+        "link": "https://player.soundon.fm/p/91be014b-9f55-4bf3-a910-b232eda82d11/episodes/ba076998-dd03-4b4d-90c4-c5193a1f9f9d",
+        "topics": [
+          "AI伺服器與ASIC晶片架構",
+          "ABF載板與伺服器PCB",
+          "記憶體與HBM供需調整"
+        ],
+        "aiAnalyzed": true,
+        "keyPoints": [
+          "美商務部長強硬挺輝達但嚴查轉運，輝達只租不售壓低代工廠超額利潤，短期形成短空長多格局",
+          "投信被動停損遭外資低檔反手承接，ABF載板與伺服器板在週線低檔打底，明年產能需求仍看增",
+          "非輝達ASIC與博通架構蓬勃發展，世芯與創意等IC設計受惠，CSP算力擴張趨勢並未轉向",
+          "美光財報亮眼但盤後重挫，反映市場擔憂高價HBM排擠效應與短期轉換成本，記憶體重回再平衡"
+        ],
+        "trends": [
+          {
+            "theme": "AI伺服器與ASIC晶片架構",
+            "sectorId": "icdesign",
+            "stance": "bullish",
+            "rationale": "博通執行長維持正向展望，非輝達ASIC需求續旺，提供AI另一成長曲線",
+            "mentionedCompanies": [
+              "世芯-KY",
+              "創意",
+              "博通"
+            ]
+          },
+          {
+            "theme": "ABF載板與伺服器PCB",
+            "sectorId": "pcb",
+            "stance": "bullish",
+            "rationale": "投信停損後外資於低檔接手，明年總量擴大且週線底部逐漸浮現",
+            "mentionedCompanies": [
+              "金像電",
+              "欣興",
+              "景碩",
+              "南電"
+            ]
+          },
+          {
+            "theme": "記憶體與HBM供需調整",
+            "sectorId": "memory",
+            "stance": "neutral",
+            "rationale": "HBM價格過高促使CSP尋求替代方案，傳統利基型未明朗，進入再平衡期",
+            "mentionedCompanies": [
+              "美光"
+            ]
+          },
+          {
+            "theme": "資安軟體與邊緣運算應用",
+            "sectorId": "cyber",
+            "stance": "bullish",
+            "rationale": "內資與短線隔日沖資金進駐，AI資安防護與特定利基軟體成避風港",
+            "mentionedCompanies": [
+              "綠界科技*",
+              "安碁資訊",
+              "中華資安"
+            ]
+          }
+        ],
+        "riskWarnings": [
+          "月線走勢向下壓制反彈空間，不宜過度追高，持股過高者應把握反彈適度調節降低槓桿",
+          "央行升息半碼且銀行端放款水位吃緊，中南部預售屋與營建族群需慎防後續買氣不繼風險"
         ]
       },
       {

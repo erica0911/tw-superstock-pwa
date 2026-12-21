@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 22:39 TST",
+  "updatedAt": "2026-12-21 22:50 TST",
   "episodes": {
     "b54042e203fe7f89": {
       "aiAnalyzed": true,
@@ -201,6 +201,119 @@
       "riskWarnings": [
         "低軌衛星與資安相關概念股題材面遭過度吹捧，若未來出貨量與營收不如市場樂觀預期，恐面臨劇烈回檔。",
         "買方採Buy and Sell模式之ODM廠商，若遭美方要求配合調查暫停出貨，高額營運資金可能面臨周轉風險。"
+      ]
+    },
+    "e21c499f6c4573db": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-21 22:49 TST",
+      "keyPoints": [
+        "台股反彈站上月線，年底前外資休假且無重大干擾，盤面由內資主導作帳與題材輪動行情。",
+        "馬斯克概念股強勢，機器人受惠大模型技術突破與CES展預期，硬體製造門檻股更具優勢。",
+        "資安預算拉高帶動相關軟硬體需求，題材擴散至網通與工業電腦，但多數純軟體股需留意追高風險。",
+        "老AI股短線多屬跌深反彈，外資大部隊歸隊前，具備強於大盤線型與投信作帳股較具勝算。"
+      ],
+      "trends": [
+        {
+          "theme": "人型機器人與自動化零組件",
+          "sectorId": "power",
+          "stance": "bullish",
+          "rationale": "AI大模型取得突破且CES展催化，具製造門檻的機器人關節與傳動元件廠迎評價拉升。",
+          "mentionedCompanies": [
+            "上銀",
+            "大銀微系統",
+            "台灣精銳"
+          ]
+        },
+        {
+          "theme": "資安軟硬體與工業電腦",
+          "sectorId": "cyber",
+          "stance": "bullish",
+          "rationale": "企業明年度資安預算名列前茅，邊緣運算與資安防護帶動工業電腦及晶片認證需求。",
+          "mentionedCompanies": [
+            "中華資安",
+            "力旺",
+            "研華",
+            "凌華",
+            "新唐"
+          ]
+        },
+        {
+          "theme": "網通與低軌衛星設備",
+          "sectorId": "optics",
+          "stance": "bullish",
+          "rationale": "基期偏低具備估值優勢，受惠低軌衛星拓展及資安硬體換機潮，族群浮現補漲動能。",
+          "mentionedCompanies": [
+            "智邦",
+            "中磊",
+            "啟碁",
+            "正文"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "部分資安股多屬代理性質且獲利未見顯著爆發，短線漲多不宜盲目追價，需嚴設停損停利。",
+        "市場資金環境依然偏緊，大型權值股缺乏量能突破年線與季線前，恐以震盪整理為主。"
+      ]
+    },
+    "b3c68662e0f7c0ed": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-21 22:50 TST",
+      "keyPoints": [
+        "美商務部長強硬挺輝達但嚴查轉運，輝達只租不售壓低代工廠超額利潤，短期形成短空長多格局",
+        "投信被動停損遭外資低檔反手承接，ABF載板與伺服器板在週線低檔打底，明年產能需求仍看增",
+        "非輝達ASIC與博通架構蓬勃發展，世芯與創意等IC設計受惠，CSP算力擴張趨勢並未轉向",
+        "美光財報亮眼但盤後重挫，反映市場擔憂高價HBM排擠效應與短期轉換成本，記憶體重回再平衡"
+      ],
+      "trends": [
+        {
+          "theme": "AI伺服器與ASIC晶片架構",
+          "sectorId": "icdesign",
+          "stance": "bullish",
+          "rationale": "博通執行長維持正向展望，非輝達ASIC需求續旺，提供AI另一成長曲線",
+          "mentionedCompanies": [
+            "世芯-KY",
+            "創意",
+            "博通"
+          ]
+        },
+        {
+          "theme": "ABF載板與伺服器PCB",
+          "sectorId": "pcb",
+          "stance": "bullish",
+          "rationale": "投信停損後外資於低檔接手，明年總量擴大且週線底部逐漸浮現",
+          "mentionedCompanies": [
+            "金像電",
+            "欣興",
+            "景碩",
+            "南電"
+          ]
+        },
+        {
+          "theme": "記憶體與HBM供需調整",
+          "sectorId": "memory",
+          "stance": "neutral",
+          "rationale": "HBM價格過高促使CSP尋求替代方案，傳統利基型未明朗，進入再平衡期",
+          "mentionedCompanies": [
+            "美光"
+          ]
+        },
+        {
+          "theme": "資安軟體與邊緣運算應用",
+          "sectorId": "cyber",
+          "stance": "bullish",
+          "rationale": "內資與短線隔日沖資金進駐，AI資安防護與特定利基軟體成避風港",
+          "mentionedCompanies": [
+            "綠界科技*",
+            "安碁資訊",
+            "中華資安"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "月線走勢向下壓制反彈空間，不宜過度追高，持股過高者應把握反彈適度調節降低槓桿",
+        "央行升息半碼且銀行端放款水位吃緊，中南部預售屋與營建族群需慎防後續買氣不繼風險"
       ]
     }
   }
