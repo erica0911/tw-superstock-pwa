@@ -387,6 +387,7 @@ def enrich_podcast_episodes(episodes: list, trend_keywords: dict, topic_to_secto
     cache_dirty = False
     ai_used_count = 0
     new_ai_calls = 0
+    ai_notes = []
 
     # 依權重高優先（股癌 3x → 兆華 2x → 其他）
     for ep in episodes:
@@ -407,7 +408,9 @@ def enrich_podcast_episodes(episodes: list, trend_keywords: dict, topic_to_secto
                 ai_used_count += 1
                 print(f"    ✓ 完成內化：{len(analysis['keyPoints'])} 條重點、{len(analysis['trends'])} 項趨勢")
             except Exception as e:
-                print(f"  [WARN] Gemini 音檔內化失敗 ({ep['title']}): {e}")
+                safe_err = str(e).replace(api_key, "***")[:160]
+                ai_notes.append(f"{ep['title']}: {safe_err}")
+                print(f"  [WARN] Gemini 音檔內化失敗 ({ep['title']}): {safe_err}")
 
         if not analysis:
             analysis = _fallback_text_analysis(ep, trend_keywords, topic_to_sector)
@@ -428,7 +431,7 @@ def enrich_podcast_episodes(episodes: list, trend_keywords: dict, topic_to_secto
     if cache_dirty:
         save_podcast_cache(cache)
 
-    return episodes, ai_used_count > 0
+    return episodes, ai_used_count > 0, ai_notes
 
 
 def synthesize_trends_and_picks(

@@ -414,13 +414,16 @@ def fetch_podcast_trends():
         except Exception as e:
             print(f"[WARN] Podcast RSS {feed['name']} failed: {e}")
 
-    enriched, ai_enabled = enrich_podcast_episodes(episodes, TREND_KEYWORDS, TOPIC_TO_SECTOR)
-    return {
+    enriched, ai_enabled, ai_notes = enrich_podcast_episodes(episodes, TREND_KEYWORDS, TOPIC_TO_SECTOR)
+    res = {
         "aiEnabled": ai_enabled,
         "hotTopics": [],
         "synthesizedPicks": [],
         "episodes": enriched[:8],
     }
+    if ai_notes:
+        res["aiNotes"] = ai_notes[:3]
+    return res
 
 
 def fetch_yahoo_ohlcv(symbol: str, range_str: str = "6mo"):

@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: tw-superstock-data-update
+  cancel-in-progress: false
+
 jobs:
   update-daily-picks:
     runs-on: ubuntu-latest
@@ -39,6 +43,7 @@ jobs:
           else
             TW_DATE=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
             git commit -m "chore(data): 自動更新 ${TW_DATE} 台股上市櫃盤後 V5 推薦、資金輪動與 Podcast 內化趨勢"
+            git pull --rebase -X theirs origin ${{ github.ref_name }}
             git push
           fi
 
