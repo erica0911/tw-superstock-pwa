@@ -8,15 +8,29 @@
  * 4. 貼到 PWA 網頁上方的「⚙️ 即時報價代理」設定欄，之後按「🔄 即時刷新」即可秒抓證交所 TWSE MIS 盤中即時報價！
  */
 
+const ALLOWED_ORIGINS = new Set([
+  'https://erica0911.github.io'
+]);
+
 export default {
   async fetch(request) {
+    const origin = request.headers.get('Origin') || '';
+    const isAllowedOrigin = !origin || ALLOWED_ORIGINS.has(origin);
     const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': ALLOWED_ORIGINS.has(origin) ? origin : 'https://erica0911.github.io',
       'Access-Control-Allow-Methods': 'GET, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
+      'Vary': 'Origin',
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store'
     };
+
+    if (!isAllowedOrigin) {
+      return new Response(
+        JSON.stringify({ ok: false, error: 'Origin not allowed.' }),
+        { status: 403, headers: corsHeaders }
+      );
+    }
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders });

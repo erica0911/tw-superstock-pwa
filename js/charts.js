@@ -2,6 +2,15 @@
  * 純 SVG 金融視覺化圖表模組（零外部套件依賴、100% 離線渲染）
  */
 
+function escapeSVG(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
  * 20 日走勢迷你折線圖 (Sparkline)
  */
@@ -148,7 +157,7 @@ export function renderRadarSVG(axes = []) {
     const ly = cy + Math.sin(a) * (maxR + 18);
     return `
       <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border)" stroke-width="1" />
-      <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="var(--ink-secondary)" font-size="11" font-weight="600">${axis.label}</text>
+      <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="var(--ink-secondary)" font-size="11" font-weight="600">${escapeSVG(axis.label)}</text>
     `;
   }).join('');
 
@@ -327,7 +336,7 @@ export function renderRotationQuadrantSVG(sectors = []) {
       <g class="rrg-node">
         <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="0.22" stroke="${fill}" stroke-width="2" />
         <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.8" fill="${fill}" />
-        <text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="600">${label}</text>
+        <text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="600">${escapeSVG(label)}</text>
       </g>
     `;
   }).join('');

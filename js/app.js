@@ -87,7 +87,20 @@ function escapeHTML(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeExternalUrl(raw) {
+  try {
+    const parsed = new URL(String(raw || '').trim());
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    // Invalid URL
+  }
+  return '';
 }
 
 function formatPrice(val) {
@@ -1571,22 +1584,23 @@ function renderRotationView() {
   if (podGrid) {
     podGrid.innerHTML = (pod.episodes || []).length
       ? pod.episodes
-          .map(
-            (ep) => `
+          .map((ep) => {
+            const safeLink = sanitizeExternalUrl(ep.link);
+            return `
           <article class="podcast-card">
             <div class="podcast-meta">
               <span>${escapeHTML(ep.podcast)}</span>
               <span class="mono" style="color:var(--ink-muted);font-weight:400;">${escapeHTML(ep.pubDate || '')}</span>
             </div>
             <h4 class="podcast-title">${
-              ep.link
-                ? `<a href="${escapeHTML(ep.link)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${escapeHTML(ep.title)} ↗</a>`
+              safeLink
+                ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${escapeHTML(ep.title)} ↗</a>`
                 : escapeHTML(ep.title)
             }</h4>
             <p class="podcast-summary">${escapeHTML(ep.summary || '')}</p>
           </article>
-        `
-          )
+        `;
+          })
           .join('')
       : '<p class="meta-item">尚無 Podcast 節目資料。</p>';
   }
@@ -1849,7 +1863,7 @@ function configureProxyUrl() {
     showToast('已停用即時代理，將使用 GitHub 盤中快照');
     return;
   }
-  if (!/^https?:\/\//i.test(trimmed)) {
+  if (!/^https:\/\//i.test(trimmed)) {
     showToast('網址格式錯誤，請以 https:// 開頭');
     return;
   }

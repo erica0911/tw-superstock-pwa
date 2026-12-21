@@ -363,6 +363,8 @@ def fetch_podcast_trends():
                 desc_short = re.sub(r"\s+", " ", desc)[:140]
                 pub = (item.findtext("pubDate") or "")[:16]
                 link = (item.findtext("link") or "").strip()
+                if not link.startswith(("https://", "http://")):
+                    link = ""
 
                 combined = f"{title} {desc}".lower()
                 matched_topics = []
