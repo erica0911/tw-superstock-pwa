@@ -1729,6 +1729,14 @@ async function fetchMisQuotesViaProxy(proxyBase, exChList) {
   return quotes;
 }
 
+const DEFAULT_PROXY_URL = 'https://twse-proxy.acerica2002.workers.dev';
+
+function getActiveProxyUrl() {
+  const saved = localStorage.getItem(STORAGE_KEYS.proxyUrl);
+  if (saved === null) return DEFAULT_PROXY_URL;
+  return saved.trim();
+}
+
 async function refreshIntradayQuotes() {
   const btn = document.getElementById('btn-live-refresh');
   if (btn) {
@@ -1739,18 +1747,24 @@ async function refreshIntradayQuotes() {
     // 1. 先向 GitHub Pages 拉取最新無快取盤中／盤後快照
     await Promise.all([loadDailyPicks(true), loadSignalHistory(true)]);
 
-    // 2. 若有設定 Cloudflare Worker 即時代理，直接抓取 TWSE MIS 5秒即時報價
-    const proxyUrl = (localStorage.getItem(STORAGE_KEYS.proxyUrl) || '').trim();
+    // 2. 若有設定 Cloudflare Worker 即時代理，嘗試直接抓取 TWSE MIS 5秒即時報價
+    const proxyUrl = getActiveProxyUrl();
     if (proxyUrl) {
-      const codeMarket = new Map();
-      state.stocks.forEach((s) => codeMarket.set(s.code, s.market === 'TWO' ? 'otc' : 'tse'));
-      if (state.signalHistory && Array.isArray(state.signalHistory.signals)) {
-        state.signalHistory.signals.forEach((sig) => {
-          if (!codeMarket.has(sig.code)) codeMarket.set(sig.code, 'tse');
-        });
+      let quotes = null;
+      try {
+        const codeMarket = new Map();
+        state.stocks.forEach((s) => codeMarket.set(s.code, s.market === 'TWO' ? 'otc' : 'tse'));
+        if (state.signalHistory && Array.isArray(state.signalHistory.signals)) {
+          state.signalHistory.signals.forEach((sig) => {
+            if (!codeMarket.has(sig.code)) codeMarket.set(sig.code, 'tse');
+          });
+        }
+        const exChList = ['tse_t00.tw', ...Array.from(codeMarket.entries()).map(([c, m]) => `${m}_${c}.tw`)];
+        quotes = await fetchMisQuotesViaProxy(proxyUrl, exChList);
+      } catch {
+        showToast('✓ 已同步 GitHub 最新盤中快照（目前網路防火牆阻擋即時代理，手機 4G/5G 可秒連）');
+        return;
       }
-      const exChList = ['tse_t00.tw', ...Array.from(codeMarket.entries()).map(([c, m]) => `${m}_${c}.tw`)];
-      const quotes = await fetchMisQuotesViaProxy(proxyUrl, exChList);
       const count = Object.keys(quotes).length;
 
       if (count > 0) {
