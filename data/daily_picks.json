@@ -1,12 +1,13 @@
 {
-  "updatedAt": "2026-12-21 07:35 TST",
+  "updatedAt": "2026-12-21 15:35 TST (盤後即時快照)",
   "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast 趨勢）",
   "market": {
-    "close": 0,
+    "close": 39520.69,
     "ma20": 0,
     "ret20Pct": 0.0,
     "bullish": true,
-    "statusText": "大盤站上月線 (20MA) — 多頭濾網通過，可依 V5 紀律布局（待排程首次同步最新指數）"
+    "statusText": "加權指數 39,520.7 (+2.82%)｜20MA 0｜60MA 39,521｜多頭安全（站穩月線）",
+    "changePct": 2.82
   },
   "sectorRotation": [
     {
@@ -329,8 +330,8 @@
       "name": "文曄",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 194.0,
-      "changePct": 4.3,
+      "price": 188.5,
+      "changePct": -2.84,
       "score": 90,
       "revYoY": 101.4,
       "trustBuyDays": 7,
@@ -342,8 +343,8 @@
       "name": "大聯大",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 85.2,
-      "changePct": 0.59,
+      "price": 86.1,
+      "changePct": 1.06,
       "score": 89,
       "revYoY": 87.0,
       "trustBuyDays": 7,
@@ -355,8 +356,8 @@
       "name": "美時",
       "sector": "生技醫療與隱眼",
       "market": "TW",
-      "price": 176.5,
-      "changePct": 5.06,
+      "price": 172.0,
+      "changePct": -2.55,
       "score": 85,
       "revYoY": 184.9,
       "trustBuyDays": 3,
@@ -368,8 +369,8 @@
       "name": "神達",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 65.3,
-      "changePct": 2.03,
+      "price": 69.7,
+      "changePct": 6.74,
       "score": 85,
       "revYoY": 119.1,
       "trustBuyDays": 3,
@@ -381,8 +382,8 @@
       "name": "上銀",
       "sector": "重電綠能與電機",
       "market": "TW",
-      "price": 348.0,
-      "changePct": 8.58,
+      "price": 382.5,
+      "changePct": 9.91,
       "score": 82,
       "revYoY": 33.0,
       "trustBuyDays": 7,
@@ -394,8 +395,8 @@
       "name": "緯穎",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 1600.0,
-      "changePct": 2.24,
+      "price": 1675.0,
+      "changePct": 4.69,
       "score": 82,
       "revYoY": 77.1,
       "trustBuyDays": 4,
@@ -408,8 +409,8 @@
       "code": "3036",
       "name": "文曄",
       "sector": "上市輪動黑馬",
-      "price": 194.0,
-      "changePct": 4.3,
+      "price": 188.5,
+      "changePct": -2.84,
       "score": 90,
       "sniperQualified": true,
       "pullbackSignal": false,
@@ -421,8 +422,8 @@
       "code": "2382",
       "name": "廣達",
       "sector": "AI 伺服器與電源",
-      "price": 281.0,
-      "changePct": 3.88,
+      "price": 285.5,
+      "changePct": 1.6,
       "score": 90,
       "sniperQualified": true,
       "pullbackSignal": false,
@@ -434,8 +435,8 @@
       "code": "6285",
       "name": "啟碁",
       "sector": "低軌衛星 / 太空通訊",
-      "price": 252.0,
-      "changePct": -1.37,
+      "price": 277.0,
+      "changePct": 9.92,
       "score": 90,
       "sniperQualified": true,
       "pullbackSignal": false,
@@ -447,8 +448,8 @@
       "code": "3702",
       "name": "大聯大",
       "sector": "上市輪動黑馬",
-      "price": 85.2,
-      "changePct": 0.59,
+      "price": 86.1,
+      "changePct": 1.06,
       "score": 89,
       "sniperQualified": true,
       "pullbackSignal": false,
@@ -460,8 +461,8 @@
       "code": "3706",
       "name": "神達",
       "sector": "上市輪動黑馬",
-      "price": 65.3,
-      "changePct": 2.03,
+      "price": 69.7,
+      "changePct": 6.74,
       "score": 85,
       "sniperQualified": true,
       "pullbackSignal": false,
@@ -476,8 +477,8 @@
       "name": "視陽",
       "sector": "生技醫療與隱眼",
       "market": "TW",
-      "price": 346.5,
-      "changePct": 1.91,
+      "price": 338.0,
+      "changePct": -2.45,
       "ma5": 343.04,
       "ma10": 339.57,
       "ma20": 326.27,
@@ -493,7 +494,7 @@
       "marginDelta": 13,
       "maAlign": "bullish_all",
       "volRatio": 1.68,
-      "bias20": 6.2,
+      "bias20": 3.6,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -521,16 +522,20 @@
         333,
         336,
         335.5,
-        340
-      ]
+        338.0
+      ],
+      "intradayHigh": 349.0,
+      "intradayLow": 333.0,
+      "intradayVolumeLots": 452,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2313",
       "name": "華通",
       "sector": "低軌衛星 / 太空通訊",
       "market": "TW",
-      "price": 187.0,
-      "changePct": 0.54,
+      "price": 180.0,
+      "changePct": -3.74,
       "ma5": 185.13,
       "ma10": 183.26,
       "ma20": 179.81,
@@ -546,7 +551,7 @@
       "marginDelta": -3236,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 0.11,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -557,16 +562,20 @@
       "history": [
         179.52,
         183.26,
-        187.0
-      ]
+        180.0
+      ],
+      "intradayHigh": 195.0,
+      "intradayLow": 179.0,
+      "intradayVolumeLots": 50519,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "6285",
       "name": "啟碁",
       "sector": "低軌衛星 / 太空通訊",
       "market": "TW",
-      "price": 252.0,
-      "changePct": -1.37,
+      "price": 277.0,
+      "changePct": 9.92,
       "ma5": 249.48,
       "ma10": 246.96,
       "ma20": 242.31,
@@ -582,7 +591,7 @@
       "marginDelta": 483,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 14.32,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -593,16 +602,20 @@
       "history": [
         241.92,
         246.96,
-        252.0
-      ]
+        277.0
+      ],
+      "intradayHigh": 277.0,
+      "intradayLow": 266.5,
+      "intradayVolumeLots": 47756,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2471",
       "name": "資通",
       "sector": "資安軟體 / 數位憑證",
       "market": "TW",
-      "price": 95.2,
-      "changePct": -4.03,
+      "price": 98.3,
+      "changePct": 3.26,
       "ma5": 94.25,
       "ma10": 93.3,
       "ma20": 91.54,
@@ -618,7 +631,7 @@
       "marginDelta": 47,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 7.38,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -629,16 +642,20 @@
       "history": [
         91.39,
         93.3,
-        95.2
-      ]
+        98.3
+      ],
+      "intradayHigh": 104.5,
+      "intradayLow": 98.1,
+      "intradayVolumeLots": 23295,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3029",
       "name": "零壹",
       "sector": "資安軟體 / 數位憑證",
       "market": "TW",
-      "price": 161.5,
-      "changePct": 1.25,
+      "price": 171.5,
+      "changePct": 6.19,
       "ma5": 159.88,
       "ma10": 158.27,
       "ma20": 155.29,
@@ -654,7 +671,7 @@
       "marginDelta": -409,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 10.44,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -665,16 +682,20 @@
       "history": [
         155.04,
         158.27,
-        161.5
-      ]
+        171.5
+      ],
+      "intradayHigh": 177.5,
+      "intradayLow": 159.0,
+      "intradayVolumeLots": 21940,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3017",
       "name": "奇鋐",
       "sector": "AI 散熱與高速傳輸",
       "market": "TW",
-      "price": 2505.0,
-      "changePct": -2.91,
+      "price": 2485.0,
+      "changePct": -0.8,
       "ma5": 2479.95,
       "ma10": 2454.9,
       "ma20": 2408.65,
@@ -690,7 +711,7 @@
       "marginDelta": -209,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 3.17,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -701,16 +722,20 @@
       "history": [
         2476.8,
         2528.4,
-        2580.0
-      ]
+        2485.0
+      ],
+      "intradayHigh": 2575.0,
+      "intradayLow": 2445.0,
+      "intradayVolumeLots": 2248,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2059",
       "name": "川湖",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 5860.0,
-      "changePct": -2.17,
+      "price": 5850.0,
+      "changePct": -0.17,
       "ma5": 5801.4,
       "ma10": 5742.8,
       "ma20": 5634.62,
@@ -726,7 +751,7 @@
       "marginDelta": -1,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 3.82,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -737,16 +762,20 @@
       "history": [
         5750.4,
         5870.2,
-        5990.0
-      ]
+        5850.0
+      ],
+      "intradayHigh": 6035.0,
+      "intradayLow": 5665.0,
+      "intradayVolumeLots": 516,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2330",
       "name": "台積電",
       "sector": "晶圓代工 / 半導體設備",
       "market": "TW",
-      "price": 2125.0,
-      "changePct": 1.67,
+      "price": 2195.0,
+      "changePct": 3.29,
       "ma5": 2103.75,
       "ma10": 2082.5,
       "ma20": 2043.27,
@@ -762,7 +791,7 @@
       "marginDelta": -632,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 7.43,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -773,16 +802,20 @@
       "history": [
         2006.4,
         2048.2,
-        2090.0
-      ]
+        2195.0
+      ],
+      "intradayHigh": 2200.0,
+      "intradayLow": 2145.0,
+      "intradayVolumeLots": 25754,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3131",
       "name": "弘塑",
       "sector": "晶圓代工 / 半導體設備",
       "market": "TWO",
-      "price": 1155.0,
-      "changePct": -5.33,
+      "price": 1250.0,
+      "changePct": 8.23,
       "ma5": 1143.45,
       "ma10": 1131.9,
       "ma20": 1110.58,
@@ -798,7 +831,7 @@
       "marginDelta": 0,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 12.55,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -809,8 +842,12 @@
       "history": [
         1108.8,
         1131.9,
-        1155.0
-      ]
+        1250.0
+      ],
+      "intradayHigh": 1250.0,
+      "intradayLow": 1145.0,
+      "intradayVolumeLots": 370,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2345",
@@ -818,7 +855,7 @@
       "sector": "網通 / 光通訊 CPO",
       "market": "TW",
       "price": 1840.0,
-      "changePct": 0.55,
+      "changePct": 0.0,
       "ma5": 1821.6,
       "ma10": 1803.2,
       "ma20": 1769.23,
@@ -845,16 +882,20 @@
       "history": [
         1756.8,
         1793.4,
-        1830.0
-      ]
+        1840.0
+      ],
+      "intradayHigh": 1850.0,
+      "intradayLow": 1730.0,
+      "intradayVolumeLots": 5793,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3653",
       "name": "健策",
       "sector": "AI 散熱與高速傳輸",
       "market": "TW",
-      "price": 5425.0,
-      "changePct": -1.45,
+      "price": 5220.0,
+      "changePct": -3.78,
       "ma5": 5370.75,
       "ma10": 5316.5,
       "ma20": 5216.35,
@@ -870,7 +911,7 @@
       "marginDelta": -161,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 0.07,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -881,16 +922,20 @@
       "history": [
         5284.8,
         5394.9,
-        5505.0
-      ]
+        5220.0
+      ],
+      "intradayHigh": 5650.0,
+      "intradayLow": 5160.0,
+      "intradayVolumeLots": 1472,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2382",
       "name": "廣達",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 281.0,
-      "changePct": 3.88,
+      "price": 285.5,
+      "changePct": 1.6,
       "ma5": 278.19,
       "ma10": 275.38,
       "ma20": 270.19,
@@ -906,7 +951,7 @@
       "marginDelta": -126,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 5.67,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -917,16 +962,20 @@
       "history": [
         259.68,
         265.09,
-        270.5
-      ]
+        285.5
+      ],
+      "intradayHigh": 290.0,
+      "intradayLow": 280.0,
+      "intradayVolumeLots": 22596,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3665",
       "name": "貿聯-KY",
       "sector": "AI 散熱與高速傳輸",
       "market": "TW",
-      "price": 1335.0,
-      "changePct": 0.38,
+      "price": 1310.0,
+      "changePct": -1.87,
       "ma5": 1321.65,
       "ma10": 1308.3,
       "ma20": 1283.65,
@@ -942,7 +991,7 @@
       "marginDelta": 21,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 2.05,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -953,16 +1002,20 @@
       "history": [
         1276.8,
         1303.4,
-        1330.0
-      ]
+        1310.0
+      ],
+      "intradayHigh": 1350.0,
+      "intradayLow": 1280.0,
+      "intradayVolumeLots": 2481,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "1519",
       "name": "華城",
       "sector": "重電綠能與電機",
       "market": "TW",
-      "price": 617.0,
-      "changePct": 5.65,
+      "price": 619.0,
+      "changePct": 0.32,
       "ma5": 610.83,
       "ma10": 604.66,
       "ma20": 593.27,
@@ -978,7 +1031,7 @@
       "marginDelta": 122,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 4.34,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -989,16 +1042,20 @@
       "history": [
         560.64,
         572.32,
-        584.0
-      ]
+        619.0
+      ],
+      "intradayHigh": 627.0,
+      "intradayLow": 597.0,
+      "intradayVolumeLots": 2723,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2454",
       "name": "聯發科",
       "sector": "IC 設計 / ASIC",
       "market": "TW",
-      "price": 3630.0,
-      "changePct": 0.55,
+      "price": 3830.0,
+      "changePct": 5.51,
       "ma5": 3593.7,
       "ma10": 3557.4,
       "ma20": 3490.38,
@@ -1014,7 +1071,7 @@
       "marginDelta": -237,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 9.73,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1025,16 +1082,20 @@
       "history": [
         3465.6,
         3537.8,
-        3610.0
-      ]
+        3830.0
+      ],
+      "intradayHigh": 3865.0,
+      "intradayLow": 3630.0,
+      "intradayVolumeLots": 8590,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3324",
       "name": "雙鴻",
       "sector": "AI 散熱與高速傳輸",
       "market": "TWO",
-      "price": 886.0,
-      "changePct": 2.67,
+      "price": 914.0,
+      "changePct": 3.16,
       "ma5": 877.14,
       "ma10": 868.28,
       "ma20": 851.92,
@@ -1050,7 +1111,7 @@
       "marginDelta": 0,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 7.29,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1061,16 +1122,20 @@
       "history": [
         850.56,
         868.28,
-        886.0
-      ]
+        914.0
+      ],
+      "intradayHigh": 935.0,
+      "intradayLow": 887.0,
+      "intradayVolumeLots": 4825,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2317",
       "name": "鴻海",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 222.5,
-      "changePct": 3.01,
+      "price": 228.0,
+      "changePct": 2.47,
       "ma5": 220.28,
       "ma10": 218.05,
       "ma20": 213.94,
@@ -1086,7 +1151,7 @@
       "marginDelta": -1328,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 6.57,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1097,16 +1162,20 @@
       "history": [
         207.36,
         211.68,
-        216.0
-      ]
+        228.0
+      ],
+      "intradayHigh": 228.0,
+      "intradayLow": 220.0,
+      "intradayVolumeLots": 32640,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3661",
       "name": "世芯-KY",
       "sector": "IC 設計 / ASIC",
       "market": "TW",
-      "price": 4585.0,
-      "changePct": 2.34,
+      "price": 4695.0,
+      "changePct": 2.4,
       "ma5": 4539.15,
       "ma10": 4493.3,
       "ma20": 4408.65,
@@ -1122,7 +1191,7 @@
       "marginDelta": -6,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 6.5,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1133,16 +1202,20 @@
       "history": [
         4300.8,
         4390.4,
-        4480.0
-      ]
+        4695.0
+      ],
+      "intradayHigh": 4800.0,
+      "intradayLow": 4625.0,
+      "intradayVolumeLots": 3840,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2308",
       "name": "台達電",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 1050.0,
-      "changePct": 1.45,
+      "price": 1110.0,
+      "changePct": 5.71,
       "ma5": 1039.5,
       "ma10": 1029.0,
       "ma20": 1009.62,
@@ -1158,7 +1231,7 @@
       "marginDelta": -328,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 9.94,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1169,16 +1242,20 @@
       "history": [
         993.6,
         1014.3,
-        1035.0
-      ]
+        1110.0
+      ],
+      "intradayHigh": 1125.0,
+      "intradayLow": 1065.0,
+      "intradayVolumeLots": 12708,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2383",
       "name": "台光電",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 3780.0,
-      "changePct": -5.74,
+      "price": 3725.0,
+      "changePct": -1.46,
       "ma5": 3742.2,
       "ma10": 3704.4,
       "ma20": 3634.62,
@@ -1194,7 +1271,7 @@
       "marginDelta": -29,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 2.49,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1205,16 +1282,20 @@
       "history": [
         3849.6,
         3929.8,
-        4010.0
-      ]
+        3725.0
+      ],
+      "intradayHigh": 3920.0,
+      "intradayLow": 3660.0,
+      "intradayVolumeLots": 2583,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "6213",
       "name": "聯茂",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 471.0,
-      "changePct": -8.9,
+      "price": 458.5,
+      "changePct": -2.65,
       "ma5": 466.29,
       "ma10": 461.58,
       "ma20": 439.78,
@@ -1230,7 +1311,7 @@
       "marginDelta": 1993,
       "maAlign": "bullish_all",
       "volRatio": 2.04,
-      "bias20": 7.1,
+      "bias20": 4.26,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1258,16 +1339,20 @@
         145,
         144,
         146,
-        148.5
-      ]
+        458.5
+      ],
+      "intradayHigh": 488.0,
+      "intradayLow": 448.0,
+      "intradayVolumeLots": 22579,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3037",
       "name": "欣興",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 633.0,
-      "changePct": -3.51,
+      "price": 651.0,
+      "changePct": 2.84,
       "ma5": 626.67,
       "ma10": 620.34,
       "ma20": 608.65,
@@ -1283,7 +1368,7 @@
       "marginDelta": -889,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 6.96,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1294,16 +1379,20 @@
       "history": [
         629.76,
         642.88,
-        656.0
-      ]
+        651.0
+      ],
+      "intradayHigh": 665.0,
+      "intradayLow": 621.0,
+      "intradayVolumeLots": 27919,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3189",
       "name": "景碩",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 411.0,
-      "changePct": -7.95,
+      "price": 431.0,
+      "changePct": 4.87,
       "ma5": 406.89,
       "ma10": 402.78,
       "ma20": 395.19,
@@ -1319,7 +1408,7 @@
       "marginDelta": 656,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 9.06,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1330,16 +1419,20 @@
       "history": [
         394.56,
         402.78,
-        411.0
-      ]
+        431.0
+      ],
+      "intradayHigh": 434.5,
+      "intradayLow": 406.0,
+      "intradayVolumeLots": 21615,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "8046",
       "name": "南電",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 505.0,
-      "changePct": -6.31,
+      "price": 519.0,
+      "changePct": 2.77,
       "ma5": 499.95,
       "ma10": 494.9,
       "ma20": 485.58,
@@ -1355,7 +1448,7 @@
       "marginDelta": 219,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 6.88,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1366,16 +1459,20 @@
       "history": [
         484.8,
         494.9,
-        505.0
-      ]
+        519.0
+      ],
+      "intradayHigh": 520.0,
+      "intradayLow": 498.5,
+      "intradayVolumeLots": 3335,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3443",
       "name": "創意",
       "sector": "IC 設計 / ASIC",
       "market": "TW",
-      "price": 6760.0,
-      "changePct": -1.96,
+      "price": 6800.0,
+      "changePct": 0.59,
       "ma5": 6692.4,
       "ma10": 6624.8,
       "ma20": 6500.0,
@@ -1391,7 +1488,7 @@
       "marginDelta": -61,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 4.62,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1402,16 +1499,20 @@
       "history": [
         6619.2,
         6757.1,
-        6895.0
-      ]
+        6800.0
+      ],
+      "intradayHigh": 7105.0,
+      "intradayLow": 6730.0,
+      "intradayVolumeLots": 2132,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3363",
       "name": "上詮",
       "sector": "網通 / 光通訊 CPO",
       "market": "TWO",
-      "price": 236.0,
-      "changePct": -1.26,
+      "price": 243.0,
+      "changePct": 2.97,
       "ma5": 233.64,
       "ma10": 231.28,
       "ma20": 226.92,
@@ -1427,7 +1528,7 @@
       "marginDelta": 0,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 7.09,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1438,16 +1539,20 @@
       "history": [
         226.56,
         231.28,
-        236.0
-      ]
+        243.0
+      ],
+      "intradayHigh": 248.5,
+      "intradayLow": 234.5,
+      "intradayVolumeLots": 2479,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "5274",
       "name": "信驊",
       "sector": "IC 設計 / ASIC",
       "market": "TWO",
-      "price": 12440.0,
-      "changePct": -3.0,
+      "price": 11885.0,
+      "changePct": -4.46,
       "ma5": 12315.6,
       "ma10": 12191.2,
       "ma20": 11961.54,
@@ -1463,7 +1568,7 @@
       "marginDelta": 0,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": -0.64,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1474,16 +1579,20 @@
       "history": [
         11942.4,
         12191.2,
-        12440.0
-      ]
+        11885.0
+      ],
+      "intradayHigh": 12890.0,
+      "intradayLow": 11695.0,
+      "intradayVolumeLots": 391,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "6274",
       "name": "台燿",
       "sector": "CCL / PCB 與載板",
       "market": "TWO",
-      "price": 576.0,
-      "changePct": -8.13,
+      "price": 589.0,
+      "changePct": 2.26,
       "ma5": 570.24,
       "ma10": 564.48,
       "ma20": 553.85,
@@ -1499,7 +1608,7 @@
       "marginDelta": 0,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 6.35,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1510,16 +1619,20 @@
       "history": [
         552.96,
         564.48,
-        576.0
-      ]
+        589.0
+      ],
+      "intradayHigh": 593.0,
+      "intradayLow": 576.0,
+      "intradayVolumeLots": 2260,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3231",
       "name": "緯創",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 148.5,
-      "changePct": 3.12,
+      "price": 152.5,
+      "changePct": 2.69,
       "ma5": 147.01,
       "ma10": 145.53,
       "ma20": 142.79,
@@ -1535,7 +1648,7 @@
       "marginDelta": -5110,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 6.8,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1546,16 +1659,20 @@
       "history": [
         138.24,
         141.12,
-        144.0
-      ]
+        152.5
+      ],
+      "intradayHigh": 153.0,
+      "intradayLow": 147.0,
+      "intradayVolumeLots": 23635,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2603",
       "name": "長榮",
       "sector": "航運與航空",
       "market": "TW",
-      "price": 251.5,
-      "changePct": -0.2,
+      "price": 262.0,
+      "changePct": 4.17,
       "ma5": 248.98,
       "ma10": 246.47,
       "ma20": 241.83,
@@ -1571,7 +1688,7 @@
       "marginDelta": -81,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 8.34,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1582,16 +1699,20 @@
       "history": [
         241.92,
         246.96,
-        252.0
-      ]
+        262.0
+      ],
+      "intradayHigh": 265.5,
+      "intradayLow": 252.5,
+      "intradayVolumeLots": 10689,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2002",
       "name": "中鋼",
       "sector": "傳產塑化與鋼鐵",
       "market": "TW",
-      "price": 17.5,
-      "changePct": 2.34,
+      "price": 17.55,
+      "changePct": 0.29,
       "ma5": 17.32,
       "ma10": 17.15,
       "ma20": 16.83,
@@ -1607,7 +1728,7 @@
       "marginDelta": -555,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 4.28,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1618,16 +1739,20 @@
       "history": [
         16.42,
         16.76,
-        17.1
-      ]
+        17.55
+      ],
+      "intradayHigh": 17.65,
+      "intradayLow": 17.45,
+      "intradayVolumeLots": 18441,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3036",
       "name": "文曄",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 194.0,
-      "changePct": 4.3,
+      "price": 188.5,
+      "changePct": -2.84,
       "ma5": 192.06,
       "ma10": 190.12,
       "ma20": 186.54,
@@ -1643,7 +1768,7 @@
       "marginDelta": -519,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 1.05,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1654,16 +1779,20 @@
       "history": [
         178.56,
         182.28,
-        186.0
-      ]
+        188.5
+      ],
+      "intradayHigh": 194.0,
+      "intradayLow": 182.5,
+      "intradayVolumeLots": 25851,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3702",
       "name": "大聯大",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 85.2,
-      "changePct": 0.59,
+      "price": 86.1,
+      "changePct": 1.06,
       "ma5": 84.35,
       "ma10": 83.5,
       "ma20": 81.92,
@@ -1679,7 +1808,7 @@
       "marginDelta": -3711,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 5.1,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1690,16 +1819,20 @@
       "history": [
         81.31,
         83.01,
-        84.7
-      ]
+        86.1
+      ],
+      "intradayHigh": 86.8,
+      "intradayLow": 84.2,
+      "intradayVolumeLots": 29886,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "1795",
       "name": "美時",
       "sector": "生技醫療與隱眼",
       "market": "TW",
-      "price": 176.5,
-      "changePct": 5.06,
+      "price": 172.0,
+      "changePct": -2.55,
       "ma5": 174.73,
       "ma10": 172.97,
       "ma20": 169.71,
@@ -1715,7 +1848,7 @@
       "marginDelta": 13,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 1.35,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1726,16 +1859,20 @@
       "history": [
         169.44,
         172.97,
-        176.5
-      ]
+        172.0
+      ],
+      "intradayHigh": 182.0,
+      "intradayLow": 166.5,
+      "intradayVolumeLots": 2590,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "3706",
       "name": "神達",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 65.3,
-      "changePct": 2.03,
+      "price": 69.7,
+      "changePct": 6.74,
       "ma5": 64.65,
       "ma10": 63.99,
       "ma20": 62.79,
@@ -1751,7 +1888,7 @@
       "marginDelta": -373,
       "maAlign": "bullish_short",
       "volRatio": 1.5,
-      "bias20": 4.0,
+      "bias20": 11.0,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1762,16 +1899,20 @@
       "history": [
         61.44,
         62.72,
-        64.0
-      ]
+        69.7
+      ],
+      "intradayHigh": 69.7,
+      "intradayLow": 64.8,
+      "intradayVolumeLots": 24101,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "2049",
       "name": "上銀",
       "sector": "重電綠能與電機",
       "market": "TW",
-      "price": 348.0,
-      "changePct": 8.58,
+      "price": 382.5,
+      "changePct": 9.91,
       "ma5": 344.52,
       "ma10": 341.04,
       "ma20": 334.62,
@@ -1787,7 +1928,7 @@
       "marginDelta": 1346,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 14.31,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1798,16 +1939,20 @@
       "history": [
         334.08,
         341.04,
-        348.0
-      ]
+        382.5
+      ],
+      "intradayHigh": 382.5,
+      "intradayLow": 350.0,
+      "intradayVolumeLots": 24350,
+      "intradayTime": "13:30:00"
     },
     {
       "code": "6669",
       "name": "緯穎",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 1600.0,
-      "changePct": 2.24,
+      "price": 1675.0,
+      "changePct": 4.69,
       "ma5": 1584.0,
       "ma10": 1568.0,
       "ma20": 1538.46,
@@ -1823,7 +1968,7 @@
       "marginDelta": -701,
       "maAlign": "bullish_short",
       "volRatio": 1.3,
-      "bias20": 4.0,
+      "bias20": 8.88,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1834,8 +1979,19 @@
       "history": [
         1536.0,
         1568.0,
-        1600.0
-      ]
+        1675.0
+      ],
+      "intradayHigh": 1685.0,
+      "intradayLow": 1590.0,
+      "intradayVolumeLots": 8026,
+      "intradayTime": "13:30:00"
     }
-  ]
+  ],
+  "intraday": {
+    "updatedAt": "2026-12-21 15:35 TST",
+    "sessionLabel": "盤後即時快照",
+    "isMarketOpen": false,
+    "elapsedMinutes": 270,
+    "volProjFactor": 1.0
+  }
 }
