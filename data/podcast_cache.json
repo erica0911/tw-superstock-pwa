@@ -1,0 +1,103 @@
+{
+  "updatedAt": "2026-12-21 22:23 TST",
+  "episodes": {
+    "b54042e203fe7f89": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-21 22:23 TST",
+      "keyPoints": [
+        "美中科技戰實體清單擴大審核，供應鏈面臨嚴格地毯式清查與短期出貨干擾風險。",
+        "資安趨勢轉向一站式整合平台，AI駭客攻擊促使企業加速採購零信任架構及更新設備。",
+        "後量子密碼學PQC換機潮將推動網通與硬體規格升級，軟體無法修補的舊設備面臨汰換。",
+        "資金逐漸從純AI算力賣鏟者擴散至終端應用與機器人，但純題材炒作需慎防估值陷阱。"
+      ],
+      "trends": [
+        {
+          "theme": "資安一站式平台與PQC後量子加密換機潮",
+          "sectorId": "cyber",
+          "stance": "bullish",
+          "rationale": "AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。",
+          "mentionedCompanies": [
+            "CrowdStrike",
+            "Palo Alto Networks",
+            "Cloudflare",
+            "Fortinet",
+            "Zscaler"
+          ]
+        },
+        {
+          "theme": "AI應用擴散與人形機器人硬體需求",
+          "sectorId": "aiserver",
+          "stance": "bullish",
+          "rationale": "資金由賣鏟轉向用鏟端，機器人與AI終端應用有長線潛力但短期需提防過早炒作。",
+          "mentionedCompanies": [
+            "NVIDIA",
+            "Broadcom",
+            "TSMC"
+          ]
+        },
+        {
+          "theme": "地緣政治升級與半導體供應鏈審查",
+          "sectorId": "semi",
+          "stance": "caution",
+          "rationale": "美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。",
+          "mentionedCompanies": [
+            "TSMC"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "美方擴大實體清單恐引發供應鏈稽核震盪，遭點名或需釐清關係的廠商股價短期承壓。",
+        "純題材型AI應用或機器人族群估值若提前透支，未見實質營收獲利前易遭大幅修正。"
+      ]
+    },
+    "935ff05d7edfc290": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-21 22:23 TST",
+      "keyPoints": [
+        "台美股破底量縮且賣壓已竭，但市場買盤承接力道極弱，容易因微量拋單持續探底形成流動性枯竭。",
+        "AI資金風向由做鏟子的硬體廠，轉向用鏟子的軟體與應用端，但台股缺乏純應用標的，選股難度提高。",
+        "供應鏈部分環節傳出砍單與訂單調整，硬體估值上限可能被壓抑，資金或轉向開源模型與推論應用。",
+        "美股晶片龍頭持續追加記憶體投片，合約價仍相對有撐，但現貨價已走弱，反映市場對需求前景分歧。"
+      ],
+      "trends": [
+        {
+          "theme": "AI應用與開源模型普及",
+          "sectorId": "aiserver",
+          "stance": "bullish",
+          "rationale": "開源模型成本下降推動日常落地應用，市場資金轉向偏好用鏟子的終端軟體與CSP巨頭。",
+          "mentionedCompanies": [
+            "Amazon",
+            "Anthropic",
+            "Oracle"
+          ]
+        },
+        {
+          "theme": "AI硬體製造與伺服器零組件",
+          "sectorId": "aiserver",
+          "stance": "neutral",
+          "rationale": "硬體產能維持高檔但估值面臨本益比壓縮，且傳出訂單調整，短期爆發力受壓抑。",
+          "mentionedCompanies": [
+            "台積電",
+            "NVIDIA",
+            "Broadcom"
+          ]
+        },
+        {
+          "theme": "記憶體市況分歧",
+          "sectorId": "memory",
+          "stance": "neutral",
+          "rationale": "大廠追加晶圓投片支撐合約價，但現貨價走跌，反映下游短期拉貨節奏出現雜音。",
+          "mentionedCompanies": [
+            "美光"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "避風港族群如資安、電信與低軌衛星已吸納過多避險資金，待大盤止跌回穩時恐面臨提款輪動風險。",
+        "高槓桿操作在目前流動性乾涸的盤勢下極度脆弱，且融資與斷頭風險可能在流動性不足時加劇回檔。"
+      ]
+    }
+  }
+}

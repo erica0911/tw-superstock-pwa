@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 22:19 TST",
+  "updatedAt": "2026-12-21 22:22 TST",
   "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast AI 趨勢內化）",
   "market": {
     "close": 39520.69,
@@ -11,10 +11,26 @@
   },
   "sectorRotation": [
     {
+      "id": "optics",
+      "name": "網通 / 光通訊 CPO",
+      "tradeValueBillion": 448.5,
+      "volumeSharePct": 3.96,
+      "avgChangePct": 3.45,
+      "instNet5dLots": 48996,
+      "trustActiveCount": 1,
+      "momentumScore": 95,
+      "flowScore": 95,
+      "quadrant": "leading",
+      "quadrantLabel": "領漲主升",
+      "leaderCode": "3163",
+      "leaderName": "波若威",
+      "leaderChangePct": 10.0
+    },
+    {
       "id": "power",
       "name": "重電綠能與電機",
       "tradeValueBillion": 120.2,
-      "volumeSharePct": 1.21,
+      "volumeSharePct": 1.06,
       "avgChangePct": 2.91,
       "instNet5dLots": 19254,
       "trustActiveCount": 2,
@@ -30,7 +46,7 @@
       "id": "aiserver",
       "name": "AI 伺服器與電源",
       "tradeValueBillion": 825.6,
-      "volumeSharePct": 8.29,
+      "volumeSharePct": 7.3,
       "avgChangePct": 1.21,
       "instNet5dLots": 71294,
       "trustActiveCount": 8,
@@ -43,30 +59,30 @@
       "leaderChangePct": 3.88
     },
     {
-      "id": "icdesign",
-      "name": "IC 設計 / ASIC",
-      "tradeValueBillion": 964.6,
-      "volumeSharePct": 9.69,
-      "avgChangePct": 0.34,
-      "instNet5dLots": 17101,
+      "id": "semi",
+      "name": "晶圓代工 / 半導體設備",
+      "tradeValueBillion": 1594.9,
+      "volumeSharePct": 14.09,
+      "avgChangePct": 0.87,
+      "instNet5dLots": 33593,
       "trustActiveCount": 3,
-      "momentumScore": 61,
+      "momentumScore": 60,
       "flowScore": 95,
       "quadrant": "leading",
       "quadrantLabel": "領漲主升",
-      "leaderCode": "5269",
-      "leaderName": "祥碩",
-      "leaderChangePct": 2.54
+      "leaderCode": "3131",
+      "leaderName": "弘塑",
+      "leaderChangePct": 8.23
     },
     {
       "id": "biotech",
       "name": "生技醫療與隱眼",
-      "tradeValueBillion": 32.3,
-      "volumeSharePct": 0.32,
-      "avgChangePct": 0.48,
+      "tradeValueBillion": 33.1,
+      "volumeSharePct": 0.29,
+      "avgChangePct": 0.51,
       "instNet5dLots": 10153,
       "trustActiveCount": 3,
-      "momentumScore": 53,
+      "momentumScore": 56,
       "flowScore": 95,
       "quadrant": "leading",
       "quadrantLabel": "領漲主升",
@@ -75,46 +91,30 @@
       "leaderChangePct": 5.06
     },
     {
-      "id": "optics",
-      "name": "網通 / 光通訊 CPO",
-      "tradeValueBillion": 339.3,
-      "volumeSharePct": 3.41,
-      "avgChangePct": -0.26,
-      "instNet5dLots": 48996,
-      "trustActiveCount": 1,
-      "momentumScore": 47,
-      "flowScore": 95,
-      "quadrant": "improving",
-      "quadrantLabel": "資金切入",
-      "leaderCode": "5388",
-      "leaderName": "中磊",
-      "leaderChangePct": 1.05
-    },
-    {
-      "id": "semi",
-      "name": "晶圓代工 / 半導體設備",
-      "tradeValueBillion": 1590.1,
-      "volumeSharePct": 15.97,
-      "avgChangePct": -0.13,
-      "instNet5dLots": 33593,
+      "id": "icdesign",
+      "name": "IC 設計 / ASIC",
+      "tradeValueBillion": 1011.9,
+      "volumeSharePct": 8.94,
+      "avgChangePct": -0.2,
+      "instNet5dLots": 17101,
       "trustActiveCount": 3,
-      "momentumScore": 45,
+      "momentumScore": 52,
       "flowScore": 95,
-      "quadrant": "improving",
-      "quadrantLabel": "資金切入",
-      "leaderCode": "6139",
-      "leaderName": "亞翔",
-      "leaderChangePct": 0.7
+      "quadrant": "leading",
+      "quadrantLabel": "領漲主升",
+      "leaderCode": "5269",
+      "leaderName": "祥碩",
+      "leaderChangePct": 2.54
     },
     {
       "id": "thermal",
       "name": "AI 散熱與高速傳輸",
-      "tradeValueBillion": 305.0,
-      "volumeSharePct": 3.06,
-      "avgChangePct": 0.04,
+      "tradeValueBillion": 348.9,
+      "volumeSharePct": 3.08,
+      "avgChangePct": 0.43,
       "instNet5dLots": 3201,
       "trustActiveCount": 2,
-      "momentumScore": 52,
+      "momentumScore": 58,
       "flowScore": 80,
       "quadrant": "leading",
       "quadrantLabel": "領漲主升",
@@ -126,7 +126,7 @@
       "id": "shipping",
       "name": "航運與航空",
       "tradeValueBillion": 101.0,
-      "volumeSharePct": 1.01,
+      "volumeSharePct": 0.89,
       "avgChangePct": -0.74,
       "instNet5dLots": 22965,
       "trustActiveCount": 4,
@@ -141,12 +141,12 @@
     {
       "id": "satellite",
       "name": "低軌衛星 / 太空通訊",
-      "tradeValueBillion": 306.4,
-      "volumeSharePct": 3.08,
-      "avgChangePct": -1.34,
+      "tradeValueBillion": 344.7,
+      "volumeSharePct": 3.05,
+      "avgChangePct": -1.5,
       "instNet5dLots": 9573,
       "trustActiveCount": 1,
-      "momentumScore": 26,
+      "momentumScore": 24,
       "flowScore": 95,
       "quadrant": "improving",
       "quadrantLabel": "資金切入",
@@ -155,42 +155,42 @@
       "leaderChangePct": 0.54
     },
     {
+      "id": "cyber",
+      "name": "資安軟體 / 數位憑證",
+      "tradeValueBillion": 101.9,
+      "volumeSharePct": 0.9,
+      "avgChangePct": 3.27,
+      "instNet5dLots": 310,
+      "trustActiveCount": 0,
+      "momentumScore": 91,
+      "flowScore": 28,
+      "quadrant": "weakening",
+      "quadrantLabel": "高檔調節",
+      "leaderCode": "8272",
+      "leaderName": "全景軟體",
+      "leaderChangePct": 9.94
+    },
+    {
       "id": "memory",
       "name": "記憶體與被動元件",
-      "tradeValueBillion": 649.2,
-      "volumeSharePct": 6.52,
-      "avgChangePct": -5.55,
+      "tradeValueBillion": 686.4,
+      "volumeSharePct": 6.06,
+      "avgChangePct": -4.52,
       "instNet5dLots": -3679,
       "trustActiveCount": 3,
       "momentumScore": 8,
       "flowScore": 95,
       "quadrant": "improving",
       "quadrantLabel": "資金切入",
-      "leaderCode": "2337",
-      "leaderName": "旺宏",
-      "leaderChangePct": -1.73
-    },
-    {
-      "id": "cyber",
-      "name": "資安軟體 / 數位憑證",
-      "tradeValueBillion": 58.2,
-      "volumeSharePct": 0.58,
-      "avgChangePct": -1.39,
-      "instNet5dLots": 310,
-      "trustActiveCount": 0,
-      "momentumScore": 35,
-      "flowScore": 28,
-      "quadrant": "lagging",
-      "quadrantLabel": "資金流出",
-      "leaderCode": "3029",
-      "leaderName": "零壹",
-      "leaderChangePct": 1.25
+      "leaderCode": "8299",
+      "leaderName": "群聯",
+      "leaderChangePct": 1.66
     },
     {
       "id": "trad",
       "name": "傳產塑化與鋼鐵",
       "tradeValueBillion": 387.9,
-      "volumeSharePct": 3.9,
+      "volumeSharePct": 3.43,
       "avgChangePct": -0.01,
       "instNet5dLots": -30264,
       "trustActiveCount": 3,
@@ -206,7 +206,7 @@
       "id": "finance",
       "name": "權值金融與壽險",
       "tradeValueBillion": 462.8,
-      "volumeSharePct": 4.65,
+      "volumeSharePct": 4.09,
       "avgChangePct": -1.19,
       "instNet5dLots": -190334,
       "trustActiveCount": 1,
@@ -221,23 +221,96 @@
     {
       "id": "pcb",
       "name": "CCL / PCB 與載板",
-      "tradeValueBillion": 1254.1,
-      "volumeSharePct": 12.6,
-      "avgChangePct": -5.25,
+      "tradeValueBillion": 1267.4,
+      "volumeSharePct": 11.2,
+      "avgChangePct": -4.42,
       "instNet5dLots": -38330,
       "trustActiveCount": 2,
       "momentumScore": 8,
       "flowScore": 8,
       "quadrant": "lagging",
       "quadrantLabel": "資金流出",
-      "leaderCode": "2313",
-      "leaderName": "華通",
-      "leaderChangePct": 0.54
+      "leaderCode": "6274",
+      "leaderName": "台燿",
+      "leaderChangePct": 2.26
     }
   ],
   "podcastTrends": {
-    "aiEnabled": false,
+    "aiEnabled": true,
     "hotTopics": [
+      {
+        "topic": "AI 伺服器與電源",
+        "rawTheme": "AI應用擴散與人形機器人硬體需求",
+        "sectorId": "aiserver",
+        "mentions": 20,
+        "stance": "bullish",
+        "stanceLabel": "偏多聚焦",
+        "rationale": "資金由賣鏟轉向用鏟端，機器人與AI終端應用有長線潛力但短期需提防過早炒作。",
+        "sources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ],
+        "mentionedCompanies": [
+          "NVIDIA",
+          "Broadcom",
+          "TSMC",
+          "Amazon",
+          "Anthropic"
+        ]
+      },
+      {
+        "topic": "資安軟體 / 數位憑證",
+        "rawTheme": "資安一站式平台與PQC後量子加密換機潮",
+        "sectorId": "cyber",
+        "mentions": 8,
+        "stance": "bullish",
+        "stanceLabel": "偏多聚焦",
+        "rationale": "AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。",
+        "sources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ],
+        "mentionedCompanies": [
+          "CrowdStrike",
+          "Palo Alto Networks",
+          "Cloudflare",
+          "Fortinet",
+          "Zscaler"
+        ]
+      },
+      {
+        "topic": "晶圓代工 / 半導體設備",
+        "rawTheme": "地緣政治升級與半導體供應鏈審查",
+        "sectorId": "semi",
+        "mentions": 8,
+        "stance": "caution",
+        "stanceLabel": "警戒／防過熱",
+        "rationale": "美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。",
+        "sources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ],
+        "mentionedCompanies": [
+          "TSMC",
+          "美光"
+        ]
+      },
+      {
+        "topic": "記憶體與被動元件",
+        "rawTheme": "記憶體市況分歧",
+        "sectorId": "memory",
+        "mentions": 8,
+        "stance": "caution",
+        "stanceLabel": "警戒／防過熱",
+        "rationale": "大廠追加晶圓投片支撐合約價，但現貨價走跌，反映下游短期拉貨節奏出現雜音。",
+        "sources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ],
+        "mentionedCompanies": [
+          "美光"
+        ]
+      },
       {
         "topic": "總經 / 聯準會與內資",
         "rawTheme": "總經 / 聯準會與內資",
@@ -255,21 +328,6 @@
         ]
       },
       {
-        "topic": "資安軟體 / 數位憑證",
-        "rawTheme": "資安 / 數位憑證",
-        "sectorId": "cyber",
-        "mentions": 2,
-        "stance": "bullish",
-        "stanceLabel": "偏多聚焦",
-        "rationale": "節目標題／大綱提及 資安",
-        "sources": [
-          "兆華與股惑仔"
-        ],
-        "mentionedCompanies": [
-          "資安"
-        ]
-      },
-      {
         "topic": "重電綠能與電機",
         "rawTheme": "機器人 / 自動化",
         "sectorId": "power",
@@ -283,100 +341,9 @@
         "mentionedCompanies": [
           "機器人"
         ]
-      },
-      {
-        "topic": "AI 伺服器與電源",
-        "rawTheme": "AI 伺服器 / 算力",
-        "sectorId": "aiserver",
-        "mentions": 2,
-        "stance": "caution",
-        "stanceLabel": "警戒／防過熱",
-        "rationale": "節目標題／大綱提及 輝達",
-        "sources": [
-          "兆華與股惑仔"
-        ],
-        "mentionedCompanies": [
-          "輝達"
-        ]
-      },
-      {
-        "topic": "晶圓代工 / 半導體設備",
-        "rawTheme": "半導體 / 先進封裝",
-        "sectorId": "semi",
-        "mentions": 2,
-        "stance": "caution",
-        "stanceLabel": "警戒／防過熱",
-        "rationale": "節目標題／大綱提及 美光",
-        "sources": [
-          "兆華與股惑仔"
-        ],
-        "mentionedCompanies": [
-          "美光"
-        ]
-      },
-      {
-        "topic": "記憶體與被動元件",
-        "rawTheme": "記憶體 / 漲價題材",
-        "sectorId": "memory",
-        "mentions": 2,
-        "stance": "caution",
-        "stanceLabel": "警戒／防過熱",
-        "rationale": "節目標題／大綱提及 美光",
-        "sources": [
-          "兆華與股惑仔"
-        ],
-        "mentionedCompanies": [
-          "美光"
-        ]
       }
     ],
     "synthesizedPicks": [
-      {
-        "code": "3029",
-        "name": "零壹",
-        "sector": "資安軟體 / 數位憑證",
-        "price": 161.5,
-        "changePct": 1.25,
-        "score": 75,
-        "sniperQualified": false,
-        "inRadar": true,
-        "theme": "資安軟體 / 數位憑證",
-        "stance": "bullish",
-        "verdict": "✅ 趨勢×法人籌碼共鳴",
-        "verdictType": "confirmed",
-        "reason": "板塊強勢代表｜節目標題／大綱提及 資安（5日法人 +1,733 張）",
-        "trustBuyDays": 0,
-        "instNet5d": 1733,
-        "revYoY": 120.0,
-        "bias20": 10.44,
-        "newHigh60d": false,
-        "podcastSources": [
-          "兆華與股惑仔"
-        ]
-      },
-      {
-        "code": "1519",
-        "name": "華城",
-        "sector": "重電綠能與電機",
-        "price": 617.0,
-        "changePct": 5.65,
-        "score": 72,
-        "sniperQualified": false,
-        "inRadar": true,
-        "theme": "重電綠能與電機",
-        "stance": "bullish",
-        "verdict": "✅ 趨勢×法人籌碼共鳴",
-        "verdictType": "confirmed",
-        "reason": "板塊強勢代表｜節目標題／大綱提及 機器人（投信連買 4 日）",
-        "trustBuyDays": 4,
-        "instNet5d": 1212,
-        "revYoY": 33.4,
-        "bias20": 4.34,
-        "newHigh60d": false,
-        "podcastSources": [
-          "兆華與股惑仔"
-        ]
-      },
       {
         "code": "2382",
         "name": "廣達",
@@ -387,16 +354,17 @@
         "sniperQualified": true,
         "inRadar": true,
         "theme": "AI 伺服器與電源",
-        "stance": "caution",
-        "verdict": "🛑 節目警示風險（保守觀望）",
-        "verdictType": "caution",
-        "reason": "板塊強勢代表｜節目標題／大綱提及 輝達（投信連買 7 日）",
+        "stance": "bullish",
+        "verdict": "✅ 趨勢×法人籌碼共鳴",
+        "verdictType": "confirmed",
+        "reason": "板塊強勢代表｜資金由賣鏟轉向用鏟端，機器人與AI終端應用有長線潛力但短期需提防過早炒作。（投信連買 7 日）",
         "trustBuyDays": 7,
         "instNet5d": 9741,
         "revYoY": 91.9,
         "bias20": 5.67,
         "newHigh60d": false,
         "podcastSources": [
+          "股癌 Gooaye",
           "兆華與股惑仔"
         ]
       },
@@ -410,62 +378,161 @@
         "sniperQualified": true,
         "inRadar": true,
         "theme": "AI 伺服器與電源",
-        "stance": "caution",
-        "verdict": "🛑 節目警示風險（保守觀望）",
-        "verdictType": "caution",
-        "reason": "板塊強勢代表｜節目標題／大綱提及 輝達（投信連買 5 日）",
+        "stance": "bullish",
+        "verdict": "✅ 趨勢×法人籌碼共鳴",
+        "verdictType": "confirmed",
+        "reason": "板塊強勢代表｜資金由賣鏟轉向用鏟端，機器人與AI終端應用有長線潛力但短期需提防過早炒作。（投信連買 5 日）",
         "trustBuyDays": 5,
         "instNet5d": 2091,
         "revYoY": 77.1,
         "bias20": 8.88,
         "newHigh60d": false,
         "podcastSources": [
+          "股癌 Gooaye",
           "兆華與股惑仔"
         ]
       },
       {
-        "code": "2049",
-        "name": "上銀",
-        "sector": "重電綠能與電機",
-        "price": 348.0,
-        "changePct": 8.58,
-        "score": 80,
-        "sniperQualified": false,
-        "inRadar": true,
-        "theme": "重電綠能與電機",
-        "stance": "bullish",
-        "verdict": "⚠️ 乖離 +14.3% 偏高勿追",
-        "verdictType": "overheated",
-        "reason": "板塊強勢代表｜節目標題／大綱提及 機器人（投信連買 7 日）",
-        "trustBuyDays": 7,
-        "instNet5d": 8163,
-        "revYoY": 33.0,
-        "bias20": 14.31,
-        "newHigh60d": false,
-        "podcastSources": [
-          "兆華與股惑仔"
-        ]
-      },
-      {
-        "code": "6690",
-        "name": "安碁資訊",
+        "code": "3029",
+        "name": "零壹",
         "sector": "資安軟體 / 數位憑證",
-        "price": 366.0,
-        "changePct": 9.91,
-        "score": 52,
+        "price": 161.5,
+        "changePct": 1.25,
+        "score": 75,
         "sniperQualified": false,
         "inRadar": true,
         "theme": "資安軟體 / 數位憑證",
         "stance": "bullish",
-        "verdict": "👀 題材觀察（靜待籌碼表態）",
-        "verdictType": "watch",
-        "reason": "板塊強勢代表｜節目標題／大綱提及 資安（法人尚未明顯進駐）",
+        "verdict": "✅ 趨勢×法人籌碼共鳴",
+        "verdictType": "confirmed",
+        "reason": "板塊強勢代表｜AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。（5日法人 +1,733 張）",
         "trustBuyDays": 0,
-        "instNet5d": 0,
-        "revYoY": 25.8,
-        "bias20": 4.0,
+        "instNet5d": 1733,
+        "revYoY": 120.0,
+        "bias20": 10.44,
         "newHigh60d": false,
         "podcastSources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "2330",
+        "name": "台積電",
+        "sector": "晶圓代工 / 半導體設備",
+        "price": 2125.0,
+        "changePct": 1.67,
+        "score": 73,
+        "sniperQualified": false,
+        "inRadar": true,
+        "theme": "晶圓代工 / 半導體設備",
+        "stance": "caution",
+        "verdict": "🛑 節目警示風險（保守觀望）",
+        "verdictType": "caution",
+        "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +4,972 張）",
+        "trustBuyDays": 1,
+        "instNet5d": 4972,
+        "revYoY": 63.5,
+        "bias20": 7.43,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "2303",
+        "name": "聯電",
+        "sector": "晶圓代工 / 半導體設備",
+        "price": 86.0,
+        "changePct": -0.12,
+        "score": 72,
+        "sniperQualified": false,
+        "inRadar": false,
+        "theme": "晶圓代工 / 半導體設備",
+        "stance": "caution",
+        "verdict": "🛑 節目警示風險（保守觀望）",
+        "verdictType": "caution",
+        "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（投信連買 2 日）",
+        "trustBuyDays": 2,
+        "instNet5d": 18554,
+        "revYoY": 17.5,
+        "bias20": 0.0,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "2327",
+        "name": "國巨*",
+        "sector": "記憶體與被動元件",
+        "price": 346.5,
+        "changePct": -1.28,
+        "score": 72,
+        "sniperQualified": false,
+        "inRadar": false,
+        "theme": "記憶體與被動元件",
+        "stance": "caution",
+        "verdict": "🛑 節目警示風險（保守觀望）",
+        "verdictType": "caution",
+        "reason": "板塊強勢代表｜大廠追加晶圓投片支撐合約價，但現貨價走跌，反映下游短期拉貨節奏出現雜音。（5日法人 +5,855 張）",
+        "trustBuyDays": 0,
+        "instNet5d": 5855,
+        "revYoY": 47.0,
+        "bias20": 0.0,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "2344",
+        "name": "華邦電",
+        "sector": "記憶體與被動元件",
+        "price": 101.5,
+        "changePct": -9.78,
+        "score": 72,
+        "sniperQualified": false,
+        "inRadar": false,
+        "theme": "記憶體與被動元件",
+        "stance": "caution",
+        "verdict": "🛑 節目警示風險（保守觀望）",
+        "verdictType": "caution",
+        "reason": "板塊強勢代表｜大廠追加晶圓投片支撐合約價，但現貨價走跌，反映下游短期拉貨節奏出現雜音。（5日法人 +939 張）",
+        "trustBuyDays": 0,
+        "instNet5d": 939,
+        "revYoY": 253.7,
+        "bias20": 0.0,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "8272",
+        "name": "全景軟體",
+        "sector": "資安軟體 / 數位憑證",
+        "price": 182.5,
+        "changePct": 9.94,
+        "score": 62,
+        "sniperQualified": false,
+        "inRadar": false,
+        "theme": "資安軟體 / 數位憑證",
+        "stance": "bullish",
+        "verdict": "👀 題材觀察（靜待籌碼表態）",
+        "verdictType": "watch",
+        "reason": "板塊強勢代表｜AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。（法人尚未明顯進駐）",
+        "trustBuyDays": 0,
+        "instNet5d": 0,
+        "revYoY": -3.2,
+        "bias20": 0.0,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye",
           "兆華與股惑仔"
         ]
       }
@@ -474,30 +541,116 @@
       {
         "podcast": "股癌 Gooaye ★重點",
         "title": "EP724 | 🌧️",
-        "summary": "最美的不是下雨天 咚咚隆咚搶，睡到懶羊羊！ 明年1/17 前下單，保證年前配送到家！ 明年1 月 17 號前下單，保證年前配送！祝大家睡得好，操作順利。",
+        "summary": "美中科技戰實體清單擴大審核，供應鏈面臨嚴格地毯式清查與短期出貨干擾風險。 ｜ 資安趨勢轉向一站式整合平台，AI駭客攻擊促使企業加速採購零信任架構及更新設備。",
         "pubDate": "Sat, 19 Dec 2026",
         "link": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/4c0e562f-4f8b-4e2b-8e19-6f77f53a613d",
-        "topics": [],
-        "aiAnalyzed": false,
-        "keyPoints": [
-          "最美的不是下雨天 咚咚隆咚搶，睡到懶羊羊！ 明年1/17 前下單，保證年前配送到家！ 明年1 月 17 號前下單，保證年前配送！祝大家睡得好，操作順利。"
+        "topics": [
+          "資安一站式平台與PQC後量子加密換機潮",
+          "AI應用擴散與人形機器人硬體需求",
+          "地緣政治升級與半導體供應鏈審查"
         ],
-        "trends": [],
-        "riskWarnings": []
+        "aiAnalyzed": true,
+        "keyPoints": [
+          "美中科技戰實體清單擴大審核，供應鏈面臨嚴格地毯式清查與短期出貨干擾風險。",
+          "資安趨勢轉向一站式整合平台，AI駭客攻擊促使企業加速採購零信任架構及更新設備。",
+          "後量子密碼學PQC換機潮將推動網通與硬體規格升級，軟體無法修補的舊設備面臨汰換。",
+          "資金逐漸從純AI算力賣鏟者擴散至終端應用與機器人，但純題材炒作需慎防估值陷阱。"
+        ],
+        "trends": [
+          {
+            "theme": "資安一站式平台與PQC後量子加密換機潮",
+            "sectorId": "cyber",
+            "stance": "bullish",
+            "rationale": "AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。",
+            "mentionedCompanies": [
+              "CrowdStrike",
+              "Palo Alto Networks",
+              "Cloudflare",
+              "Fortinet",
+              "Zscaler"
+            ]
+          },
+          {
+            "theme": "AI應用擴散與人形機器人硬體需求",
+            "sectorId": "aiserver",
+            "stance": "bullish",
+            "rationale": "資金由賣鏟轉向用鏟端，機器人與AI終端應用有長線潛力但短期需提防過早炒作。",
+            "mentionedCompanies": [
+              "NVIDIA",
+              "Broadcom",
+              "TSMC"
+            ]
+          },
+          {
+            "theme": "地緣政治升級與半導體供應鏈審查",
+            "sectorId": "semi",
+            "stance": "caution",
+            "rationale": "美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。",
+            "mentionedCompanies": [
+              "TSMC"
+            ]
+          }
+        ],
+        "riskWarnings": [
+          "美方擴大實體清單恐引發供應鏈稽核震盪，遭點名或需釐清關係的廠商股價短期承壓。",
+          "純題材型AI應用或機器人族群估值若提前透支，未見實質營收獲利前易遭大幅修正。"
+        ]
       },
       {
         "podcast": "股癌 Gooaye ★重點",
         "title": "EP723 | 🦴",
-        "summary": "吋幾支",
+        "summary": "台美股破底量縮且賣壓已竭，但市場買盤承接力道極弱，容易因微量拋單持續探底形成流動性枯竭。 ｜ AI資金風向由做鏟子的硬體廠，轉向用鏟子的軟體與應用端，但台股缺乏純應用標的，選股難度提高。",
         "pubDate": "Wed, 16 Dec 2026",
         "link": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/513483f6-153d-487f-9f82-44dd31bfe0e0",
-        "topics": [],
-        "aiAnalyzed": false,
-        "keyPoints": [
-          "吋幾支"
+        "topics": [
+          "AI應用與開源模型普及",
+          "AI硬體製造與伺服器零組件",
+          "記憶體市況分歧"
         ],
-        "trends": [],
-        "riskWarnings": []
+        "aiAnalyzed": true,
+        "keyPoints": [
+          "台美股破底量縮且賣壓已竭，但市場買盤承接力道極弱，容易因微量拋單持續探底形成流動性枯竭。",
+          "AI資金風向由做鏟子的硬體廠，轉向用鏟子的軟體與應用端，但台股缺乏純應用標的，選股難度提高。",
+          "供應鏈部分環節傳出砍單與訂單調整，硬體估值上限可能被壓抑，資金或轉向開源模型與推論應用。",
+          "美股晶片龍頭持續追加記憶體投片，合約價仍相對有撐，但現貨價已走弱，反映市場對需求前景分歧。"
+        ],
+        "trends": [
+          {
+            "theme": "AI應用與開源模型普及",
+            "sectorId": "aiserver",
+            "stance": "bullish",
+            "rationale": "開源模型成本下降推動日常落地應用，市場資金轉向偏好用鏟子的終端軟體與CSP巨頭。",
+            "mentionedCompanies": [
+              "Amazon",
+              "Anthropic",
+              "Oracle"
+            ]
+          },
+          {
+            "theme": "AI硬體製造與伺服器零組件",
+            "sectorId": "aiserver",
+            "stance": "neutral",
+            "rationale": "硬體產能維持高檔但估值面臨本益比壓縮，且傳出訂單調整，短期爆發力受壓抑。",
+            "mentionedCompanies": [
+              "台積電",
+              "NVIDIA",
+              "Broadcom"
+            ]
+          },
+          {
+            "theme": "記憶體市況分歧",
+            "sectorId": "memory",
+            "stance": "neutral",
+            "rationale": "大廠追加晶圓投片支撐合約價，但現貨價走跌，反映下游短期拉貨節奏出現雜音。",
+            "mentionedCompanies": [
+              "美光"
+            ]
+          }
+        ],
+        "riskWarnings": [
+          "避風港族群如資安、電信與低軌衛星已吸納過多避險資金，待大盤止跌回穩時恐面臨提款輪動風險。",
+          "高槓桿操作在目前流動性乾涸的盤勢下極度脆弱，且融資與斷頭風險可能在流動性不足時加劇回檔。"
+        ]
       },
       {
         "podcast": "股癌 Gooaye ★重點",
@@ -649,10 +802,6 @@
         ],
         "riskWarnings": []
       }
-    ],
-    "aiNotes": [
-      "EP724 | 🌧️: gemini-2.5-flash(404): { \"error\": { \"code\": 404, \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please upd | gemini-2.5-flash-lite(404): { \"error\": { \"code\": 404, \"message\": \"This mod",
-      "EP723 | 🦴: gemini-2.5-flash(404): { \"error\": { \"code\": 404, \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please upd | gemini-2.5-flash-lite(404): { \"error\": { \"code\": 404, \"message\": \"This mod"
     ]
   },
   "dynamicDarkHorses": [
