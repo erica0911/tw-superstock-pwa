@@ -25,8 +25,58 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE_PATH = os.path.join(ROOT_DIR, "data", "podcast_cache.json")
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com"
-DEFAULT_GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro")
+DEFAULT_GEMINI_MODELS = ("gemini-flash-latest", "gemini-2.5-flash", "gemini-pro-latest")
 MAX_AUDIO_BYTES = 95 * 1024 * 1024  # 95 MB safety cap
+_DISCOVERED_MODELS_CACHE = None
+
+
+def _discover_gemini_models(api_key: str) -> list:
+    """動態向 Gemini API 查詢目前帳號可用的最新 Flash / Pro 模型，避免版本更迭造成 404"""
+    global _DISCOVERED_MODELS_CACHE
+    if _DISCOVERED_MODELS_CACHE is not None:
+        return list(_DISCOVERED_MODELS_CACHE)
+
+    preferred = os.environ.get("GEMINI_MODEL", "").strip()
+    candidates = []
+    if preferred:
+        candidates.append(preferred)
+
+    try:
+        url = f"{GEMINI_API_BASE}/v1beta/models?key={urllib.parse.quote(api_key)}"
+        with urllib.request.urlopen(url, timeout=15) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        flash_models = []
+        pro_models = []
+        skip_tokens = ("embedding", "imagen", "veo", "tts", "aqa", "robotics", "computer-use", "image", "audio-dialog", "live", "2.0", "1.5", "1.0")
+        for m in payload.get("models", []):
+            name = (m.get("name") or "").replace("models/", "").strip()
+            methods = m.get("supportedGenerationMethods") or []
+            if not name.startswith("gemini-") or "generateContent" not in methods:
+                continue
+            low = name.lower()
+            if any(tok in low for tok in skip_tokens):
+                continue
+            if "flash" in low:
+                flash_models.append(name)
+            elif "pro" in low:
+                pro_models.append(name)
+
+        # 優先選最新主版本且非 lite 的 flash（例如 gemini-flash-latest, gemini-3-flash, gemini-3.0-flash）
+        flash_models.sort(key=lambda n: ("latest" in n, "lite" not in n, "preview" not in n, n), reverse=True)
+        pro_models.sort(key=lambda n: ("latest" in n, "preview" not in n, n), reverse=True)
+        for m in flash_models[:4] + pro_models[:2]:
+            if m not in candidates:
+                candidates.append(m)
+    except Exception:
+        pass
+
+    for fallback in DEFAULT_GEMINI_MODELS:
+        if fallback not in candidates:
+            candidates.append(fallback)
+
+    _DISCOVERED_MODELS_CACHE = candidates[:6]
+    print(f"  ✓ 偵測可用 Gemini 模型優先序：{', '.join(_DISCOVERED_MODELS_CACHE)}")
+    return list(_DISCOVERED_MODELS_CACHE)
 
 # 業配與節目固定制式文案過濾規則
 AD_PATTERNS = [
@@ -280,8 +330,7 @@ def analyze_episode_with_gemini(ep: dict, api_key: str) -> dict:
             "}"
         )
 
-        preferred = os.environ.get("GEMINI_MODEL", "").strip()
-        models = [preferred] + [m for m in DEFAULT_GEMINI_MODELS if m != preferred] if preferred else list(DEFAULT_GEMINI_MODELS)
+        models = _discover_gemini_models(api_key)
 
         errs = []
         for model in models:
