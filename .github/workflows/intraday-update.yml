@@ -1,0 +1,53 @@
+name: 盤中即時行情與推薦績效快報
+
+on:
+  schedule:
+    # 台灣時間 Mon-Fri：09:30 早盤、11:30 午盤、13:10 尾盤確認 (UTC+8)
+    - cron: "30 1 * * 1-5"
+    - cron: "30 3 * * 1-5"
+    - cron: "10 5 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tw-superstock-data-update
+  cancel-in-progress: false
+
+jobs:
+  intraday-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch TWSE MIS Intraday Quotes & Update Recommendation Track Record
+        run: python3 scripts/update_intraday.py
+
+      - name: Send Intraday LINE / Telegram / Discord Alert
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 scripts/send_daily_alert.py --mode intraday
+
+      - name: Commit and push updated intraday JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/daily_picks.json data/signal_history.json
+          if git diff --staged --quiet; then
+            echo "No intraday data changes to commit."
+          else
+            git pull --rebase origin ${{ github.ref_name }}
+            git commit -m "chore(intraday): 盤中即時報價與推薦標的績效更新 $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')"
+            git push
+          fi

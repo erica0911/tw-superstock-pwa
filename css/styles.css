@@ -1781,6 +1781,59 @@ body {
   line-height: 1.5;
 }
 
+/* Intraday Live Refresh & Recommended Performance Board */
+.daily-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-live-refresh {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
+  font-weight: 600;
+}
+.btn-live-refresh:hover {
+  background: var(--up-bg);
+}
+.btn-live-refresh.is-loading {
+  opacity: 0.65;
+  pointer-events: none;
+}
+.home-perf-panel {
+  margin-bottom: 16px;
+  padding: 14px 18px;
+}
+.home-perf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.home-perf-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.home-perf-wrap {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.home-perf-table th,
+.home-perf-table td {
+  padding: 9px 10px;
+  font-size: 0.8125rem;
+}
+.home-perf-row {
+  cursor: pointer;
+}
+.home-perf-row:hover {
+  background: var(--bg);
+}
+
+
 
 
 

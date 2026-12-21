@@ -25,7 +25,8 @@ const STORAGE_KEYS = {
   positions: 'tw_superstock_positions_v1',
   weights: 'tw_superstock_weights_v1',
   theme: 'tw_superstock_theme_v1',
-  checklist: 'tw_superstock_checklist_v1'
+  checklist: 'tw_superstock_checklist_v1',
+  proxyUrl: 'tw_superstock_proxy_url_v1'
 };
 
 // ==================== Application State ====================
@@ -1370,14 +1371,15 @@ function renderBacktestLab(customOnly = false) {
 }
 
 // ==================== Daily Auto-Updated V5 Picks Loader ====================
-async function loadDailyPicks() {
+async function loadDailyPicks(forceBust = false) {
   const regimeText = document.getElementById('market-regime-text');
   const regimeDot = document.getElementById('market-regime-dot');
   const updatedEl = document.getElementById('daily-updated-at');
   const chipsWrap = document.getElementById('daily-top-chips');
 
   try {
-    const res = await fetch(`./data/daily_picks.json?t=${Math.floor(Date.now() / 60000)}`);
+    const bust = forceBust ? Date.now() : Math.floor(Date.now() / 60000);
+    const res = await fetch(`./data/daily_picks.json?t=${bust}`, forceBust ? { cache: 'no-store' } : undefined);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
 
@@ -1388,9 +1390,9 @@ async function loadDailyPicks() {
     }
     if (data.updatedAt && updatedEl) {
       state.dailyUpdatedAt = data.updatedAt;
-      updatedEl.textContent = `盤後更新：${data.updatedAt}`;
+      updatedEl.textContent = `最新同步：${data.updatedAt}`;
       const srcLabel = document.getElementById('data-source-label');
-      if (srcLabel) srcLabel.textContent = `每日自動排程（${data.updatedAt}）`;
+      if (srcLabel) srcLabel.textContent = `自動排程（${data.updatedAt}）`;
     }
 
     if (Array.isArray(data.sectorRotation)) {
@@ -1590,16 +1592,73 @@ function renderRotationView() {
   }
 }
 
-// ==================== Live Signal Track Record Wall ====================
-async function loadSignalHistory() {
+// ==================== Live Signal Track Record & Home Performance Board ====================
+async function loadSignalHistory(forceBust = false) {
   try {
-    const res = await fetch(`./data/signal_history.json?t=${Math.floor(Date.now() / 60000)}`);
+    const bust = forceBust ? Date.now() : Math.floor(Date.now() / 60000);
+    const res = await fetch(`./data/signal_history.json?t=${bust}`, forceBust ? { cache: 'no-store' } : undefined);
     if (!res.ok) return;
     state.signalHistory = await res.json();
     renderLiveTrackRecord();
+    renderHomePerfBoard();
   } catch {
     // Offline fallback
   }
+}
+
+function renderHomePerfBoard() {
+  const sumEl = document.getElementById('home-perf-summary');
+  const tbody = document.getElementById('home-perf-tbody');
+  const hist = state.signalHistory;
+  if (!tbody) return;
+
+  if (!hist || !Array.isArray(hist.signals) || hist.signals.length === 0) {
+    if (sumEl) sumEl.textContent = '尚無歷史推薦追蹤紀錄';
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--ink-muted);">排程執行後將自動追蹤歷次 V5 推薦標的績效</td></tr>`;
+    return;
+  }
+
+  const sm = hist.summary || {};
+  const avgVal = Number(sm.avgReturnPct ?? 0);
+  if (sumEl) {
+    sumEl.textContent = `追蹤 ${sm.totalTracked || hist.signals.length} 筆｜勝率 ${sm.winRatePct ?? 0}%｜平均 ${avgVal >= 0 ? '+' : ''}${avgVal.toFixed(1)}%`;
+  }
+
+  tbody.innerHTML = hist.signals
+    .slice(0, 10)
+    .map((s) => {
+      const ret = Number(s.returnPct || 0);
+      const retCls = ret > 0 ? 'text-up' : ret < 0 ? 'text-down' : '';
+      const todayChg = s.todayChangePct;
+      const todayHtml =
+        todayChg !== undefined && todayChg !== null
+          ? `<span class="${Number(todayChg) > 0 ? 'text-up' : Number(todayChg) < 0 ? 'text-down' : ''}">${Number(todayChg) > 0 ? '+' : ''}${Number(todayChg).toFixed(2)}%</span>`
+          : '<span style="color:var(--ink-muted);">—</span>';
+      const statusCls = s.status.includes('鎖利') ? 'quad-leading' : s.status.includes('停損') ? 'quad-lagging' : 'quad-improving';
+      return `
+        <tr class="home-perf-row" data-perf-code="${escapeHTML(s.code)}">
+          <td class="mono">${escapeHTML(s.signalDate)}</td>
+          <td><strong>${escapeHTML(s.code)}</strong> ${escapeHTML(s.name)} <span class="bt-version-desc">${escapeHTML(s.sector || '')}</span></td>
+          <td class="num mono">${formatPrice(s.entryPrice)} → <strong>${formatPrice(s.currentPrice)}</strong></td>
+          <td class="num mono">${todayHtml}</td>
+          <td class="num mono ${retCls}"><strong>${ret > 0 ? '+' : ''}${ret.toFixed(2)}%</strong></td>
+          <td class="num mono text-up">+${Number(s.maxReturnPct || 0).toFixed(1)}%</td>
+          <td><span class="quad-badge ${statusCls}">${escapeHTML(s.status)}</span></td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  tbody.querySelectorAll('[data-perf-code]').forEach((row) => {
+    row.addEventListener('click', () => {
+      const code = row.dataset.perfCode;
+      if (state.stocks.some((st) => st.code === code)) {
+        openStockDrawer(code);
+      } else {
+        showToast(`${code} 為歷史推薦標的（已不在目前核心名單）`);
+      }
+    });
+  });
 }
 
 function renderLiveTrackRecord() {
@@ -1638,6 +1697,171 @@ function renderLiveTrackRecord() {
     .join('');
 }
 
+// ==================== Intraday Live Refresh (Plan B: Direct Proxy + Snapshot Sync) ====================
+function parseMisNumber(raw) {
+  const n = Number(String(raw ?? '').replace(/,/g, '').trim());
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+async function fetchMisQuotesViaProxy(proxyBase, exChList) {
+  const quotes = {};
+  const base = proxyBase.replace(/\/+$/, '');
+  const batchSize = 25;
+  for (let i = 0; i < exChList.length; i += batchSize) {
+    const chunk = exChList.slice(i, i + batchSize);
+    const url = `${base}?ex_ch=${encodeURIComponent(chunk.join('|'))}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
+    const payload = await res.json();
+    for (const item of payload.msgArray || []) {
+      const code = String(item.c || '').trim();
+      if (!code) continue;
+      let price = parseMisNumber(item.z);
+      if (!price && item.b) price = parseMisNumber(String(item.b).split('_')[0]);
+      if (!price && item.a) price = parseMisNumber(String(item.a).split('_')[0]);
+      const yClose = parseMisNumber(item.y);
+      if (!price) price = yClose;
+      if (!price) continue;
+      const changePct = yClose > 0 ? Number((((price - yClose) / yClose) * 100).toFixed(2)) : 0;
+      quotes[code] = { price, prevClose: yClose, changePct, time: String(item.t || '') };
+    }
+  }
+  return quotes;
+}
+
+async function refreshIntradayQuotes() {
+  const btn = document.getElementById('btn-live-refresh');
+  if (btn) {
+    btn.classList.add('is-loading');
+    btn.textContent = '⏳ 刷新中...';
+  }
+  try {
+    // 1. 先向 GitHub Pages 拉取最新無快取盤中／盤後快照
+    await Promise.all([loadDailyPicks(true), loadSignalHistory(true)]);
+
+    // 2. 若有設定 Cloudflare Worker 即時代理，直接抓取 TWSE MIS 5秒即時報價
+    const proxyUrl = (localStorage.getItem(STORAGE_KEYS.proxyUrl) || '').trim();
+    if (proxyUrl) {
+      const codeMarket = new Map();
+      state.stocks.forEach((s) => codeMarket.set(s.code, s.market === 'TWO' ? 'otc' : 'tse'));
+      if (state.signalHistory && Array.isArray(state.signalHistory.signals)) {
+        state.signalHistory.signals.forEach((sig) => {
+          if (!codeMarket.has(sig.code)) codeMarket.set(sig.code, 'tse');
+        });
+      }
+      const exChList = ['tse_t00.tw', ...Array.from(codeMarket.entries()).map(([c, m]) => `${m}_${c}.tw`)];
+      const quotes = await fetchMisQuotesViaProxy(proxyUrl, exChList);
+      const count = Object.keys(quotes).length;
+
+      if (count > 0) {
+        if (quotes.t00) {
+          const q = quotes.t00;
+          const regimeText = document.getElementById('market-regime-text');
+          if (regimeText) {
+            const sign = q.changePct >= 0 ? '+' : '';
+            regimeText.textContent = `⚡ 即時加權指數 ${q.price.toLocaleString('zh-TW')} (${sign}${q.changePct.toFixed(2)}%)｜盤中直連更新 ${q.time || ''}`;
+          }
+        }
+        state.stocks.forEach((s) => {
+          const q = quotes[s.code];
+          if (!q) return;
+          s.price = q.price;
+          s.changePct = q.changePct;
+          if (Array.isArray(s.history) && s.history.length >= 2) {
+            s.history[s.history.length - 1] = q.price;
+          }
+        });
+        saveJSON(STORAGE_KEYS.stocks, state.stocks);
+
+        if (state.signalHistory && Array.isArray(state.signalHistory.signals)) {
+          const sigs = state.signalHistory.signals;
+          sigs.forEach((sig) => {
+            const q = quotes[sig.code];
+            if (!q || !sig.entryPrice) return;
+            sig.currentPrice = q.price;
+            sig.todayChangePct = q.changePct;
+            sig.returnPct = Number((((q.price - sig.entryPrice) / sig.entryPrice) * 100).toFixed(2));
+            sig.maxReturnPct = Number(Math.max(Number(sig.maxReturnPct || sig.returnPct), sig.returnPct).toFixed(2));
+            if (sig.maxReturnPct >= 9.0) sig.status = '已達分批鎖利 (+9%)';
+            else if (sig.returnPct <= -7.5) sig.status = '觸及停損防線';
+            else sig.status = '追蹤中';
+          });
+          const evaled = sigs.filter((s) => (s.daysElapsed || 0) >= 1 || s.returnPct !== 0);
+          const wins = evaled.filter((s) => s.returnPct > 0 || (s.maxReturnPct || 0) >= 9.0);
+          state.signalHistory.summary = {
+            totalTracked: sigs.length,
+            evaluatedCount: evaled.length,
+            winRatePct: evaled.length ? Number(((wins.length / evaled.length) * 100).toFixed(1)) : 0,
+            avgReturnPct: evaled.length
+              ? Number((evaled.reduce((a, b) => a + Number(b.returnPct || 0), 0) / evaled.length).toFixed(2))
+              : 0
+          };
+        }
+
+        const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        const updatedEl = document.getElementById('daily-updated-at');
+        if (updatedEl) updatedEl.textContent = `⚡ 即時直連：${nowTime}`;
+
+        renderScreener();
+        renderHomePerfBoard();
+        renderLiveTrackRecord();
+        if (state.view === 'watchlist') renderWatchlist();
+        showToast(`⚡ 已透過即時代理更新 ${count} 檔 TWSE MIS 盤中報價與推薦績效`);
+        return;
+      }
+    }
+
+    showToast('✓ 已同步最新盤中／盤後快照與推薦標的績效');
+  } catch (err) {
+    showToast(`即時刷新失敗：${err.message || '請確認網路或代理網址'}`);
+  } finally {
+    if (btn) {
+      btn.classList.remove('is-loading');
+      btn.textContent = '🔄 即時刷新';
+    }
+  }
+}
+
+function configureProxyUrl() {
+  const current = localStorage.getItem(STORAGE_KEYS.proxyUrl) || '';
+  const input = window.prompt(
+    '請貼上您的 Cloudflare Worker 即時報價代理網址（例如 https://twse-proxy.你的帳號.workers.dev）。\n留空按確定可清除設定，改用 GitHub 盤中排程快照：',
+    current
+  );
+  if (input === null) return;
+  const trimmed = input.trim();
+  if (!trimmed) {
+    localStorage.removeItem(STORAGE_KEYS.proxyUrl);
+    showToast('已清除即時代理，將使用 GitHub 盤中快照');
+    return;
+  }
+  if (!/^https?:\/\//i.test(trimmed)) {
+    showToast('網址格式錯誤，請以 https:// 開頭');
+    return;
+  }
+  localStorage.setItem(STORAGE_KEYS.proxyUrl, trimmed);
+  showToast('✓ 已儲存即時代理網址！現在點「🔄 即時刷新」即可秒抓盤中報價');
+  refreshIntradayQuotes();
+}
+
+function bindIntradayControls() {
+  const refreshBtn = document.getElementById('btn-live-refresh');
+  if (refreshBtn) refreshBtn.addEventListener('click', refreshIntradayQuotes);
+
+  const proxyBtn = document.getElementById('btn-proxy-config');
+  if (proxyBtn) proxyBtn.addEventListener('click', configureProxyUrl);
+
+  const toggleBtn = document.getElementById('btn-toggle-perf-panel');
+  const perfBody = document.getElementById('home-perf-body');
+  if (toggleBtn && perfBody) {
+    toggleBtn.addEventListener('click', () => {
+      const hidden = perfBody.classList.toggle('hidden');
+      toggleBtn.textContent = hidden ? '展開' : '收合';
+      toggleBtn.setAttribute('aria-expanded', String(!hidden));
+    });
+  }
+}
+
 // ==================== Bootstrap ====================
 function init() {
   initTheme();
@@ -1650,6 +1874,7 @@ function init() {
   runCalculator();
   initChecklist();
   bindEvents();
+  bindIntradayControls();
   initPWA();
   loadDailyPicks();
   loadSignalHistory();

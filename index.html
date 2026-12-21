@@ -101,13 +101,44 @@
         <div class="daily-bar-top">
           <div class="market-regime-pill" id="market-regime-pill">
             <span class="regime-dot" id="market-regime-dot"></span>
-            <span id="market-regime-text">正在載入今日盤後大盤濾網與 V5 推薦名單...</span>
+            <span id="market-regime-text">正在載入今日盤中／盤後大盤濾網與 V5 推薦名單...</span>
           </div>
-          <span class="meta-item mono" id="daily-updated-at">每日 16:30 自動更新</span>
+          <div class="daily-bar-actions">
+            <span class="meta-item mono" id="daily-updated-at">盤中／盤後自動更新</span>
+            <button type="button" class="btn-secondary btn-sm btn-live-refresh" id="btn-live-refresh" title="立即刷新最新盤中報價與推薦標的績效">🔄 即時刷新</button>
+            <button type="button" class="btn-secondary btn-sm" id="btn-proxy-config" title="設定免費 Cloudflare Worker 即時報價代理（5秒延遲）">⚙️ 即時代理</button>
+          </div>
         </div>
         <div class="daily-picks-row">
           <span class="group-label">今日 V5 精選推薦</span>
           <div id="daily-top-chips" class="daily-top-chips"></div>
+        </div>
+      </div>
+
+      <!-- Recommended Stocks Live Performance Board -->
+      <div id="home-perf-panel" class="panel home-perf-panel">
+        <div class="home-perf-head">
+          <div class="home-perf-title-group">
+            <span class="group-label">📊 V5 推薦標的即時表現追蹤</span>
+            <span class="meta-item mono" id="home-perf-summary">載入推薦戰績中...</span>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="btn-toggle-perf-panel" aria-expanded="true">收合</button>
+        </div>
+        <div id="home-perf-body" class="table-wrap home-perf-wrap">
+          <table class="stock-table home-perf-table">
+            <thead>
+              <tr>
+                <th>推薦日</th>
+                <th>標的</th>
+                <th class="num">推薦價 → 現價</th>
+                <th class="num">今日漲跌</th>
+                <th class="num">累計報酬</th>
+                <th class="num">最高漲幅</th>
+                <th>V5 紀律狀態</th>
+              </tr>
+            </thead>
+            <tbody id="home-perf-tbody"></tbody>
+          </table>
         </div>
       </div>
 
