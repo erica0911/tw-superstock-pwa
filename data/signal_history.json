@@ -1,12 +1,25 @@
 {
   "updatedAt": "2026-12-22",
   "summary": {
-    "totalTracked": 13,
+    "totalTracked": 14,
     "evaluatedCount": 10,
     "winRatePct": 50.0,
     "avgReturnPct": 62.52
   },
   "signals": [
+    {
+      "signalDate": "2026-12-22",
+      "code": "2609",
+      "name": "陽明",
+      "sector": "航運與航空",
+      "score": 85,
+      "entryPrice": 60.3,
+      "currentPrice": 60.3,
+      "returnPct": 0.0,
+      "maxReturnPct": 0.0,
+      "daysElapsed": 0,
+      "status": "今日新訊號"
+    },
     {
       "signalDate": "2026-12-22",
       "code": "3036",
@@ -18,7 +31,7 @@
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
       "daysElapsed": 0,
-      "status": "今日新訊號"
+      "status": "追蹤中"
     },
     {
       "signalDate": "2026-12-22",
@@ -31,7 +44,7 @@
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
       "daysElapsed": 0,
-      "status": "今日新訊號"
+      "status": "追蹤中"
     },
     {
       "signalDate": "2026-12-22",
@@ -44,7 +57,7 @@
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
       "daysElapsed": 0,
-      "status": "今日新訊號"
+      "status": "追蹤中"
     },
     {
       "signalDate": "2026-12-21",
@@ -57,7 +70,7 @@
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
       "daysElapsed": 1,
-      "status": "今日新訊號"
+      "status": "追蹤中"
     },
     {
       "signalDate": "2026-12-21",
@@ -70,7 +83,7 @@
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
       "daysElapsed": 1,
-      "status": "今日新訊號",
+      "status": "追蹤中",
       "todayChangePct": 9.92
     },
     {
@@ -84,7 +97,7 @@
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
       "daysElapsed": 1,
-      "status": "今日新訊號",
+      "status": "追蹤中",
       "todayChangePct": 1.6
     },
     {
@@ -98,7 +111,7 @@
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
       "daysElapsed": 1,
-      "status": "今日新訊號",
+      "status": "追蹤中",
       "todayChangePct": -2.84
     },
     {
