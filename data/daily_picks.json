@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 22:22 TST",
+  "updatedAt": "2026-12-21 22:38 TST",
   "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast AI 趨勢內化）",
   "market": {
     "close": 39520.69,
@@ -242,7 +242,7 @@
         "topic": "AI 伺服器與電源",
         "rawTheme": "AI應用擴散與人形機器人硬體需求",
         "sectorId": "aiserver",
-        "mentions": 20,
+        "mentions": 32,
         "stance": "bullish",
         "stanceLabel": "偏多聚焦",
         "rationale": "資金由賣鏟轉向用鏟端，機器人與AI終端應用有長線潛力但短期需提防過早炒作。",
@@ -262,7 +262,7 @@
         "topic": "資安軟體 / 數位憑證",
         "rawTheme": "資安一站式平台與PQC後量子加密換機潮",
         "sectorId": "cyber",
-        "mentions": 8,
+        "mentions": 14,
         "stance": "bullish",
         "stanceLabel": "偏多聚焦",
         "rationale": "AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。",
@@ -282,7 +282,7 @@
         "topic": "晶圓代工 / 半導體設備",
         "rawTheme": "地緣政治升級與半導體供應鏈審查",
         "sectorId": "semi",
-        "mentions": 8,
+        "mentions": 14,
         "stance": "caution",
         "stanceLabel": "警戒／防過熱",
         "rationale": "美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。",
@@ -292,6 +292,8 @@
         ],
         "mentionedCompanies": [
           "TSMC",
+          "台積電",
+          "博通",
           "美光"
         ]
       },
@@ -299,7 +301,7 @@
         "topic": "記憶體與被動元件",
         "rawTheme": "記憶體市況分歧",
         "sectorId": "memory",
-        "mentions": 8,
+        "mentions": 14,
         "stance": "caution",
         "stanceLabel": "警戒／防過熱",
         "rationale": "大廠追加晶圓投片支撐合約價，但現貨價走跌，反映下游短期拉貨節奏出現雜音。",
@@ -312,34 +314,33 @@
         ]
       },
       {
-        "topic": "總經 / 聯準會與內資",
-        "rawTheme": "總經 / 聯準會與內資",
+        "topic": "央行流動性注入與市場護盤效應",
+        "rawTheme": "央行流動性注入與市場護盤效應",
         "sectorId": "macro",
-        "mentions": 4,
+        "mentions": 6,
         "stance": "bullish",
         "stanceLabel": "偏多聚焦",
-        "rationale": "節目標題／大綱提及 內資",
+        "rationale": "Fed重啟RMP買短債釋放資金，對市場流動性疑慮對症下藥，有望帶動逢低反攻買氣。",
         "sources": [
-          "兆華與股惑仔"
+          "股癌 Gooaye"
         ],
-        "mentionedCompanies": [
-          "內資",
-          "國安基金"
-        ]
+        "mentionedCompanies": []
       },
       {
-        "topic": "重電綠能與電機",
-        "rawTheme": "機器人 / 自動化",
-        "sectorId": "power",
-        "mentions": 2,
+        "topic": "防禦型大型權值股避風港",
+        "rawTheme": "防禦型大型權值股避風港",
+        "sectorId": "macro",
+        "mentions": 6,
         "stance": "bullish",
         "stanceLabel": "偏多聚焦",
-        "rationale": "節目標題／大綱提及 機器人",
+        "rationale": "在AI供應鏈不確定性與市場震盪下，資金轉向獲利穩定且不受地緣調查影響的大型消費與科技龍頭。",
         "sources": [
-          "兆華與股惑仔"
+          "股癌 Gooaye"
         ],
         "mentionedCompanies": [
-          "機器人"
+          "Costco",
+          "Apple",
+          "台積電"
         ]
       }
     ],
@@ -429,7 +430,7 @@
         "stance": "caution",
         "verdict": "🛑 節目警示風險（保守觀望）",
         "verdictType": "caution",
-        "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +4,972 張）",
+        "reason": "節目直接點名｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +4,972 張）",
         "trustBuyDays": 1,
         "instNet5d": 4972,
         "revYoY": 63.5,
@@ -457,6 +458,30 @@
         "trustBuyDays": 2,
         "instNet5d": 18554,
         "revYoY": 17.5,
+        "bias20": 0.0,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "2449",
+        "name": "京元電子",
+        "sector": "晶圓代工 / 半導體設備",
+        "price": 171.0,
+        "changePct": -0.58,
+        "score": 72,
+        "sniperQualified": false,
+        "inRadar": false,
+        "theme": "晶圓代工 / 半導體設備",
+        "stance": "caution",
+        "verdict": "🛑 節目警示風險（保守觀望）",
+        "verdictType": "caution",
+        "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +4,491 張）",
+        "trustBuyDays": 1,
+        "instNet5d": 4491,
+        "revYoY": 35.8,
         "bias20": 0.0,
         "newHigh60d": false,
         "podcastSources": [
@@ -505,30 +530,6 @@
         "trustBuyDays": 0,
         "instNet5d": 939,
         "revYoY": 253.7,
-        "bias20": 0.0,
-        "newHigh60d": false,
-        "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
-        ]
-      },
-      {
-        "code": "8272",
-        "name": "全景軟體",
-        "sector": "資安軟體 / 數位憑證",
-        "price": 182.5,
-        "changePct": 9.94,
-        "score": 62,
-        "sniperQualified": false,
-        "inRadar": false,
-        "theme": "資安軟體 / 數位憑證",
-        "stance": "bullish",
-        "verdict": "👀 題材觀察（靜待籌碼表態）",
-        "verdictType": "watch",
-        "reason": "板塊強勢代表｜AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。（法人尚未明顯進駐）",
-        "trustBuyDays": 0,
-        "instNet5d": 0,
-        "revYoY": -3.2,
         "bias20": 0.0,
         "newHigh60d": false,
         "podcastSources": [
@@ -655,32 +656,122 @@
       {
         "podcast": "股癌 Gooaye ★重點",
         "title": "EP722 | 🦦",
-        "summary": "這就是乞點 投資要做好風險控管，網路安全也一樣！🔒 活動詳情與優惠內容請以官方網站公告為準。",
+        "summary": "大盤跌破季線後視為偏空格局，但長線維持AI奇點論，逢修正不應過度看空而砍在低點。 ｜ 記憶體採購成本飆升侵蝕CSP獲利，引發零組件砍單與雙重下單去化，供應鏈進入整頓期。",
         "pubDate": "Sat, 12 Dec 2026",
         "link": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/8787d9d0-f781-4f17-8260-a4db2c62a89f",
-        "topics": [],
-        "aiAnalyzed": false,
-        "keyPoints": [
-          "這就是乞點 投資要做好風險控管，網路安全也一樣！🔒 活動詳情與優惠內容請以官方網站公告為準。"
+        "topics": [
+          "AI伺服器與CSP資本支出調整",
+          "記憶體成本激增與短線漲多修正",
+          "晶圓代工與先進封裝長線趨勢"
         ],
-        "trends": [],
+        "aiAnalyzed": true,
+        "keyPoints": [
+          "大盤跌破季線後視為偏空格局，但長線維持AI奇點論，逢修正不應過度看空而砍在低點。",
+          "記憶體採購成本飆升侵蝕CSP獲利，引發零組件砍單與雙重下單去化，供應鏈進入整頓期。",
+          "Neocloud如Enscale傳出融資問題，恐衝擊戴爾等伺服器與散熱廠短期出貨，但巨頭有望接盤。",
+          "Fed重啟RMP買短債釋放流動性，類似國安基金護盤訊號，提供融資疑慮下的市場支撐。"
+        ],
+        "trends": [
+          {
+            "theme": "AI伺服器與CSP資本支出調整",
+            "sectorId": "aiserver",
+            "stance": "neutral",
+            "rationale": "機櫃預測量未變但部分零組件面臨砍單下修，供應鏈價格談判空間壓縮面臨短期逆風。",
+            "mentionedCompanies": [
+              "戴爾",
+              "輝達",
+              "Vertiv",
+              "Caterpillar"
+            ]
+          },
+          {
+            "theme": "記憶體成本激增與短線漲多修正",
+            "sectorId": "memory",
+            "stance": "caution",
+            "rationale": "記憶體佔AI採購成本逾三成且毛利高達八九成，引發CSP重新審視支出與報價回檔風險。",
+            "mentionedCompanies": []
+          },
+          {
+            "theme": "晶圓代工與先進封裝長線趨勢",
+            "sectorId": "semi",
+            "stance": "bullish",
+            "rationale": "台積電與先進封裝等核心上游供給仍吃緊，未見砍單現象，維持長線技術擴張優勢。",
+            "mentionedCompanies": [
+              "台積電",
+              "博通"
+            ]
+          },
+          {
+            "theme": "央行流動性注入與市場護盤效應",
+            "sectorId": "macro",
+            "stance": "bullish",
+            "rationale": "Fed重啟RMP買短債釋放資金，對市場流動性疑慮對症下藥，有望帶動逢低反攻買氣。",
+            "mentionedCompanies": []
+          }
+        ],
         "riskWarnings": [
-          "節目提及市場修正或停損風險，操作請嚴守乖離與停損紀律"
+          "留意Neocloud倒閉引發的連鎖違約風險，以及部分零組件Double-booking後的砍單修正。",
+          "輝達可能改採東南亞租賃模式，需關注其對整體公司毛利率與財務估值結構的負面衝擊。"
         ]
       },
       {
         "podcast": "股癌 Gooaye ★重點",
         "title": "EP721 | 🌵",
-        "summary": "爸，我看看就好 📈 股市有漲有跌，但睡眠品質不能跟著跌，要一直維持在高檔。 ✈️ 出國最累的其實不是飛行時間長，而是你在機上到底睡得好不好。戴對頸枕，落地就有精神。 🥇全球機場銷售第一、連續三年榮獲最佳旅行配件獎： ｜支撐好、睡起來穩，落地...",
+        "summary": "美政府對黃仁勳及AI晶片流向中國展開調查，供應鏈恐面臨嚴格KYC審查，短期存在出貨遞延與金流壓力。 ｜ 主流AI族群處於軟調整理，資金轉向防禦型權值股及具備短期確定性業績的個股，等待反彈復甦訊號。",
         "pubDate": "Wed, 09 Dec 2026",
         "link": "https://player.soundon.fm/p/954689a5-3096-43a4-a80b-7810b219cef3/episodes/840da0e7-17d5-4437-a7f4-fbd900c181a7",
-        "topics": [],
-        "aiAnalyzed": false,
-        "keyPoints": [
-          "爸，我看看就好 📈 股市有漲有跌，但睡眠品質不能跟著跌，要一直維持在高檔。 ✈️ 出國最累的其實不是飛行時間長，而是你在機上到底睡得好不好。戴對頸枕，落地就有精神。 🥇全球機場銷售第一、連續三年榮獲最佳旅行配件獎： ｜支撐好、睡起來穩，落地..."
+        "topics": [
+          "AI伺服器與硬體供應鏈調查風險",
+          "資安題材與工業電腦硬體轉機",
+          "防禦型大型權值股避風港"
         ],
-        "trends": [],
-        "riskWarnings": []
+        "aiAnalyzed": true,
+        "keyPoints": [
+          "美政府對黃仁勳及AI晶片流向中國展開調查，供應鏈恐面臨嚴格KYC審查，短期存在出貨遞延與金流壓力。",
+          "主流AI族群處於軟調整理，資金轉向防禦型權值股及具備短期確定性業績的個股，等待反彈復甦訊號。",
+          "資安議題推升軟硬體採購需求，IPC工業電腦受惠零組件漲價趨緩與供應寬鬆，營運具轉機空間。",
+          "低軌衛星與資安題材市場預期喊得過高，操作應避開FOMO追價，優先選擇能於近1-2季交出實質成績的標的。"
+        ],
+        "trends": [
+          {
+            "theme": "AI伺服器與硬體供應鏈調查風險",
+            "sectorId": "aiserver",
+            "stance": "neutral",
+            "rationale": "美國加強AI晶片流向審查，ODM廠可能面臨暫停出貨與資本積壓，但長期需求趨勢未變。",
+            "mentionedCompanies": [
+              "NVIDIA",
+              "技嘉",
+              "廣達"
+            ]
+          },
+          {
+            "theme": "資安題材與工業電腦硬體轉機",
+            "sectorId": "cyber",
+            "stance": "bullish",
+            "rationale": "資安意識提高帶動硬體防護需求，零組件缺料緩解與價格回跌有助IPC廠商毛利修復。",
+            "mentionedCompanies": [
+              "新漢",
+              "瑞祺電通",
+              "立端",
+              "其陽"
+            ]
+          },
+          {
+            "theme": "防禦型大型權值股避風港",
+            "sectorId": "macro",
+            "stance": "bullish",
+            "rationale": "在AI供應鏈不確定性與市場震盪下，資金轉向獲利穩定且不受地緣調查影響的大型消費與科技龍頭。",
+            "mentionedCompanies": [
+              "Costco",
+              "Apple",
+              "台積電"
+            ]
+          }
+        ],
+        "riskWarnings": [
+          "低軌衛星與資安相關概念股題材面遭過度吹捧，若未來出貨量與營收不如市場樂觀預期，恐面臨劇烈回檔。",
+          "買方採Buy and Sell模式之ODM廠商，若遭美方要求配合調查暫停出貨，高額營運資金可能面臨周轉風險。"
+        ]
       },
       {
         "podcast": "兆華與股惑仔",

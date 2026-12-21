@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 22:23 TST",
+  "updatedAt": "2026-12-21 22:39 TST",
   "episodes": {
     "b54042e203fe7f89": {
       "aiAnalyzed": true,
@@ -97,6 +97,110 @@
       "riskWarnings": [
         "避風港族群如資安、電信與低軌衛星已吸納過多避險資金，待大盤止跌回穩時恐面臨提款輪動風險。",
         "高槓桿操作在目前流動性乾涸的盤勢下極度脆弱，且融資與斷頭風險可能在流動性不足時加劇回檔。"
+      ]
+    },
+    "94642f401aa00601": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-21 22:38 TST",
+      "keyPoints": [
+        "大盤跌破季線後視為偏空格局，但長線維持AI奇點論，逢修正不應過度看空而砍在低點。",
+        "記憶體採購成本飆升侵蝕CSP獲利，引發零組件砍單與雙重下單去化，供應鏈進入整頓期。",
+        "Neocloud如Enscale傳出融資問題，恐衝擊戴爾等伺服器與散熱廠短期出貨，但巨頭有望接盤。",
+        "Fed重啟RMP買短債釋放流動性，類似國安基金護盤訊號，提供融資疑慮下的市場支撐。"
+      ],
+      "trends": [
+        {
+          "theme": "AI伺服器與CSP資本支出調整",
+          "sectorId": "aiserver",
+          "stance": "neutral",
+          "rationale": "機櫃預測量未變但部分零組件面臨砍單下修，供應鏈價格談判空間壓縮面臨短期逆風。",
+          "mentionedCompanies": [
+            "戴爾",
+            "輝達",
+            "Vertiv",
+            "Caterpillar"
+          ]
+        },
+        {
+          "theme": "記憶體成本激增與短線漲多修正",
+          "sectorId": "memory",
+          "stance": "caution",
+          "rationale": "記憶體佔AI採購成本逾三成且毛利高達八九成，引發CSP重新審視支出與報價回檔風險。",
+          "mentionedCompanies": []
+        },
+        {
+          "theme": "晶圓代工與先進封裝長線趨勢",
+          "sectorId": "semi",
+          "stance": "bullish",
+          "rationale": "台積電與先進封裝等核心上游供給仍吃緊，未見砍單現象，維持長線技術擴張優勢。",
+          "mentionedCompanies": [
+            "台積電",
+            "博通"
+          ]
+        },
+        {
+          "theme": "央行流動性注入與市場護盤效應",
+          "sectorId": "macro",
+          "stance": "bullish",
+          "rationale": "Fed重啟RMP買短債釋放資金，對市場流動性疑慮對症下藥，有望帶動逢低反攻買氣。",
+          "mentionedCompanies": []
+        }
+      ],
+      "riskWarnings": [
+        "留意Neocloud倒閉引發的連鎖違約風險，以及部分零組件Double-booking後的砍單修正。",
+        "輝達可能改採東南亞租賃模式，需關注其對整體公司毛利率與財務估值結構的負面衝擊。"
+      ]
+    },
+    "7c4d39cd8be5f757": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-21 22:39 TST",
+      "keyPoints": [
+        "美政府對黃仁勳及AI晶片流向中國展開調查，供應鏈恐面臨嚴格KYC審查，短期存在出貨遞延與金流壓力。",
+        "主流AI族群處於軟調整理，資金轉向防禦型權值股及具備短期確定性業績的個股，等待反彈復甦訊號。",
+        "資安議題推升軟硬體採購需求，IPC工業電腦受惠零組件漲價趨緩與供應寬鬆，營運具轉機空間。",
+        "低軌衛星與資安題材市場預期喊得過高，操作應避開FOMO追價，優先選擇能於近1-2季交出實質成績的標的。"
+      ],
+      "trends": [
+        {
+          "theme": "AI伺服器與硬體供應鏈調查風險",
+          "sectorId": "aiserver",
+          "stance": "neutral",
+          "rationale": "美國加強AI晶片流向審查，ODM廠可能面臨暫停出貨與資本積壓，但長期需求趨勢未變。",
+          "mentionedCompanies": [
+            "NVIDIA",
+            "技嘉",
+            "廣達"
+          ]
+        },
+        {
+          "theme": "資安題材與工業電腦硬體轉機",
+          "sectorId": "cyber",
+          "stance": "bullish",
+          "rationale": "資安意識提高帶動硬體防護需求，零組件缺料緩解與價格回跌有助IPC廠商毛利修復。",
+          "mentionedCompanies": [
+            "新漢",
+            "瑞祺電通",
+            "立端",
+            "其陽"
+          ]
+        },
+        {
+          "theme": "防禦型大型權值股避風港",
+          "sectorId": "macro",
+          "stance": "bullish",
+          "rationale": "在AI供應鏈不確定性與市場震盪下，資金轉向獲利穩定且不受地緣調查影響的大型消費與科技龍頭。",
+          "mentionedCompanies": [
+            "Costco",
+            "Apple",
+            "台積電"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "低軌衛星與資安相關概念股題材面遭過度吹捧，若未來出貨量與營收不如市場樂觀預期，恐面臨劇烈回檔。",
+        "買方採Buy and Sell模式之ODM廠商，若遭美方要求配合調查暫停出貨，高額營運資金可能面臨周轉風險。"
       ]
     }
   }
