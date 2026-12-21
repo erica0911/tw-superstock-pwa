@@ -495,19 +495,26 @@ function loadStockIntoAnalyzer(stock) {
   document.getElementById('an-code').value = stock.code;
   document.getElementById('an-name').value = stock.name;
   document.getElementById('an-price').value = stock.price;
-  document.getElementById('an-rev-yoy').value = stock.revYoY;
-  document.getElementById('an-eps-yoy').value = stock.epsYoY;
-  document.getElementById('an-gm-delta').value = stock.gmDelta;
-  document.getElementById('an-pe').value = stock.pe;
-  document.getElementById('an-trust-days').value = stock.trustBuyDays;
-  document.getElementById('an-inst-net').value = stock.instNet5d;
-  document.getElementById('an-big-holder').value = stock.bigHolderDelta;
-  document.getElementById('an-margin-ratio').value = stock.marginRatio;
+  document.getElementById('an-rev-yoy').value = stock.revYoY ?? '';
+  document.getElementById('an-eps-yoy').value = stock.epsYoY ?? '';
+  document.getElementById('an-gm-delta').value = stock.gmDelta ?? '';
+  document.getElementById('an-pe').value = stock.pe ?? '';
+  document.getElementById('an-trust-days').value = stock.trustBuyDays ?? 0;
+  document.getElementById('an-inst-net').value = stock.instNet5d ?? 0;
+  document.getElementById('an-big-holder').value = stock.bigHolderDelta ?? '';
+  document.getElementById('an-margin-ratio').value = stock.marginRatio ?? 0;
   document.getElementById('an-ma-align').value = stock.maAlign;
   document.getElementById('an-vol-ratio').value = stock.volRatio;
   document.getElementById('an-bias20').value = stock.bias20;
   document.getElementById('an-momentum').value = stock.momentum;
   runAnalyzer();
+}
+
+function parseOptionalFloat(id) {
+  const raw = document.getElementById(id).value.trim();
+  if (raw === '') return null;
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : null;
 }
 
 function getAnalyzerStockFromForm() {
@@ -518,13 +525,13 @@ function getAnalyzerStockFromForm() {
     price: parseFloat(document.getElementById('an-price').value) || 100,
     changePct: 2.0,
     revYoY: parseFloat(document.getElementById('an-rev-yoy').value) || 0,
-    epsYoY: parseFloat(document.getElementById('an-eps-yoy').value) || 0,
-    gmDelta: parseFloat(document.getElementById('an-gm-delta').value) || 0,
-    pe: parseFloat(document.getElementById('an-pe').value) || 20,
+    epsYoY: parseOptionalFloat('an-eps-yoy'),
+    gmDelta: parseOptionalFloat('an-gm-delta'),
+    pe: parseFloat(document.getElementById('an-pe').value) || 0,
     trustBuyDays: parseInt(document.getElementById('an-trust-days').value, 10) || 0,
     instNet5d: parseInt(document.getElementById('an-inst-net').value, 10) || 0,
-    bigHolderDelta: parseFloat(document.getElementById('an-big-holder').value) || 0,
-    marginRatio: parseFloat(document.getElementById('an-margin-ratio').value) || 10,
+    bigHolderDelta: parseOptionalFloat('an-big-holder'),
+    marginRatio: parseFloat(document.getElementById('an-margin-ratio').value) || 0,
     maAlign: document.getElementById('an-ma-align').value,
     volRatio: parseFloat(document.getElementById('an-vol-ratio').value) || 1,
     bias20: parseFloat(document.getElementById('an-bias20').value) || 0,

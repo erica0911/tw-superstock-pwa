@@ -335,6 +335,82 @@ def fetch_twse_index_ma20(now_tw: datetime) -> list:
     return closes
 
 
+def _recent_month_starts(now_tw: datetime, months: int = 3) -> list:
+    """回傳由舊到新的近 N 個月月初日期"""
+    res = []
+    cur = now_tw.replace(day=1)
+    for _ in range(months):
+        res.append(cur)
+        cur = (cur - timedelta(days=1)).replace(day=1)
+    res.reverse()
+    return res
+
+
+def fetch_official_daily_bars(code: str, market: str, now_tw: datetime, months: int = 3) -> list:
+    """
+    直接向證交所官方 (TWSE STOCK_DAY) 或櫃買中心官方 (TPEx tradingStock)
+    抓取近 3 個月真實歷史日 K（開高低收量），用來精算 100% 真實的 5MA / 10MA / 20MA / 60MA / 量比。
+    """
+    bars = []
+    seen_dates = set()
+    for dt in _recent_month_starts(now_tw, months=months):
+        try:
+            if market == "TWO":
+                ym = dt.strftime("%Y/%m/01")
+                url = f"https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?date={ym}&code={code}&response=json"
+                payload = http_get_json(url, timeout=10)
+                rows = []
+                tables = payload.get("tables")
+                if isinstance(tables, list) and tables:
+                    rows = tables[0].get("data", [])
+                elif isinstance(payload.get("aaData"), list):
+                    rows = payload.get("aaData", [])
+                for row in rows:
+                    if len(row) < 7:
+                        continue
+                    d_str = str(row[0]).strip()
+                    if d_str in seen_dates:
+                        continue
+                    c = to_float(row[6], 0.0)
+                    if c <= 0:
+                        continue
+                    seen_dates.add(d_str)
+                    bars.append({
+                        "date": d_str,
+                        "open": to_float(row[3], c) or c,
+                        "high": to_float(row[4], c) or c,
+                        "low": to_float(row[5], c) or c,
+                        "close": c,
+                        "volume": to_float(row[1], 0.0) * 1000.0,
+                    })
+            else:
+                ym = dt.strftime("%Y%m01")
+                url = f"https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date={ym}&stockNo={code}"
+                payload = http_get_json(url, timeout=10)
+                for row in payload.get("data", []):
+                    if len(row) < 7:
+                        continue
+                    d_str = str(row[0]).strip()
+                    if d_str in seen_dates:
+                        continue
+                    c = to_float(row[6], 0.0)
+                    if c <= 0:
+                        continue
+                    seen_dates.add(d_str)
+                    bars.append({
+                        "date": d_str,
+                        "open": to_float(row[3], c) or c,
+                        "high": to_float(row[4], c) or c,
+                        "low": to_float(row[5], c) or c,
+                        "close": c,
+                        "volume": to_float(row[1], 0.0),
+                    })
+        except Exception:
+            pass
+        time.sleep(0.22)
+    return bars
+
+
 def fetch_pe_map():
     """抓取上市 + 上櫃本益比 (PE)"""
     pe_map = {}
@@ -639,32 +715,36 @@ def discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, lim
 
 
 def evaluate_v5_score(stock):
-    rev = stock["revYoY"]
-    f_rev = 35 if rev >= 40 else 29 if rev >= 25 else 22 if rev >= 15 else 14 if rev >= 5 else 8 if rev > 0 else 0
-    eps = stock["epsYoY"]
-    f_eps = 30 if eps >= 50 else 25 if eps >= 30 else 19 if eps >= 15 else 11 if eps > 0 else 0
-    gm = stock["gmDelta"]
-    f_gm = 20 if gm >= 2.0 else 16 if gm >= 1.0 else 12 if gm >= 0.3 else 7 if gm >= 0 else 0
-    pe = stock["pe"]
-    f_pe = 15 if (0 < pe <= 22) else 12 if (pe <= 30) else 8 if (pe <= 40) else 4
-    f_score = f_rev + f_eps + f_gm + f_pe
+    """100% 官方真實數據量化評分（完全移除推估欄位：無 EPS/毛利/大戶假設值）"""
+    # 一、基本面 (滿分 100：月營收 YoY 70 分 + 官方本益比 PE 30 分)
+    rev = stock.get("revYoY")
+    if rev is None:
+        f_rev = 0
+    else:
+        f_rev = 70 if rev >= 40 else 58 if rev >= 25 else 44 if rev >= 15 else 28 if rev >= 5 else 16 if rev > 0 else 0
+    pe = stock.get("pe") or 0
+    f_pe = 30 if (0 < pe <= 22) else 24 if (22 < pe <= 30) else 16 if (30 < pe <= 40) else 8 if pe > 40 else 0
+    f_score = f_rev + f_pe
 
-    td = stock["trustBuyDays"]
-    c_trust = 35 if td >= 7 else 29 if td >= 5 else 22 if td >= 3 else 12 if td >= 1 else 0
-    inst = stock["instNet5d"]
-    c_inst = 25 if inst >= 5000 else 21 if inst >= 1500 else 15 if inst >= 300 else 9 if inst > 0 else 0
-    big = stock["bigHolderDelta"]
-    c_big = 25 if big >= 1.2 else 20 if big >= 0.6 else 14 if big >= 0.2 else 8 if big > 0 else 0
-    mr = stock["marginRatio"]
-    c_margin = 15 if mr <= 12 else 12 if mr <= 20 else 7 if mr <= 30 else 3
-    c_score = c_trust + c_inst + c_big + c_margin
+    # 二、籌碼面 (滿分 100：投信連買 45 分 + 5日三大法人 35 分 + 融資使用率 20 分)
+    td = stock.get("trustBuyDays") or 0
+    c_trust = 45 if td >= 7 else 37 if td >= 5 else 28 if td >= 3 else 15 if td >= 1 else 0
+    inst = stock.get("instNet5d") or 0
+    c_inst = 35 if inst >= 5000 else 29 if inst >= 1500 else 21 if inst >= 300 else 12 if inst > 0 else 0
+    mr = stock.get("marginRatio")
+    if mr is None:
+        c_margin = 10
+    else:
+        c_margin = 20 if mr <= 12 else 16 if mr <= 20 else 9 if mr <= 30 else 4
+    c_score = c_trust + c_inst + c_margin
 
-    ma_pts = {"bullish_all": 35, "bullish_short": 24, "consolidation": 12, "bearish": 0}.get(stock["maAlign"], 12)
-    vr = stock["volRatio"]
+    # 三、技術面 (滿分 100：官方真實日 K 均線 35 分 + 量比 25 分 + 20日乖離 15 分 + 動能 25 分)
+    ma_pts = {"bullish_all": 35, "bullish_short": 24, "consolidation": 12, "bearish": 0}.get(stock.get("maAlign"), 12)
+    vr = stock.get("volRatio") or 0
     t_vol = 25 if (1.8 <= vr <= 3.5) else 20 if vr > 3.5 else 18 if vr >= 1.3 else 11 if vr >= 1.0 else 5
-    b20 = stock["bias20"]
+    b20 = stock.get("bias20") or 0
     t_bias = 15 if (2 <= b20 <= 10) else 10 if (10 < b20 <= 14) else 11 if (0 <= b20 < 2) else 4 if b20 > 14 else 3
-    mom_pts = {"golden_strong": 25, "bullish_hold": 20, "neutral": 10, "death": 0}.get(stock["momentum"], 10)
+    mom_pts = {"golden_strong": 25, "bullish_hold": 20, "neutral": 10, "death": 0}.get(stock.get("momentum"), 10)
     t_score = ma_pts + t_vol + t_bias + mom_pts
 
     total = round(f_score * 0.35 + c_score * 0.35 + t_score * 0.30)
@@ -675,7 +755,7 @@ def evaluate_v5_score(stock):
         and t_score >= 60
         and td >= 3
         and (0 <= b20 <= 11)
-        and stock["maAlign"] in ("bullish_all", "bullish_short")
+        and stock.get("maAlign") in ("bullish_all", "bullish_short")
     )
     return total, f_score, c_score, t_score, sniper_ok
 
@@ -865,18 +945,41 @@ def main():
             market_info["changePct"] = m_chg
             market_info["statusText"] = f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜多頭安全"
 
+    roc_today = f"{now_tw.year - 1911}/{now_tw.month:02d}/{now_tw.day:02d}"
     updated_stocks = []
+    official_bar_hits = 0
     for item in combined_targets:
         code = item["code"]
         prev = existing_map.get(code, {})
         symbol = f"{code}.{item['market']}"
 
-        bars = []
-        try:
-            bars = fetch_yahoo_ohlcv(symbol, "6mo")
-            time.sleep(0.15)
-        except Exception as e:
-            print(f"  ✗ {symbol} {item['name']} 抓取失敗 ({e})")
+        # 1. 優先抓取證交所／櫃買官方近 3 個月真實歷史日 K
+        bars = fetch_official_daily_bars(code, item["market"], now_tw, months=3)
+        if len(bars) >= 20:
+            official_bar_hits += 1
+        else:
+            # 僅當官方日 K 不足時才嘗試 Yahoo 備援
+            try:
+                bars = fetch_yahoo_ohlcv(symbol, "6mo")
+                time.sleep(0.15)
+            except Exception:
+                pass
+
+        # 若 TWSE MIS 有今日最新收盤價且尚未寫入日 K 最後一筆，補齊／校正最後一根日 K
+        if bars and code in day_map and day_map[code]["close"] > 0:
+            mis_price = day_map[code]["close"]
+            last_date = str(bars[-1].get("date", ""))
+            if last_date == roc_today or abs(bars[-1]["close"] - mis_price) < 0.005:
+                bars[-1]["close"] = mis_price
+            else:
+                bars.append({
+                    "date": roc_today,
+                    "open": mis_price,
+                    "high": mis_price,
+                    "low": mis_price,
+                    "close": mis_price,
+                    "volume": bars[-1]["volume"],
+                })
 
         ma5 = ma10 = ma20 = 0.0
         new_high_60d = False
@@ -926,17 +1029,17 @@ def main():
         elif code in day_map:
             m = day_map[code]
             price, change_pct = m["close"], m["changePct"]
-            vol_ratio, bias20 = prev.get("volRatio", 1.3), prev.get("bias20", 4.0)
-            ma_align, momentum = prev.get("maAlign", "bullish_short"), prev.get("momentum", "bullish_hold")
+            vol_ratio, bias20 = prev.get("volRatio", 1.0), prev.get("bias20", 0.0)
+            ma_align, momentum = prev.get("maAlign", "consolidation"), prev.get("momentum", "neutral")
             prev_hist = prev.get("history", [])
             if isinstance(prev_hist, list) and len(prev_hist) >= 2:
                 history = list(prev_hist[:-1]) + [price]
             else:
-                history = [round(price * 0.96, 2), round(price * 0.98, 2), price]
-            ret20 = prev.get("ret20Pct", change_pct * 2)
-            ma20 = round(price / (1 + bias20 / 100.0), 2)
-            ma10 = round(price * 0.98, 2)
-            ma5 = round(price * 0.99, 2)
+                history = [price, price]
+            ret20 = prev.get("ret20Pct", 0.0)
+            ma20 = prev.get("ma20", price)
+            ma10 = prev.get("ma10", price)
+            ma5 = prev.get("ma5", price)
             new_high_60d = bool(prev.get("newHigh60d", False))
         else:
             if not prev:
@@ -945,25 +1048,26 @@ def main():
             vol_ratio, bias20 = prev["volRatio"], prev["bias20"]
             ma_align, momentum = prev["maAlign"], prev["momentum"]
             history, ret20 = prev["history"], prev.get("ret20Pct", 0.0)
-            ma20 = prev.get("ma20", round(price * 0.95, 2))
-            ma10 = prev.get("ma10", round(price * 0.98, 2))
-            ma5 = prev.get("ma5", round(price * 0.99, 2))
+            ma20 = prev.get("ma20", price)
+            ma10 = prev.get("ma10", price)
+            ma5 = prev.get("ma5", price)
             new_high_60d = bool(prev.get("newHigh60d", False))
 
-        rev_yoy = rev_map.get(code, prev.get("revYoY", 15.0))
-        pe = pe_map.get(code, prev.get("pe", 22.0))
+        rev_yoy = rev_map.get(code, prev.get("revYoY", 0.0))
+        pe = pe_map.get(code, prev.get("pe", 0.0))
         inst_info = inst_map.get(code)
         trust_days = inst_info["trustBuyDays"] if inst_info else prev.get("trustBuyDays", 0)
         inst_net5d = inst_info["instNet5d"] if inst_info else prev.get("instNet5d", 0)
         co_buy = inst_info.get("coBuy", False) if inst_info else prev.get("coBuy", False)
 
         m_info = margin_map.get(code)
-        margin_ratio = m_info["marginRatio"] if m_info else prev.get("marginRatio", 12.5)
+        margin_ratio = m_info["marginRatio"] if m_info else prev.get("marginRatio", 0.0)
         margin_delta = m_info["marginDelta"] if m_info else prev.get("marginDelta", 0)
 
-        eps_yoy = prev.get("epsYoY", round(rev_yoy * 1.15, 1))
-        gm_delta = prev.get("gmDelta", 1.2 if rev_yoy >= 20 else 0.3)
-        big_holder = prev.get("bigHolderDelta", round(0.9 if inst_net5d > 1000 else 0.2 if inst_net5d > 0 else -0.3, 2))
+        # 完全移除推估項：epsYoY / gmDelta / bigHolderDelta 不再以公式假設，設為 None
+        eps_yoy = None
+        gm_delta = None
+        big_holder = None
 
         # 黃金回測第二買點訊號：多頭結構 + 站穩月線 + 量縮 (volRatio <= 1.05) + 股價貼近 5MA/10MA (-1.5%~+3%)
         near_ma10 = ma10 > 0 and (-0.015 <= (price - ma10) / ma10 <= 0.03)

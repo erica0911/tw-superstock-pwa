@@ -41,66 +41,110 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
   const wC = sumW > 0 ? rawWeights.chips / sumW : 0.35;
   const wT = sumW > 0 ? rawWeights.technical / sumW : 0.30;
 
+  const hasManualFundamental =
+    stock.epsYoY !== null &&
+    stock.epsYoY !== undefined &&
+    Number.isFinite(Number(stock.epsYoY)) &&
+    stock.gmDelta !== null &&
+    stock.gmDelta !== undefined &&
+    Number.isFinite(Number(stock.gmDelta));
+
+  const hasManualBigHolder =
+    stock.bigHolderDelta !== null &&
+    stock.bigHolderDelta !== undefined &&
+    Number.isFinite(Number(stock.bigHolderDelta));
+
   // ==================== 一、基本面 (滿分 100) ====================
-  // 1. 月營收年增率 YoY (35分)
   let fRev = 0;
-  if (stock.revYoY >= 40) fRev = 35;
-  else if (stock.revYoY >= 25) fRev = 29;
-  else if (stock.revYoY >= 15) fRev = 22;
-  else if (stock.revYoY >= 5) fRev = 14;
-  else if (stock.revYoY > 0) fRev = 8;
-
-  // 2. 近季 EPS 年增率 (30分)
+  let fRevMax = hasManualFundamental ? 35 : 70;
   let fEps = 0;
-  if (stock.epsYoY >= 50) fEps = 30;
-  else if (stock.epsYoY >= 30) fEps = 25;
-  else if (stock.epsYoY >= 15) fEps = 19;
-  else if (stock.epsYoY > 0) fEps = 11;
-
-  // 3. 毛利率季變動 (20分)
   let fGm = 0;
-  if (stock.gmDelta >= 2.0) fGm = 20;
-  else if (stock.gmDelta >= 1.0) fGm = 16;
-  else if (stock.gmDelta >= 0.3) fGm = 12;
-  else if (stock.gmDelta >= 0) fGm = 7;
-
-  // 4. 預估本益比合理度 / 成長估值 (15分)
   let fPe = 0;
-  if (stock.pe > 0 && stock.pe <= 22) fPe = 15;
-  else if (stock.pe > 22 && stock.pe <= 30) fPe = 12;
-  else if (stock.pe > 30 && stock.pe <= 40) fPe = 8;
-  else if (stock.pe > 40) fPe = 4;
+  let fPeMax = hasManualFundamental ? 15 : 30;
+
+  if (hasManualFundamental) {
+    if (stock.revYoY >= 40) fRev = 35;
+    else if (stock.revYoY >= 25) fRev = 29;
+    else if (stock.revYoY >= 15) fRev = 22;
+    else if (stock.revYoY >= 5) fRev = 14;
+    else if (stock.revYoY > 0) fRev = 8;
+
+    if (stock.epsYoY >= 50) fEps = 30;
+    else if (stock.epsYoY >= 30) fEps = 25;
+    else if (stock.epsYoY >= 15) fEps = 19;
+    else if (stock.epsYoY > 0) fEps = 11;
+
+    if (stock.gmDelta >= 2.0) fGm = 20;
+    else if (stock.gmDelta >= 1.0) fGm = 16;
+    else if (stock.gmDelta >= 0.3) fGm = 12;
+    else if (stock.gmDelta >= 0) fGm = 7;
+
+    if (stock.pe > 0 && stock.pe <= 22) fPe = 15;
+    else if (stock.pe > 22 && stock.pe <= 30) fPe = 12;
+    else if (stock.pe > 30 && stock.pe <= 40) fPe = 8;
+    else if (stock.pe > 40) fPe = 4;
+  } else {
+    // 100% 官方真實數據模式（無推估項）：月營收 YoY (70分) + 官方本益比 PE (30分)
+    if (stock.revYoY >= 40) fRev = 70;
+    else if (stock.revYoY >= 25) fRev = 58;
+    else if (stock.revYoY >= 15) fRev = 44;
+    else if (stock.revYoY >= 5) fRev = 28;
+    else if (stock.revYoY > 0) fRev = 16;
+
+    if (stock.pe > 0 && stock.pe <= 22) fPe = 30;
+    else if (stock.pe > 22 && stock.pe <= 30) fPe = 24;
+    else if (stock.pe > 30 && stock.pe <= 40) fPe = 16;
+    else if (stock.pe > 40) fPe = 8;
+  }
 
   const fundamentalScore = clamp(Math.round(fRev + fEps + fGm + fPe), 0, 100);
 
   // ==================== 二、籌碼面 (滿分 100) ====================
-  // 5. 投信連續買超天數 (35分)
   let cTrust = 0;
-  if (stock.trustBuyDays >= 7) cTrust = 35;
-  else if (stock.trustBuyDays >= 5) cTrust = 29;
-  else if (stock.trustBuyDays >= 3) cTrust = 22;
-  else if (stock.trustBuyDays >= 1) cTrust = 12;
-
-  // 6. 近 5 日三大法人買賣超張數 (25分)
+  let cTrustMax = hasManualBigHolder ? 35 : 45;
   let cInst = 0;
-  if (stock.instNet5d >= 5000) cInst = 25;
-  else if (stock.instNet5d >= 1500) cInst = 21;
-  else if (stock.instNet5d >= 300) cInst = 15;
-  else if (stock.instNet5d > 0) cInst = 9;
-
-  // 7. 400張大戶持股週變動 (25分)
+  let cInstMax = hasManualBigHolder ? 25 : 35;
   let cBig = 0;
-  if (stock.bigHolderDelta >= 1.2) cBig = 25;
-  else if (stock.bigHolderDelta >= 0.6) cBig = 20;
-  else if (stock.bigHolderDelta >= 0.2) cBig = 14;
-  else if (stock.bigHolderDelta > 0) cBig = 8;
-
-  // 8. 融資使用率控管 (15分：越安定越高分，過高容易籌碼凌亂)
   let cMargin = 0;
-  if (stock.marginRatio <= 12) cMargin = 15;
-  else if (stock.marginRatio <= 20) cMargin = 12;
-  else if (stock.marginRatio <= 30) cMargin = 7;
-  else cMargin = 3;
+  let cMarginMax = hasManualBigHolder ? 15 : 20;
+
+  if (hasManualBigHolder) {
+    if (stock.trustBuyDays >= 7) cTrust = 35;
+    else if (stock.trustBuyDays >= 5) cTrust = 29;
+    else if (stock.trustBuyDays >= 3) cTrust = 22;
+    else if (stock.trustBuyDays >= 1) cTrust = 12;
+
+    if (stock.instNet5d >= 5000) cInst = 25;
+    else if (stock.instNet5d >= 1500) cInst = 21;
+    else if (stock.instNet5d >= 300) cInst = 15;
+    else if (stock.instNet5d > 0) cInst = 9;
+
+    if (stock.bigHolderDelta >= 1.2) cBig = 25;
+    else if (stock.bigHolderDelta >= 0.6) cBig = 20;
+    else if (stock.bigHolderDelta >= 0.2) cBig = 14;
+    else if (stock.bigHolderDelta > 0) cBig = 8;
+
+    if (stock.marginRatio <= 12) cMargin = 15;
+    else if (stock.marginRatio <= 20) cMargin = 12;
+    else if (stock.marginRatio <= 30) cMargin = 7;
+    else cMargin = 3;
+  } else {
+    // 100% 官方真實數據模式（無推估項）：投信連買 (45分) + 5日三大法人 (35分) + 融資使用率 (20分)
+    if (stock.trustBuyDays >= 7) cTrust = 45;
+    else if (stock.trustBuyDays >= 5) cTrust = 37;
+    else if (stock.trustBuyDays >= 3) cTrust = 28;
+    else if (stock.trustBuyDays >= 1) cTrust = 15;
+
+    if (stock.instNet5d >= 5000) cInst = 35;
+    else if (stock.instNet5d >= 1500) cInst = 29;
+    else if (stock.instNet5d >= 300) cInst = 21;
+    else if (stock.instNet5d > 0) cInst = 12;
+
+    if (stock.marginRatio <= 12) cMargin = 20;
+    else if (stock.marginRatio <= 20) cMargin = 16;
+    else if (stock.marginRatio <= 30) cMargin = 9;
+    else cMargin = 4;
+  }
 
   const chipsScore = clamp(Math.round(cTrust + cInst + cBig + cMargin), 0, 100);
 
@@ -166,79 +210,97 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
 
   // 六維雷達圖資料 (0-100)
   const radarAxes = [
-    { label: '營收爆發', value: Math.round((fRev / 35) * 100) },
-    { label: '獲利品質', value: Math.round(((fEps + fGm) / 50) * 100) },
-    { label: '投信籌碼', value: Math.round(((cTrust + cInst) / 60) * 100) },
-    { label: '大戶安定', value: Math.round(((cBig + cMargin) / 40) * 100) },
+    { label: '營收爆發', value: Math.round((fRev / fRevMax) * 100) },
+    hasManualFundamental
+      ? { label: '獲利品質', value: Math.round(((fEps + fGm) / 50) * 100) }
+      : { label: '估值合理', value: Math.round((fPe / fPeMax) * 100) },
+    { label: '投信籌碼', value: Math.round(((cTrust + cInst) / (cTrustMax + cInstMax)) * 100) },
+    hasManualBigHolder
+      ? { label: '大戶安定', value: Math.round(((cBig + cMargin) / 40) * 100) }
+      : { label: '融資安定', value: Math.round((cMargin / cMarginMax) * 100) },
     { label: '均線結構', value: Math.round(((tMa + tBias) / 50) * 100) },
     { label: '量價動能', value: Math.round(((tVol + tMom) / 50) * 100) }
   ];
 
-  // 12 項因子明細
+  // 官方真實量化因子明細（僅列出具備真實數值之因子，絕不含推估假值）
   const factors = [
     {
       pillar: '基本面',
       label: '月營收年增率 (YoY)',
-      valueText: `${stock.revYoY >= 0 ? '+' : ''}${stock.revYoY.toFixed(1)}%`,
+      valueText: `${stock.revYoY >= 0 ? '+' : ''}${Number(stock.revYoY || 0).toFixed(1)}%`,
       points: fRev,
-      maxPoints: 35,
-      status: statusFromRatio(fRev, 35)
-    },
+      maxPoints: fRevMax,
+      status: statusFromRatio(fRev, fRevMax)
+    }
+  ];
+
+  if (hasManualFundamental) {
+    factors.push(
+      {
+        pillar: '基本面',
+        label: '近季 EPS 年增率',
+        valueText: `${stock.epsYoY >= 0 ? '+' : ''}${Number(stock.epsYoY).toFixed(1)}%`,
+        points: fEps,
+        maxPoints: 30,
+        status: statusFromRatio(fEps, 30)
+      },
+      {
+        pillar: '基本面',
+        label: '毛利率季變動',
+        valueText: `${stock.gmDelta >= 0 ? '+' : ''}${Number(stock.gmDelta).toFixed(1)} pt`,
+        points: fGm,
+        maxPoints: 20,
+        status: statusFromRatio(fGm, 20)
+      }
+    );
+  }
+
+  factors.push(
     {
       pillar: '基本面',
-      label: '近季 EPS 年增率',
-      valueText: `${stock.epsYoY >= 0 ? '+' : ''}${stock.epsYoY.toFixed(1)}%`,
-      points: fEps,
-      maxPoints: 30,
-      status: statusFromRatio(fEps, 30)
-    },
-    {
-      pillar: '基本面',
-      label: '毛利率季變動',
-      valueText: `${stock.gmDelta >= 0 ? '+' : ''}${stock.gmDelta.toFixed(1)} pt`,
-      points: fGm,
-      maxPoints: 20,
-      status: statusFromRatio(fGm, 20)
-    },
-    {
-      pillar: '基本面',
-      label: '預估本益比 (PE)',
-      valueText: `${stock.pe.toFixed(1)}x`,
+      label: '官方本益比 (PE)',
+      valueText: Number(stock.pe) > 0 ? `${Number(stock.pe).toFixed(1)}x` : '無/虧損',
       points: fPe,
-      maxPoints: 15,
-      status: statusFromRatio(fPe, 15)
+      maxPoints: fPeMax,
+      status: statusFromRatio(fPe, fPeMax)
     },
     {
       pillar: '籌碼面',
       label: '投信連續買超天數',
       valueText: `${stock.trustBuyDays} 日`,
       points: cTrust,
-      maxPoints: 35,
-      status: statusFromRatio(cTrust, 35)
+      maxPoints: cTrustMax,
+      status: statusFromRatio(cTrust, cTrustMax)
     },
     {
       pillar: '籌碼面',
       label: '近 5 日三大法人買超',
-      valueText: `${stock.instNet5d >= 0 ? '+' : ''}${stock.instNet5d.toLocaleString()} 張`,
+      valueText: `${stock.instNet5d >= 0 ? '+' : ''}${Number(stock.instNet5d || 0).toLocaleString()} 張`,
       points: cInst,
-      maxPoints: 25,
-      status: statusFromRatio(cInst, 25)
-    },
-    {
+      maxPoints: cInstMax,
+      status: statusFromRatio(cInst, cInstMax)
+    }
+  );
+
+  if (hasManualBigHolder) {
+    factors.push({
       pillar: '籌碼面',
       label: '400 張大戶週變動',
-      valueText: `${stock.bigHolderDelta >= 0 ? '+' : ''}${stock.bigHolderDelta.toFixed(2)}%`,
+      valueText: `${stock.bigHolderDelta >= 0 ? '+' : ''}${Number(stock.bigHolderDelta).toFixed(2)}%`,
       points: cBig,
       maxPoints: 25,
       status: statusFromRatio(cBig, 25)
-    },
+    });
+  }
+
+  factors.push(
     {
       pillar: '籌碼面',
       label: '融資使用率安定度',
-      valueText: `${stock.marginRatio.toFixed(1)}%`,
+      valueText: `${Number(stock.marginRatio || 0).toFixed(1)}%`,
       points: cMargin,
-      maxPoints: 15,
-      status: statusFromRatio(cMargin, 15)
+      maxPoints: cMarginMax,
+      status: statusFromRatio(cMargin, cMarginMax)
     },
     {
       pillar: '技術面',
@@ -251,7 +313,7 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     {
       pillar: '技術面',
       label: '成交量比 (對 5 日均量)',
-      valueText: `${stock.volRatio.toFixed(2)}x`,
+      valueText: `${Number(stock.volRatio || 0).toFixed(2)}x`,
       points: tVol,
       maxPoints: 25,
       status: statusFromRatio(tVol, 25)
