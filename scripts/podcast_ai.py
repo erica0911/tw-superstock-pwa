@@ -25,7 +25,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE_PATH = os.path.join(ROOT_DIR, "data", "podcast_cache.json")
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com"
-DEFAULT_GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash")
+DEFAULT_GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro")
 MAX_AUDIO_BYTES = 95 * 1024 * 1024  # 95 MB safety cap
 
 # 業配與節目固定制式文案過濾規則
@@ -138,9 +138,15 @@ def _download_audio_temp(audio_url: str, timeout: int = 45):
     mime_type = "audio/mpeg"
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp, os.fdopen(fd, "wb") as out:
-            ct = resp.headers.get("Content-Type", "")
-            if ct:
-                mime_type = ct.split(";")[0].strip() or "audio/mpeg"
+            ct = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if ct in ("audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg", "audio/wav", "audio/flac", "audio/webm"):
+                mime_type = ct
+            elif ct in ("audio/mp3", "audio/x-mpeg", "audio/mpeg3"):
+                mime_type = "audio/mpeg"
+            elif ".m4a" in audio_url.lower():
+                mime_type = "audio/mp4"
+            else:
+                mime_type = "audio/mpeg"
             while True:
                 chunk = resp.read(262144)
                 if not chunk:
@@ -277,7 +283,7 @@ def analyze_episode_with_gemini(ep: dict, api_key: str) -> dict:
         preferred = os.environ.get("GEMINI_MODEL", "").strip()
         models = [preferred] + [m for m in DEFAULT_GEMINI_MODELS if m != preferred] if preferred else list(DEFAULT_GEMINI_MODELS)
 
-        last_err = None
+        errs = []
         for model in models:
             gen_url = f"{GEMINI_API_BASE}/v1beta/models/{model}:generateContent?key={urllib.parse.quote(api_key)}"
             body = {
@@ -325,15 +331,15 @@ def analyze_episode_with_gemini(ep: dict, api_key: str) -> dict:
                     "riskWarnings": [str(x).strip() for x in (parsed.get("riskWarnings") or [])[:2] if str(x).strip()],
                 }
             except urllib.error.HTTPError as e:
-                err_txt = e.read().decode("utf-8", errors="replace")[:200]
-                last_err = f"{model} HTTP {e.code}: {err_txt}"
+                err_txt = re.sub(r"\s+", " ", e.read().decode("utf-8", errors="replace"))[:120]
+                errs.append(f"{model}({e.code}): {err_txt}")
                 if e.code in (400, 404, 429, 503):
                     continue
                 raise
             except Exception as e:
-                last_err = f"{model}: {e}"
+                errs.append(f"{model}: {e}")
                 continue
-        raise RuntimeError(f"Gemini 分析失敗：{last_err}")
+        raise RuntimeError(" | ".join(errs))
     finally:
         _gemini_delete_file(remote_name, api_key)
         try:
@@ -399,16 +405,16 @@ def enrich_podcast_episodes(episodes: list, trend_keywords: dict, topic_to_secto
             analysis = hit
             ai_used_count += 1
         elif api_key and ep.get("audioUrl") and new_ai_calls < max_new_ai:
+            new_ai_calls += 1
             try:
                 print(f"  🎙️ Gemini 正在聆聽內化：{ep['podcast']} - {ep['title']} ...")
                 analysis = analyze_episode_with_gemini(ep, api_key)
                 cached_eps[key] = analysis
                 cache_dirty = True
-                new_ai_calls += 1
                 ai_used_count += 1
                 print(f"    ✓ 完成內化：{len(analysis['keyPoints'])} 條重點、{len(analysis['trends'])} 項趨勢")
             except Exception as e:
-                safe_err = str(e).replace(api_key, "***")[:160]
+                safe_err = str(e).replace(api_key, "***")[:220]
                 ai_notes.append(f"{ep['title']}: {safe_err}")
                 print(f"  [WARN] Gemini 音檔內化失敗 ({ep['title']}): {safe_err}")
 
