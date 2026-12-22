@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-superstock-pwa-v1.6.6';
+const CACHE_NAME = 'tw-superstock-pwa-v1.6.7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,9 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -47,27 +49,33 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // External TWSE API, daily_picks.json & signal_history.json: Network-first with cache fallback
+  // External TWSE API, JSON data, and same-origin app shell (HTML/JS/CSS): Network-first with cache fallback
   if (
     url.hostname.includes('twse.com.tw') ||
     url.pathname.endsWith('daily_picks.json') ||
-    url.pathname.endsWith('signal_history.json')
+    url.pathname.endsWith('signal_history.json') ||
+    (url.origin === self.location.origin && (
+      request.mode === 'navigate' ||
+      url.pathname.endsWith('.html') ||
+      url.pathname.endsWith('.js') ||
+      url.pathname.endsWith('.css')
+    ))
   ) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
-          if (response.ok) {
+          if (response && response.ok) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
     );
     return;
   }
 
-  // Same-origin static assets: Cache-first, update in background (Stale-While-Revalidate)
+  // Other same-origin static assets (icons/manifest): Cache-first, update in background
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -79,7 +87,7 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(() => cached || caches.match('./index.html'));
+          .catch(() => cached);
 
         return cached || networkFetch;
       })
