@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 07:34 TST",
+  "updatedAt": "2026-12-22 09:37 TST (早盤即時掃描)",
   "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast AI 趨勢內化）",
   "market": {
     "close": 39520.7,
@@ -3184,5 +3184,12 @@
         104.0
       ]
     }
-  ]
+  ],
+  "intraday": {
+    "updatedAt": "2026-12-22 09:37 TST",
+    "sessionLabel": "早盤即時掃描",
+    "isMarketOpen": true,
+    "elapsedMinutes": 37,
+    "volProjFactor": 7.3
+  }
 }
