@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 22:56 TST",
+  "updatedAt": "2026-12-22 16:31 TST",
   "episodes": {
     "b54042e203fe7f89": {
       "aiAnalyzed": true,
@@ -367,6 +367,68 @@
       "riskWarnings": [
         "大盤技術型態尚未越過前波反彈高點正式翻揚，反彈過程恐面臨大量解套賣壓震盪。",
         "輝達轉向雲端租賃將使未來硬體設備折舊增加，恐持續壓抑外資對其毛利率與目標價預期。"
+      ]
+    },
+    "06b4c5c80e3b1104": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-22 16:31 TST",
+      "keyPoints": [
+        "盤面結構呈現資金大輪動，載板、散熱等老AI族群因籌碼沉重遭投信停損與結帳多殺多。",
+        "資安防護與量子加密（PQC、QKD）題材發酵，籌碼乾淨、無套牢反壓的強勢股成資金避風港。",
+        "Google市值超越NVIDIA帶動ASIC與自研晶片浪潮，網通IC龍頭瑞昱等具加密題材者強勢補漲。"
+      ],
+      "trends": [
+        {
+          "theme": "資安軟體與量子加密概念",
+          "sectorId": "cyber",
+          "stance": "bullish",
+          "rationale": "政策與後量子加密題材引發聯想，籌碼乾淨無上檔套牢壓，吸引主力推升。",
+          "mentionedCompanies": [
+            "安碁資訊",
+            "立端",
+            "力旺"
+          ]
+        },
+        {
+          "theme": "IC設計與ASIC自研晶片",
+          "sectorId": "icdesign",
+          "stance": "bullish",
+          "rationale": "CSP巨頭積極發展ASIC抗衡GPU，網通晶片大廠受惠加密與多元應用重獲資金青睞。",
+          "mentionedCompanies": [
+            "瑞昱",
+            "聯發科",
+            "聯詠",
+            "創意",
+            "世芯-KY"
+          ]
+        },
+        {
+          "theme": "載板與高階CCL材料",
+          "sectorId": "pcb",
+          "stance": "caution",
+          "rationale": "基本面獲利雖佳，但融資與法人多殺多賣壓湧現，技術面破底需時間沉澱籌碼。",
+          "mentionedCompanies": [
+            "欣興",
+            "台燿",
+            "台光電"
+          ]
+        },
+        {
+          "theme": "網通交換器與低軌衛星",
+          "sectorId": "optics",
+          "stance": "neutral",
+          "rationale": "智邦受禁令傳聞衝擊引發恐慌性補跌，但低軌衛星與光通訊中長線升級趨勢未變。",
+          "mentionedCompanies": [
+            "智邦",
+            "啟碁",
+            "中磊"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "老AI股雖估值偏低但籌碼多殺多未止，資金有限下切忌盲目向下攤平，應嚴守停損點。",
+        "部分資安軟體與新題材股多屬代理性質且本益比高昂，短線急漲易受市場情緒反轉修正。"
       ]
     }
   }
