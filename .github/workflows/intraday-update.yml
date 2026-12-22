@@ -48,6 +48,6 @@ jobs:
             echo "No intraday data changes to commit."
           else
             git commit -m "chore(intraday): 盤中即時報價與推薦標的績效更新 $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')"
-            git pull --rebase origin ${{ github.ref_name }}
+            git pull --rebase -X theirs origin ${{ github.ref_name }}
             git push
           fi

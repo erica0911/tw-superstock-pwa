@@ -45,37 +45,74 @@ def safe_float(val, default=0.0):
         return default
 
 
+import http.cookiejar
+
+_MIS_OPENER = None
+
+
+def _get_mis_opener():
+    """初始化 TWSE MIS Session Cookie（部分時段或雲端 IP 無 Cookie 時會只回昨收或空值）"""
+    global _MIS_OPENER
+    if _MIS_OPENER is not None:
+        return _MIS_OPENER
+    cj = http.cookiejar.CookieJar()
+    handler = urllib.request.HTTPSHandler(context=SSL_CTX)
+    opener = urllib.request.build_opener(handler, urllib.request.HTTPCookieProcessor(cj))
+    try:
+        req = urllib.request.Request(
+            "https://mis.twse.com.tw/stock/fibest.jsp",
+            headers={"User-Agent": HEADERS_MIS["User-Agent"]},
+        )
+        with opener.open(req, timeout=8):
+            pass
+    except Exception:
+        pass
+    _MIS_OPENER = opener
+    return opener
+
+
 def parse_mis_price(item: dict):
-    """解析 TWSE MIS 單筆即時報價，成交價暫無搓合時回退買一/賣一/昨收"""
-    price = safe_float(item.get("z"), 0.0)
-    if price <= 0:
-        bids = [safe_float(x) for x in str(item.get("b", "")).split("_") if safe_float(x) > 0]
-        asks = [safe_float(x) for x in str(item.get("a", "")).split("_") if safe_float(x) > 0]
-        if bids:
-            price = bids[0]
-        elif asks:
-            price = asks[0]
+    """
+    解析 TWSE MIS 單筆即時報價，回傳 (price, y_close, is_live_tick)。
+    is_live_tick=True 代表價格來自真實成交價 z 或委買/委賣五檔，而非單純退回昨收 y。
+    """
+    z = safe_float(item.get("z"), 0.0)
     y_close = safe_float(item.get("y"), 0.0)
-    if price <= 0:
-        price = y_close
-    return price, y_close
+    if z > 0:
+        return z, y_close, True
+
+    bids = [safe_float(x) for x in str(item.get("b", "")).split("_") if safe_float(x) > 0]
+    asks = [safe_float(x) for x in str(item.get("a", "")).split("_") if safe_float(x) > 0]
+    if bids and asks:
+        # 成交價暫無撮合時，取委買/委賣均價較貼近真實市價
+        return (bids[0] + asks[0]) / 2.0, y_close, True
+    if bids:
+        return bids[0], y_close, True
+    if asks:
+        return asks[0], y_close, True
+
+    if y_close > 0:
+        return y_close, y_close, False
+    return 0.0, 0.0, False
 
 
 def fetch_mis_batch(ex_ch_items: list) -> dict:
-    """呼叫 TWSE MIS 批次即時報價 API"""
+    """呼叫 TWSE MIS 批次即時報價 API（帶 Session Cookie 與即時成交驗證）"""
     if not ex_ch_items:
         return {}
     query = "|".join(ex_ch_items)
-    url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={query}&json=1&delay=0"
+    ts_ms = int(time.time() * 1000)
+    url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={query}&json=1&delay=0&_={ts_ms}"
     req = urllib.request.Request(url, headers=HEADERS_MIS)
-    with urllib.request.urlopen(req, timeout=12, context=SSL_CTX) as resp:
+    opener = _get_mis_opener()
+    with opener.open(req, timeout=12) as resp:
         data = json.loads(resp.read().decode("utf-8", errors="ignore"))
     result = {}
     for item in data.get("msgArray", []):
         code = str(item.get("c", "")).strip()
         if not code:
             continue
-        price, y_close = parse_mis_price(item)
+        price, y_close, is_live = parse_mis_price(item)
         if price <= 0:
             continue
         chg_pct = round(((price - y_close) / y_close) * 100.0, 2) if y_close > 0 else 0.0
@@ -86,7 +123,9 @@ def fetch_mis_batch(ex_ch_items: list) -> dict:
             "high": round(safe_float(item.get("h"), price), 2),
             "low": round(safe_float(item.get("l"), price), 2),
             "volumeLots": int(safe_float(item.get("v"), 0)),
+            "date": str(item.get("d", "")).strip(),
             "time": str(item.get("t", "")).strip(),
+            "isLiveTick": is_live,
             "source": "TWSE_MIS",
         }
     return result
@@ -211,7 +250,9 @@ def main():
         if yf_idx:
             quotes["t00"] = yf_idx
 
-    print(f"  ✓ 共取得 {len(quotes)} 筆即時報價（含大盤）")
+    live_count = sum(1 for q in quotes.values() if q.get("isLiveTick"))
+    sample_dates = sorted({q.get("date", "") for q in quotes.values() if q.get("date")})
+    print(f"  ✓ 共取得 {len(quotes)} 筆報價（含即時成交/五檔 {live_count} 筆，資料日期：{','.join(sample_dates) or '未知'}）")
     if not quotes:
         print("[WARN] 無法取得任何即時報價，保留現有資料。")
         return
@@ -277,6 +318,9 @@ def main():
         "isMarketOpen": is_open,
         "elapsedMinutes": elapsed_mins,
         "volProjFactor": vol_proj_factor,
+        "liveTickCount": live_count,
+        "totalQuotes": len(quotes),
+        "tradeDates": sample_dates,
     }
 
     with open(PICKS_PATH, "w", encoding="utf-8") as f:
