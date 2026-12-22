@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-22 20:36 TST (盤後即時快照)",
+  "updatedAt": "2026-12-22 23:59 TST",
   "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast AI 趨勢內化）",
   "market": {
-    "close": 38667.49,
+    "close": 38667.5,
     "changePct": -2.16,
-    "ma20": 39105.4,
-    "ret20Pct": -1.5,
+    "ma20": 39032.7,
+    "ret20Pct": 1.24,
     "bullish": false,
-    "statusText": "加權指數 38,667.5 (-2.16%)｜20MA 39,105｜60MA 38,667｜警戒防禦（跌破月線）"
+    "statusText": "加權指數 38,667.5 (-2.16%)｜20MA 39,032.7｜空頭警戒（跌破月線）"
   },
   "sectorRotation": [
     {
@@ -16,7 +16,7 @@
       "tradeValueBillion": 883.9,
       "volumeSharePct": 9.86,
       "avgChangePct": 3.97,
-      "instNet5dLots": 21431,
+      "instNet5dLots": 22857,
       "trustActiveCount": 4,
       "momentumScore": 95,
       "flowScore": 95,
@@ -64,7 +64,7 @@
       "tradeValueBillion": 859.4,
       "volumeSharePct": 9.58,
       "avgChangePct": 2.43,
-      "instNet5dLots": 30663,
+      "instNet5dLots": 30740,
       "trustActiveCount": 5,
       "momentumScore": 85,
       "flowScore": 95,
@@ -96,7 +96,7 @@
       "tradeValueBillion": 563.0,
       "volumeSharePct": 6.28,
       "avgChangePct": 2.22,
-      "instNet5dLots": 76850,
+      "instNet5dLots": 76857,
       "trustActiveCount": 7,
       "momentumScore": 83,
       "flowScore": 95,
@@ -112,7 +112,7 @@
       "tradeValueBillion": 486.4,
       "volumeSharePct": 5.42,
       "avgChangePct": 2.81,
-      "instNet5dLots": 55315,
+      "instNet5dLots": 54810,
       "trustActiveCount": 1,
       "momentumScore": 81,
       "flowScore": 95,
@@ -144,8 +144,8 @@
       "tradeValueBillion": 35.6,
       "volumeSharePct": 0.4,
       "avgChangePct": 1.0,
-      "instNet5dLots": 11074,
-      "trustActiveCount": 1,
+      "instNet5dLots": 11263,
+      "trustActiveCount": 3,
       "momentumScore": 68,
       "flowScore": 95,
       "quadrant": "leading",
@@ -176,7 +176,7 @@
       "tradeValueBillion": 222.3,
       "volumeSharePct": 2.48,
       "avgChangePct": -0.59,
-      "instNet5dLots": 2933,
+      "instNet5dLots": 2926,
       "trustActiveCount": 1,
       "momentumScore": 44,
       "flowScore": 70,
@@ -208,7 +208,7 @@
       "tradeValueBillion": 384.5,
       "volumeSharePct": 4.29,
       "avgChangePct": 1.05,
-      "instNet5dLots": -279603,
+      "instNet5dLots": -280028,
       "trustActiveCount": 1,
       "momentumScore": 69,
       "flowScore": 8,
@@ -483,7 +483,7 @@
         "verdictType": "watch",
         "reason": "節目直接點名｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（投信連買 2 日）",
         "trustBuyDays": 2,
-        "instNet5d": 8358,
+        "instNet5d": 8348,
         "revYoY": 63.5,
         "bias20": -0.36,
         "newHigh60d": false,
@@ -506,7 +506,7 @@
         "verdictType": "watch",
         "reason": "板塊強勢代表｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（投信連買 3 日）",
         "trustBuyDays": 3,
-        "instNet5d": 13301,
+        "instNet5d": 13375,
         "revYoY": 17.5,
         "bias20": 0.0,
         "newHigh60d": false,
@@ -1173,11 +1173,7 @@
         346.5,
         338.0,
         345.5
-      ],
-      "intradayHigh": 349.0,
-      "intradayLow": 336.0,
-      "intradayVolumeLots": 330,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3491",
@@ -1192,7 +1188,7 @@
       "revYoY": 21.8,
       "epsYoY": null,
       "gmDelta": null,
-      "pe": 107.2,
+      "pe": 108.5,
       "trustBuyDays": 0,
       "instNet5d": 0,
       "coBuy": false,
@@ -1230,11 +1226,7 @@
         1640.0,
         1600.0,
         1620.0
-      ],
-      "intradayHigh": 1740.0,
-      "intradayLow": 1590.0,
-      "intradayVolumeLots": 4304,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2313",
@@ -1257,7 +1249,7 @@
       "marginRatio": 9.5,
       "marginDelta": 1775,
       "maAlign": "bearish",
-      "volRatio": 0.72,
+      "volRatio": 0.84,
       "bias20": -8.41,
       "momentum": "neutral",
       "pullbackSignal": false,
@@ -1287,11 +1279,7 @@
         187.0,
         180.0,
         181.0
-      ],
-      "intradayHigh": 190.0,
-      "intradayLow": 175.0,
-      "intradayVolumeLots": 48857,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "6285",
@@ -1344,11 +1332,7 @@
         252.0,
         277.0,
         279.5
-      ],
-      "intradayHigh": 301.0,
-      "intradayLow": 273.5,
-      "intradayVolumeLots": 74809,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "6690",
@@ -1357,13 +1341,13 @@
       "market": "TWO",
       "price": 375.0,
       "changePct": 2.46,
-      "ma5": 234.0,
-      "ma10": 210.95,
-      "ma20": 203.82,
+      "ma5": 347.3,
+      "ma10": 334.4,
+      "ma20": 286.57,
       "revYoY": 25.8,
       "epsYoY": null,
       "gmDelta": null,
-      "pe": 32.4,
+      "pe": 33.2,
       "trustBuyDays": 0,
       "instNet5d": 0,
       "coBuy": false,
@@ -1371,41 +1355,37 @@
       "marginRatio": 12.5,
       "marginDelta": 0,
       "maAlign": "bullish_all",
-      "volRatio": 0.83,
-      "bias20": 83.99,
+      "volRatio": 1.47,
+      "bias20": 30.86,
       "momentum": "golden_strong",
       "pullbackSignal": false,
-      "newHigh60d": true,
-      "ret20Pct": 96.85,
+      "newHigh60d": false,
+      "ret20Pct": 87.97,
       "rsBeatMarket": true,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
-        189.0,
-        182.0,
-        183.0,
-        186.0,
-        188.0,
-        191.0,
-        193.0,
-        212.0,
-        233.0,
-        210.0,
-        190.5,
-        181.0,
-        187.0,
-        181.5,
-        199.5,
         200.0,
         196.0,
         192.0,
         207.0,
+        227.5,
+        232.0,
+        255.0,
+        280.5,
+        302.5,
+        295.0,
+        312.0,
+        325.0,
+        298.0,
+        327.5,
+        345.0,
+        315.5,
+        347.0,
+        333.0,
+        366.0,
         375.0
-      ],
-      "intradayHigh": 390.5,
-      "intradayLow": 353.5,
-      "intradayVolumeLots": 8913,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2471",
@@ -1458,11 +1438,7 @@
         95.2,
         98.3,
         101.0
-      ],
-      "intradayHigh": 108.0,
-      "intradayLow": 98.7,
-      "intradayVolumeLots": 28740,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3029",
@@ -1515,11 +1491,7 @@
         161.5,
         171.5,
         172.5
-      ],
-      "intradayHigh": 179.5,
-      "intradayLow": 167.0,
-      "intradayVolumeLots": 17112,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3017",
@@ -1572,11 +1544,7 @@
         2505.0,
         2485.0,
         2345.0
-      ],
-      "intradayHigh": 2465.0,
-      "intradayLow": 2295.0,
-      "intradayVolumeLots": 2618,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2059",
@@ -1629,11 +1597,7 @@
         5860.0,
         5850.0,
         5470.0
-      ],
-      "intradayHigh": 5860.0,
-      "intradayLow": 5425.0,
-      "intradayVolumeLots": 526,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2330",
@@ -1650,13 +1614,13 @@
       "gmDelta": null,
       "pe": 22.3,
       "trustBuyDays": 2,
-      "instNet5d": 8358,
+      "instNet5d": 8348,
       "coBuy": false,
       "bigHolderDelta": null,
       "marginRatio": 0.4,
       "marginDelta": -551,
       "maAlign": "bearish",
-      "volRatio": 0.59,
+      "volRatio": 0.61,
       "bias20": -0.36,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
@@ -1686,11 +1650,7 @@
         2125.0,
         2195.0,
         2145.0
-      ],
-      "intradayHigh": 2180.0,
-      "intradayLow": 2135.0,
-      "intradayVolumeLots": 21921,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3131",
@@ -1699,13 +1659,13 @@
       "market": "TWO",
       "price": 1180.0,
       "changePct": -5.6,
-      "ma5": 1201.0,
-      "ma10": 1265.5,
-      "ma20": 1411.5,
+      "ma5": 1831.0,
+      "ma10": 1967.0,
+      "ma20": 2192.25,
       "revYoY": 48.3,
       "epsYoY": null,
       "gmDelta": null,
-      "pe": 21.5,
+      "pe": 20.3,
       "trustBuyDays": 0,
       "instNet5d": 0,
       "coBuy": false,
@@ -1713,41 +1673,37 @@
       "marginRatio": 12.5,
       "marginDelta": 0,
       "maAlign": "bearish",
-      "volRatio": 0.54,
-      "bias20": -16.4,
-      "momentum": "neutral",
+      "volRatio": 0.97,
+      "bias20": -46.17,
+      "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
-      "ret20Pct": -19.45,
+      "ret20Pct": 0.0,
       "rsBeatMarket": false,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
-        1370.0,
-        1505.0,
-        1460.0,
-        1605.0,
-        1720.0,
-        1635.0,
-        1735.0,
-        1625.0,
-        1465.0,
-        1455.0,
-        1445.0,
-        1465.0,
-        1320.0,
-        1250.0,
-        1170.0,
-        1200.0,
-        1220.0,
-        1155.0,
-        1250.0,
+        2380.0,
+        2430.0,
+        2530.0,
+        2530.0,
+        2450.0,
+        2465.0,
+        2525.0,
+        2360.0,
+        2365.0,
+        2140.0,
+        2190.0,
+        2120.0,
+        2120.0,
+        2100.0,
+        1985.0,
+        2015.0,
+        2080.0,
+        2000.0,
+        1880.0,
         1180.0
-      ],
-      "intradayHigh": 1265.0,
-      "intradayLow": 1160.0,
-      "intradayVolumeLots": 334,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2345",
@@ -1764,8 +1720,8 @@
       "gmDelta": null,
       "pe": 25.2,
       "trustBuyDays": 0,
-      "instNet5d": 1499,
-      "coBuy": true,
+      "instNet5d": 994,
+      "coBuy": false,
       "bigHolderDelta": null,
       "marginRatio": 1.6,
       "marginDelta": 260,
@@ -1800,11 +1756,7 @@
         1840.0,
         1840.0,
         1660.0
-      ],
-      "intradayHigh": 1840.0,
-      "intradayLow": 1660.0,
-      "intradayVolumeLots": 5947,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3653",
@@ -1821,7 +1773,7 @@
       "gmDelta": null,
       "pe": 95.6,
       "trustBuyDays": 0,
-      "instNet5d": -111,
+      "instNet5d": -118,
       "coBuy": false,
       "bigHolderDelta": null,
       "marginRatio": 4.3,
@@ -1857,11 +1809,7 @@
         5425.0,
         5220.0,
         4945.0
-      ],
-      "intradayHigh": 5210.0,
-      "intradayLow": 4840.0,
-      "intradayVolumeLots": 846,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2382",
@@ -1914,11 +1862,7 @@
         281.0,
         285.5,
         286.5
-      ],
-      "intradayHigh": 289.5,
-      "intradayLow": 283.5,
-      "intradayVolumeLots": 22785,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3665",
@@ -1971,11 +1915,7 @@
         1335.0,
         1310.0,
         1265.0
-      ],
-      "intradayHigh": 1330.0,
-      "intradayLow": 1235.0,
-      "intradayVolumeLots": 2825,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "1519",
@@ -1999,7 +1939,7 @@
       "marginDelta": -22,
       "maAlign": "bullish_short",
       "volRatio": 0.66,
-      "bias20": 14.53,
+      "bias20": 14.52,
       "momentum": "bullish_hold",
       "pullbackSignal": true,
       "newHigh60d": false,
@@ -2028,11 +1968,7 @@
         617.0,
         619.0,
         603.0
-      ],
-      "intradayHigh": 633.0,
-      "intradayLow": 601.0,
-      "intradayVolumeLots": 1981,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2454",
@@ -2049,7 +1985,7 @@
       "gmDelta": null,
       "pe": 61.6,
       "trustBuyDays": 0,
-      "instNet5d": 5409,
+      "instNet5d": 5410,
       "coBuy": false,
       "bigHolderDelta": null,
       "marginRatio": 2.7,
@@ -2085,11 +2021,7 @@
         3630.0,
         3830.0,
         3730.0
-      ],
-      "intradayHigh": 3900.0,
-      "intradayLow": 3720.0,
-      "intradayVolumeLots": 7615,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3324",
@@ -2098,31 +2030,30 @@
       "market": "TWO",
       "price": 842.0,
       "changePct": -7.88,
-      "ma5": 842.6,
-      "ma10": 848.7,
-      "ma20": 862.45,
+      "ma5": 858.0,
+      "ma10": 847.0,
+      "ma20": 861.85,
       "revYoY": 71.3,
       "epsYoY": null,
       "gmDelta": null,
-      "pe": 20.5,
+      "pe": 18.9,
       "trustBuyDays": 0,
       "instNet5d": 0,
       "coBuy": false,
       "bigHolderDelta": null,
       "marginRatio": 12.5,
       "marginDelta": 0,
-      "maAlign": "consolidation",
-      "volRatio": 0.94,
-      "bias20": -2.37,
-      "momentum": "bullish_hold",
+      "maAlign": "bearish",
+      "volRatio": 0.5,
+      "bias20": -2.3,
+      "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
-      "ret20Pct": 17.63,
-      "rsBeatMarket": true,
+      "ret20Pct": -1.41,
+      "rsBeatMarket": false,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
-        854.0,
         798.0,
         858.0,
         801.0,
@@ -2141,12 +2072,9 @@
         785.0,
         863.0,
         886.0,
+        914.0,
         842.0
-      ],
-      "intradayHigh": 906.0,
-      "intradayLow": 830.0,
-      "intradayVolumeLots": 2530,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2317",
@@ -2170,12 +2098,12 @@
       "marginDelta": -407,
       "maAlign": "bullish_short",
       "volRatio": 0.76,
-      "bias20": 3.54,
+      "bias20": 3.55,
       "momentum": "bullish_hold",
       "pullbackSignal": true,
       "newHigh60d": false,
       "ret20Pct": -0.44,
-      "rsBeatMarket": true,
+      "rsBeatMarket": false,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
@@ -2199,11 +2127,7 @@
         222.5,
         228.0,
         225.5
-      ],
-      "intradayHigh": 228.0,
-      "intradayLow": 223.0,
-      "intradayVolumeLots": 28370,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3661",
@@ -2220,7 +2144,7 @@
       "gmDelta": null,
       "pe": 52.0,
       "trustBuyDays": 7,
-      "instNet5d": 1120,
+      "instNet5d": 1153,
       "coBuy": true,
       "bigHolderDelta": null,
       "marginRatio": 19.2,
@@ -2256,11 +2180,7 @@
         4585.0,
         4695.0,
         4665.0
-      ],
-      "intradayHigh": 4795.0,
-      "intradayLow": 4575.0,
-      "intradayVolumeLots": 3202,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2308",
@@ -2277,7 +2197,7 @@
       "gmDelta": null,
       "pe": 33.3,
       "trustBuyDays": 5,
-      "instNet5d": 3987,
+      "instNet5d": 3994,
       "coBuy": true,
       "bigHolderDelta": null,
       "marginRatio": 1.4,
@@ -2313,11 +2233,7 @@
         1050.0,
         1110.0,
         1060.0
-      ],
-      "intradayHigh": 1115.0,
-      "intradayLow": 1045.0,
-      "intradayVolumeLots": 8977,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2383",
@@ -2346,7 +2262,7 @@
       "pullbackSignal": false,
       "newHigh60d": false,
       "ret20Pct": -0.15,
-      "rsBeatMarket": true,
+      "rsBeatMarket": false,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
@@ -2370,11 +2286,7 @@
         3780.0,
         3725.0,
         3390.0
-      ],
-      "intradayHigh": 3775.0,
-      "intradayLow": 3355.0,
-      "intradayVolumeLots": 4266,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "6213",
@@ -2398,7 +2310,7 @@
       "marginDelta": 925,
       "maAlign": "bearish",
       "volRatio": 1.39,
-      "bias20": -9.12,
+      "bias20": -9.11,
       "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2427,11 +2339,7 @@
         471.0,
         458.5,
         435.5
-      ],
-      "intradayHigh": 479.0,
-      "intradayLow": 422.0,
-      "intradayVolumeLots": 21699,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3037",
@@ -2484,11 +2392,7 @@
         633.0,
         651.0,
         586.0
-      ],
-      "intradayHigh": 647.0,
-      "intradayLow": 586.0,
-      "intradayVolumeLots": 34395,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3189",
@@ -2541,11 +2445,7 @@
         411.0,
         431.0,
         393.5
-      ],
-      "intradayHigh": 433.0,
-      "intradayLow": 389.5,
-      "intradayVolumeLots": 19482,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "8046",
@@ -2598,11 +2498,7 @@
         505.0,
         519.0,
         494.0
-      ],
-      "intradayHigh": 534.0,
-      "intradayLow": 486.0,
-      "intradayVolumeLots": 3492,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3443",
@@ -2625,7 +2521,7 @@
       "marginRatio": 6.7,
       "marginDelta": 59,
       "maAlign": "bullish_short",
-      "volRatio": 0.66,
+      "volRatio": 0.67,
       "bias20": 7.37,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
@@ -2655,11 +2551,7 @@
         6760.0,
         6800.0,
         6700.0
-      ],
-      "intradayHigh": 7065.0,
-      "intradayLow": 6690.0,
-      "intradayVolumeLots": 1848,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3363",
@@ -2670,7 +2562,7 @@
       "changePct": -1.65,
       "ma5": 236.3,
       "ma10": 241.2,
-      "ma20": 309.77,
+      "ma20": 263.0,
       "revYoY": 71.0,
       "epsYoY": null,
       "gmDelta": null,
@@ -2683,19 +2575,19 @@
       "marginDelta": 0,
       "maAlign": "bearish",
       "volRatio": 0.81,
-      "bias20": -22.85,
+      "bias20": -9.13,
       "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
-      "ret20Pct": -52.77,
+      "ret20Pct": -12.13,
       "rsBeatMarket": false,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
-        499.5,
-        533.0,
-        490.0,
-        474.5,
+        245.0,
+        269.5,
+        260.5,
+        286.5,
         315.0,
         300.0,
         322.0,
@@ -2712,11 +2604,7 @@
         236.0,
         243.0,
         239.0
-      ],
-      "intradayHigh": 250.0,
-      "intradayLow": 232.5,
-      "intradayVolumeLots": 1964,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "5274",
@@ -2731,7 +2619,7 @@
       "revYoY": 150.7,
       "epsYoY": null,
       "gmDelta": null,
-      "pe": 76.6,
+      "pe": 76.0,
       "trustBuyDays": 0,
       "instNet5d": 0,
       "coBuy": false,
@@ -2769,11 +2657,7 @@
         12440.0,
         11885.0,
         11800.0
-      ],
-      "intradayHigh": 12350.0,
-      "intradayLow": 11405.0,
-      "intradayVolumeLots": 404,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "6274",
@@ -2782,13 +2666,13 @@
       "market": "TWO",
       "price": 565.0,
       "changePct": -4.07,
-      "ma5": 1175.0,
-      "ma10": 1359.0,
-      "ma20": 1524.5,
+      "ma5": 585.4,
+      "ma10": 595.6,
+      "ma20": 689.15,
       "revYoY": 111.9,
       "epsYoY": null,
       "gmDelta": null,
-      "pe": 20.6,
+      "pe": 19.8,
       "trustBuyDays": 0,
       "instNet5d": 0,
       "coBuy": false,
@@ -2796,41 +2680,37 @@
       "marginRatio": 12.5,
       "marginDelta": 0,
       "maAlign": "bearish",
-      "volRatio": 0.84,
-      "bias20": -62.94,
-      "momentum": "death",
+      "volRatio": 0.42,
+      "bias20": -18.01,
+      "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
-      "ret20Pct": 0.0,
-      "rsBeatMarket": true,
+      "ret20Pct": -24.97,
+      "rsBeatMarket": false,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
-        1535.0,
-        1620.0,
-        1780.0,
-        1755.0,
-        1720.0,
-        1740.0,
-        1735.0,
-        1655.0,
-        1735.0,
-        1625.0,
-        1615.0,
-        1630.0,
-        1550.0,
-        1500.0,
-        1420.0,
-        1280.0,
-        1375.0,
-        1390.0,
-        1265.0,
+        739.0,
+        794.0,
+        759.0,
+        800.0,
+        822.0,
+        784.0,
+        862.0,
+        828.0,
+        746.0,
+        693.0,
+        651.0,
+        663.0,
+        597.0,
+        565.0,
+        553.0,
+        570.0,
+        627.0,
+        576.0,
+        589.0,
         565.0
-      ],
-      "intradayHigh": 604.0,
-      "intradayLow": 556.0,
-      "intradayVolumeLots": 2221,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3231",
@@ -2883,11 +2763,7 @@
         148.5,
         152.5,
         148.0
-      ],
-      "intradayHigh": 153.5,
-      "intradayLow": 147.5,
-      "intradayVolumeLots": 20476,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2603",
@@ -2916,7 +2792,7 @@
       "pullbackSignal": false,
       "newHigh60d": false,
       "ret20Pct": 0.97,
-      "rsBeatMarket": true,
+      "rsBeatMarket": false,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
@@ -2940,11 +2816,7 @@
         251.5,
         262.0,
         259.5
-      ],
-      "intradayHigh": 263.5,
-      "intradayLow": 259.0,
-      "intradayVolumeLots": 5542,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2002",
@@ -2968,12 +2840,12 @@
       "marginDelta": -107,
       "maAlign": "bearish",
       "volRatio": 0.43,
-      "bias20": 0.0,
+      "bias20": -0.01,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
       "ret20Pct": -0.85,
-      "rsBeatMarket": true,
+      "rsBeatMarket": false,
       "isDarkHorse": false,
       "darkHorseReason": "",
       "history": [
@@ -2997,11 +2869,7 @@
         17.5,
         17.55,
         17.4
-      ],
-      "intradayHigh": 17.6,
-      "intradayLow": 17.4,
-      "intradayVolumeLots": 11197,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2451",
@@ -3054,11 +2922,7 @@
         260.5,
         280.5,
         287.5
-      ],
-      "intradayHigh": 289.5,
-      "intradayLow": 275.5,
-      "intradayVolumeLots": 9878,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "3706",
@@ -3111,11 +2975,7 @@
         65.3,
         69.7,
         72.3
-      ],
-      "intradayHigh": 72.4,
-      "intradayLow": 67.8,
-      "intradayVolumeLots": 25480,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "6446",
@@ -3168,11 +3028,7 @@
         1225.0,
         1290.0,
         1325.0
-      ],
-      "intradayHigh": 1350.0,
-      "intradayLow": 1280.0,
-      "intradayVolumeLots": 2573,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2609",
@@ -3196,7 +3052,7 @@
       "marginDelta": -215,
       "maAlign": "bullish_short",
       "volRatio": 0.81,
-      "bias20": 6.11,
+      "bias20": 6.12,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3225,11 +3081,7 @@
         58.7,
         60.3,
         60.8
-      ],
-      "intradayHigh": 61.3,
-      "intradayLow": 60.1,
-      "intradayVolumeLots": 11107,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "2615",
@@ -3253,7 +3105,7 @@
       "marginDelta": -298,
       "maAlign": "consolidation",
       "volRatio": 0.48,
-      "bias20": 4.08,
+      "bias20": 4.09,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3282,11 +3134,7 @@
         98.5,
         104.0,
         105.0
-      ],
-      "intradayHigh": 106.5,
-      "intradayLow": 103.0,
-      "intradayVolumeLots": 8050,
-      "intradayTime": "13:30:00"
+      ]
     },
     {
       "code": "6669",
@@ -3339,23 +3187,7 @@
         1600.0,
         1675.0,
         1625.0
-      ],
-      "intradayHigh": 1685.0,
-      "intradayLow": 1575.0,
-      "intradayVolumeLots": 6432,
-      "intradayTime": "13:30:00"
+      ]
     }
-  ],
-  "intraday": {
-    "updatedAt": "2026-12-22 20:36 TST",
-    "sessionLabel": "盤後即時快照",
-    "isMarketOpen": false,
-    "elapsedMinutes": 270,
-    "volProjFactor": 1.0,
-    "liveTickCount": 42,
-    "totalQuotes": 42,
-    "tradeDates": [
-      "20261222"
-    ]
-  }
+  ]
 }
