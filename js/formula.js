@@ -321,7 +321,7 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     {
       pillar: '技術面',
       label: '20 日均線乖離率',
-      valueText: `${stock.bias20 >= 0 ? '+' : ''}${stock.bias20.toFixed(1)}%`,
+      valueText: `${Number(stock.bias20 || 0) >= 0 ? '+' : ''}${Number(stock.bias20 || 0).toFixed(1)}%`,
       points: tBias,
       maxPoints: 15,
       status: statusFromRatio(tBias, 15)
@@ -334,7 +334,7 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
       maxPoints: 25,
       status: statusFromRatio(tMom, 25)
     }
-  ];
+  );
 
   // V5 回測驗證高勝率狙擊檢核 (4 大防線)
   const sniperChecks = [
