@@ -1379,7 +1379,7 @@ function renderBacktestLab(customOnly = false) {
             (t) => `
           <tr>
             <td><strong>${escapeHTML(t.code)}</strong> ${escapeHTML(t.name)}</td>
-            <td class="num mono">${t.entryPrice} → ${t.exitPrice}</td>
+            <td class="num mono">D${t.entryDay} → D${t.exitDay} (${t.holdDays}日)</td>
             <td class="num mono ${t.win ? 'text-up' : 'text-down'}">${t.netRetPct >= 0 ? '+' : ''}${t.netRetPct.toFixed(1)}%</td>
             <td>${escapeHTML(t.exitReason)}</td>
           </tr>

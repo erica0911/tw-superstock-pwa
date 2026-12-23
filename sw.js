@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-superstock-pwa-v1.6.7';
+const CACHE_NAME = 'tw-superstock-pwa-v1.6.8';
 const CORE_ASSETS = [
   './',
   './index.html',

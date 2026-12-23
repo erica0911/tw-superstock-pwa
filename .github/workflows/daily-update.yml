@@ -1,9 +1,7 @@
 name: Daily TWSE Post-Market V5 Picks Update
 
 on:
-  schedule:
-    # 每週一至週五 UTC 08:30 = 台灣時間 16:30（台股盤後且證交所公布三大法人後）
-    - cron: "30 8 * * 1-5"
+  # 已改由 Cloudflare Worker Cron Trigger 準點觸發（週一至週五台灣時間 16:30）
   workflow_dispatch:
 
 permissions:

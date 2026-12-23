@@ -666,7 +666,7 @@
 
       <!-- Honest Methodology Banner -->
       <div class="panel method-note">
-        <strong>回測方法論說明：</strong>支援 <strong>3 年至 15 年（750～3,750 交易日）</strong>× 18 檔台股多輪多空大循環（前 70% 樣本內訓練、後 30% 樣本外驗證），嚴格採「收盤出訊號 → 隔日開盤進場」並扣除手續費、0.3% 證交稅與滑價。亦可點擊右上角「上傳真實台股 CSV 回測」或執行 <code>python3 backtest/fetch_real_twse_backtest.py --range 10y</code> 以近 10 年真實歷史股價驗證。
+        <strong>⚠️ 重要說明（區分真實與模擬）：</strong>上方「<strong>每日 V5 推薦實戰戰績追蹤牆</strong>」與右上角「<strong>上傳真實台股 CSV 回測</strong>」才是<strong>真實歷史／官方股價</strong>；下方「消融實驗表 / 淨值曲線 / 自訂沙盒」為 <strong>蒙地卡羅合成模擬市場</strong>，僅供測試停損與分批鎖利規則機制，<strong>非真實股價、不代表未來實戰勝率或報酬</strong>。
       </div>
 
       <!-- Real CSV Backtest Result Box (hidden until uploaded) -->
@@ -681,8 +681,8 @@
       <!-- V1 -> V5 Ablation Comparison Table -->
       <div class="panel table-panel" style="margin-bottom:16px;">
         <div class="panel-header-bar">
-          <h3 class="section-title" style="margin:0;border:none;padding:0;">V1 → V5 勝率優化消融實驗對照表</h3>
-          <span class="meta-item" id="bt-seed-label">10 年・情境種子 #202603</span>
+          <h3 class="section-title" style="margin:0;border:none;padding:0;">V1 → V5 策略規則比較（⚠️ 合成模擬・非真實勝率）</h3>
+          <span class="meta-item" id="bt-seed-label">10 年模擬・情境種子 #202603</span>
         </div>
         <div class="table-scroll">
           <table class="stock-table" id="ablation-table">
@@ -690,10 +690,10 @@
               <tr>
                 <th>策略版本與勝率優化機制</th>
                 <th class="num">交易數</th>
-                <th class="num">全期勝率</th>
-                <th class="num">樣本外勝率 (OOS)</th>
+                <th class="num">模擬勝率</th>
+                <th class="num">模擬樣本外勝率</th>
                 <th class="num">獲利因子 (PF)</th>
-                <th class="num">年化報酬 (CAGR)</th>
+                <th class="num">模擬年化</th>
                 <th class="num">最大回撤 (MDD)</th>
               </tr>
             </thead>
@@ -765,10 +765,10 @@
         </div>
 
         <div class="panel calc-output-panel">
-          <h3 class="section-title">自訂沙盒實測績效</h3>
+          <h3 class="section-title">自訂沙盒模擬結果（⚠️ 合成模擬・非真實勝率）</h3>
           <div class="summary-strip bt-kpi-strip">
             <div class="summary-cell">
-              <span class="summary-label">勝率 (Win Rate)</span>
+              <span class="summary-label">模擬勝率</span>
               <strong class="summary-value mono text-up" id="bt-custom-wr">0%</strong>
             </div>
             <div class="summary-cell">
@@ -776,7 +776,7 @@
               <strong class="summary-value mono text-gold" id="bt-custom-pf">0.00</strong>
             </div>
             <div class="summary-cell">
-              <span class="summary-label">年化報酬 (CAGR)</span>
+              <span class="summary-label">模擬年化</span>
               <strong class="summary-value mono" id="bt-custom-ret">0%/年</strong>
             </div>
             <div class="summary-cell">
@@ -785,14 +785,14 @@
             </div>
           </div>
 
-          <h4 class="sub-heading" style="margin-top:14px;">近期交易紀錄（最近 12 筆）</h4>
+          <h4 class="sub-heading" style="margin-top:14px;">模擬交易紀錄（最近 12 筆・不含真實股價）</h4>
           <div class="table-scroll" style="max-height:240px;">
             <table class="stock-table compact-table">
               <thead>
                 <tr>
                   <th>標的</th>
-                  <th class="num">進 / 出場</th>
-                  <th class="num">淨報酬</th>
+                  <th class="num">模擬區間</th>
+                  <th class="num">模擬淨報酬</th>
                   <th>出場原因</th>
                 </tr>
               </thead>
