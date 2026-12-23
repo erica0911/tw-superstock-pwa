@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23 09:30 TST",
   "summary": {
     "totalTracked": 15,
-    "evaluatedCount": 10,
-    "winRatePct": 70.0,
-    "avgReturnPct": 57.89
+    "evaluatedCount": 14,
+    "winRatePct": 85.7,
+    "avgReturnPct": 41.98
   },
   "signals": [
     {
@@ -42,12 +42,12 @@
       "sector": "上市輪動黑馬",
       "score": 87,
       "entryPrice": 188.5,
-      "currentPrice": 188.5,
-      "returnPct": 0.0,
-      "maxReturnPct": 1.59,
-      "daysElapsed": 0,
+      "currentPrice": 194.25,
+      "returnPct": 3.05,
+      "maxReturnPct": 3.05,
+      "daysElapsed": 1,
       "status": "追蹤中",
-      "todayChangePct": 1.59
+      "todayChangePct": 1.44
     },
     {
       "signalDate": "2026-12-22",
@@ -56,12 +56,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 86.1,
-      "currentPrice": 86.1,
-      "returnPct": 0.0,
+      "currentPrice": 85.7,
+      "returnPct": -0.46,
       "maxReturnPct": 0.0,
-      "daysElapsed": 0,
+      "daysElapsed": 1,
       "status": "追蹤中",
-      "todayChangePct": -0.46
+      "todayChangePct": -0.0
     },
     {
       "signalDate": "2026-12-22",
@@ -84,12 +84,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 86.1,
-      "currentPrice": 86.1,
-      "returnPct": 0.0,
+      "currentPrice": 85.7,
+      "returnPct": -0.46,
       "maxReturnPct": 0.0,
-      "daysElapsed": 1,
+      "daysElapsed": 2,
       "status": "追蹤中",
-      "todayChangePct": -0.46
+      "todayChangePct": -0.0
     },
     {
       "signalDate": "2026-12-21",
@@ -126,12 +126,12 @@
       "sector": "上市輪動黑馬",
       "score": 90,
       "entryPrice": 188.5,
-      "currentPrice": 188.5,
-      "returnPct": 0.0,
-      "maxReturnPct": 1.59,
-      "daysElapsed": 1,
+      "currentPrice": 194.25,
+      "returnPct": 3.05,
+      "maxReturnPct": 3.05,
+      "daysElapsed": 2,
       "status": "追蹤中",
-      "todayChangePct": 1.59
+      "todayChangePct": 1.44
     },
     {
       "signalDate": "2026-12-20",
@@ -140,12 +140,12 @@
       "sector": "上市輪動黑馬",
       "score": 88,
       "entryPrice": 194.0,
-      "currentPrice": 188.5,
-      "returnPct": -2.84,
-      "maxReturnPct": 0.0,
-      "daysElapsed": 2,
+      "currentPrice": 194.25,
+      "returnPct": 0.13,
+      "maxReturnPct": 0.13,
+      "daysElapsed": 3,
       "status": "追蹤中",
-      "todayChangePct": 1.59
+      "todayChangePct": 1.44
     },
     {
       "signalDate": "2026-12-20",
@@ -154,12 +154,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 85.2,
-      "currentPrice": 86.1,
-      "returnPct": 1.06,
+      "currentPrice": 85.7,
+      "returnPct": 0.59,
       "maxReturnPct": 1.06,
-      "daysElapsed": 2,
+      "daysElapsed": 3,
       "status": "追蹤中",
-      "todayChangePct": -0.46
+      "todayChangePct": -0.0
     },
     {
       "signalDate": "2026-12-20",
