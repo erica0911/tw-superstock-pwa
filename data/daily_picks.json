@@ -239,32 +239,13 @@
     "aiEnabled": true,
     "hotTopics": [
       {
-        "topic": "AI 伺服器與電源",
-        "rawTheme": "前沿AI模型與開源生態競爭",
-        "sectorId": "aiserver",
-        "mentions": 30,
-        "stance": "bullish",
-        "stanceLabel": "偏多聚焦",
-        "rationale": "算力被巨頭掌握且模型遷移成本低，純前沿模型廠面臨巨頭夾擊與反噬，偏向審慎看待。",
-        "sources": [
-          "股癌 Gooaye"
-        ],
-        "mentionedCompanies": [
-          "Anthropic",
-          "Google",
-          "OpenAI",
-          "NVIDIA",
-          "Broadcom"
-        ]
-      },
-      {
         "topic": "資安軟體 / 數位憑證",
         "rawTheme": "資安一站式平台與PQC後量子加密換機潮",
         "sectorId": "cyber",
-        "mentions": 18,
+        "mentions": 15.9,
         "stance": "bullish",
         "stanceLabel": "偏多聚焦",
-        "rationale": "AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。",
+        "rationale": "大盤崩跌時資金湧向具防禦性的電信股與不受晶片法案衝擊的資安股，惟追高風險偏高。",
         "sources": [
           "股癌 Gooaye",
           "兆華與股惑仔"
@@ -278,10 +259,29 @@
         ]
       },
       {
+        "topic": "AI 伺服器與電源",
+        "rawTheme": "前沿AI模型與開源生態競爭",
+        "sectorId": "aiserver",
+        "mentions": 15.0,
+        "stance": "neutral",
+        "stanceLabel": "中性追蹤",
+        "rationale": "算力被巨頭掌握且模型遷移成本低，純前沿模型廠面臨巨頭夾擊與反噬，偏向審慎看待。",
+        "sources": [
+          "股癌 Gooaye"
+        ],
+        "mentionedCompanies": [
+          "Anthropic",
+          "Google",
+          "OpenAI",
+          "NVIDIA",
+          "Broadcom"
+        ]
+      },
+      {
         "topic": "網通 / 光通訊 CPO",
         "rawTheme": "資安升級與網通硬體規格更新",
         "sectorId": "optics",
-        "mentions": 14,
+        "mentions": 14.0,
         "stance": "bullish",
         "stanceLabel": "偏多聚焦",
         "rationale": "後量子加密防護與資安需求推動企業升級WiFi與交換器，帶動CPE及網通晶片出貨。",
@@ -298,44 +298,12 @@
         ]
       },
       {
-        "topic": "晶圓代工 / 半導體設備",
-        "rawTheme": "地緣政治升級與半導體供應鏈審查",
-        "sectorId": "semi",
-        "mentions": 12,
-        "stance": "bullish",
-        "stanceLabel": "偏多聚焦",
-        "rationale": "美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。",
-        "sources": [
-          "股癌 Gooaye"
-        ],
-        "mentionedCompanies": [
-          "TSMC",
-          "台積電",
-          "博通"
-        ]
-      },
-      {
-        "topic": "記憶體與被動元件",
-        "rawTheme": "記憶體市況分歧",
-        "sectorId": "memory",
-        "mentions": 12,
-        "stance": "caution",
-        "stanceLabel": "警戒／防過熱",
-        "rationale": "大廠追加晶圓投片支撐合約價，但現貨價走跌，反映下游短期拉貨節奏出現雜音。",
-        "sources": [
-          "股癌 Gooaye"
-        ],
-        "mentionedCompanies": [
-          "美光"
-        ]
-      },
-      {
         "topic": "IC 設計 / ASIC",
         "rawTheme": "晶片法案升級引發半導體與IP估值修正",
         "sectorId": "icdesign",
-        "mentions": 8,
-        "stance": "bullish",
-        "stanceLabel": "偏多聚焦",
+        "mentions": 8.0,
+        "stance": "caution",
+        "stanceLabel": "警戒／防過熱",
         "rationale": "晶片法案管制範圍擴大至IP與遠端鎖機，阻斷非正規算力管道，重創相關業者估值。",
         "sources": [
           "兆華與股惑仔"
@@ -346,6 +314,38 @@
           "瑞昱",
           "聯發科",
           "聯詠"
+        ]
+      },
+      {
+        "topic": "CCL / PCB 與載板",
+        "rawTheme": "PCB與載板面臨景氣循環及規格放緩考驗",
+        "sectorId": "pcb",
+        "mentions": 8.0,
+        "stance": "caution",
+        "stanceLabel": "警戒／防過熱",
+        "rationale": "載板與PCB本質屬景氣循環，市場擔心AI硬體升級效益放緩，引發法人持股停損踩踏。",
+        "sources": [
+          "兆華與股惑仔"
+        ],
+        "mentionedCompanies": [
+          "欣興",
+          "台燿",
+          "台光電"
+        ]
+      },
+      {
+        "topic": "大盤盤整與成長股估值修正",
+        "rawTheme": "大盤盤整與成長股估值修正",
+        "sectorId": "macro",
+        "mentions": 6.0,
+        "stance": "caution",
+        "stanceLabel": "警戒／防過熱",
+        "rationale": "大盤走勢疲弱，成長股滾動本益比回落至低於價值股，資金僅在少數題材股打轉。",
+        "sources": [
+          "股癌 Gooaye"
+        ],
+        "mentionedCompanies": [
+          "台積電"
         ]
       }
     ],
@@ -360,7 +360,7 @@
         "sniperQualified": true,
         "inRadar": true,
         "theme": "AI 伺服器與電源",
-        "stance": "bullish",
+        "stance": "neutral",
         "verdict": "🎯 黃金回測＋趨勢共鳴",
         "verdictType": "pullback",
         "reason": "板塊強勢代表｜算力被巨頭掌握且模型遷移成本低，純前沿模型廠面臨巨頭夾擊與反噬，偏向審慎看待。（投信連買 7 日）",
@@ -383,7 +383,7 @@
         "sniperQualified": true,
         "inRadar": true,
         "theme": "AI 伺服器與電源",
-        "stance": "bullish",
+        "stance": "neutral",
         "verdict": "🎯 黃金回測＋趨勢共鳴",
         "verdictType": "pullback",
         "reason": "板塊強勢代表｜算力被巨頭掌握且模型遷移成本低，純前沿模型廠面臨巨頭夾擊與反噬，偏向審慎看待。（投信連買 6 日）",
@@ -394,54 +394,6 @@
         "newHigh60d": false,
         "podcastSources": [
           "股癌 Gooaye"
-        ]
-      },
-      {
-        "code": "2379",
-        "name": "瑞昱",
-        "sector": "網通 / 光通訊 CPO",
-        "price": 856.0,
-        "changePct": 0.71,
-        "score": 72,
-        "sniperQualified": false,
-        "inRadar": false,
-        "theme": "網通 / 光通訊 CPO",
-        "stance": "bullish",
-        "verdict": "✅ 趨勢×法人籌碼共鳴",
-        "verdictType": "confirmed",
-        "reason": "節目直接點名｜後量子加密防護與資安需求推動企業升級WiFi與交換器，帶動CPE及網通晶片出貨。（5日法人 +4,883 張）",
-        "trustBuyDays": 0,
-        "instNet5d": 4883,
-        "revYoY": 55.1,
-        "bias20": 0.0,
-        "newHigh60d": false,
-        "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
-        ]
-      },
-      {
-        "code": "6526",
-        "name": "達發",
-        "sector": "網通 / 光通訊 CPO",
-        "price": 925.0,
-        "changePct": 9.99,
-        "score": 72,
-        "sniperQualified": false,
-        "inRadar": false,
-        "theme": "網通 / 光通訊 CPO",
-        "stance": "bullish",
-        "verdict": "✅ 趨勢×法人籌碼共鳴",
-        "verdictType": "confirmed",
-        "reason": "節目直接點名｜後量子加密防護與資安需求推動企業升級WiFi與交換器，帶動CPE及網通晶片出貨。（投信連買 3 日）",
-        "trustBuyDays": 3,
-        "instNet5d": 2764,
-        "revYoY": 58.6,
-        "bias20": 0.0,
-        "newHigh60d": false,
-        "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
         ]
       },
       {
@@ -469,30 +421,6 @@
         ]
       },
       {
-        "code": "5388",
-        "name": "中磊",
-        "sector": "網通 / 光通訊 CPO",
-        "price": 102.0,
-        "changePct": 9.44,
-        "score": 72,
-        "sniperQualified": false,
-        "inRadar": false,
-        "theme": "網通 / 光通訊 CPO",
-        "stance": "bullish",
-        "verdict": "✅ 趨勢×法人籌碼共鳴",
-        "verdictType": "confirmed",
-        "reason": "板塊強勢代表｜後量子加密防護與資安需求推動企業升級WiFi與交換器，帶動CPE及網通晶片出貨。（5日法人 +36,886 張）",
-        "trustBuyDays": 1,
-        "instNet5d": 36886,
-        "revYoY": 55.0,
-        "bias20": 0.0,
-        "newHigh60d": false,
-        "podcastSources": [
-          "股癌 Gooaye",
-          "兆華與股惑仔"
-        ]
-      },
-      {
         "code": "3029",
         "name": "零壹",
         "sector": "資安軟體 / 數位憑證",
@@ -505,7 +433,7 @@
         "stance": "bullish",
         "verdict": "⚠️ 乖離 +12.6% 偏高勿追",
         "verdictType": "overheated",
-        "reason": "板塊強勢代表｜AI駭客攻擊多樣化推動零信任平台需求，PQC升級將帶動網通與安全硬體換代。（投信連買 2 日）",
+        "reason": "板塊強勢代表｜大盤崩跌時資金湧向具防禦性的電信股與不受晶片法案衝擊的資安股，惟追高風險偏高。（投信連買 2 日）",
         "trustBuyDays": 2,
         "instNet5d": 1181,
         "revYoY": 120.0,
@@ -525,18 +453,89 @@
         "score": 60,
         "sniperQualified": false,
         "inRadar": true,
-        "theme": "晶圓代工 / 半導體設備",
-        "stance": "bullish",
-        "verdict": "👀 題材觀察（靜待籌碼表態）",
-        "verdictType": "watch",
-        "reason": "節目直接點名｜美國商務部實體清單擴大及穿透審查，台廠供應鏈短期恐面臨清查與營運干擾。（5日法人 +5,398 張）",
+        "theme": "IC 設計 / ASIC",
+        "stance": "caution",
+        "verdict": "🛑 節目警示風險（保守觀望）",
+        "verdictType": "caution",
+        "reason": "節目直接點名｜晶片法案管制範圍擴大至IP與遠端鎖機，阻斷非正規算力管道，重創相關業者估值。（5日法人 +5,398 張）",
         "trustBuyDays": 0,
         "instNet5d": 5398,
         "revYoY": 63.5,
         "bias20": -3.89,
         "newHigh60d": false,
         "podcastSources": [
-          "股癌 Gooaye"
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "6690",
+        "name": "安碁資訊",
+        "sector": "資安軟體 / 數位憑證",
+        "price": 396.0,
+        "changePct": 5.6,
+        "score": 56,
+        "sniperQualified": false,
+        "inRadar": true,
+        "theme": "資安軟體 / 數位憑證",
+        "stance": "bullish",
+        "verdict": "⚠️ 乖離 +33.6% 偏高勿追",
+        "verdictType": "overheated",
+        "reason": "板塊強勢代表｜大盤崩跌時資金湧向具防禦性的電信股與不受晶片法案衝擊的資安股，惟追高風險偏高。（法人尚未明顯進駐）",
+        "trustBuyDays": 0,
+        "instNet5d": 0,
+        "revYoY": 25.8,
+        "bias20": 33.61,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "2345",
+        "name": "智邦",
+        "sector": "網通 / 光通訊 CPO",
+        "price": 1495.0,
+        "changePct": -9.94,
+        "score": 52,
+        "sniperQualified": false,
+        "inRadar": true,
+        "theme": "網通 / 光通訊 CPO",
+        "stance": "bullish",
+        "verdict": "👀 題材觀察（靜待籌碼表態）",
+        "verdictType": "watch",
+        "reason": "節目直接點名｜後量子加密防護與資安需求推動企業升級WiFi與交換器，帶動CPE及網通晶片出貨。（5日法人 +55 張）",
+        "trustBuyDays": 0,
+        "instNet5d": 55,
+        "revYoY": 106.6,
+        "bias20": -8.77,
+        "newHigh60d": false,
+        "podcastSources": [
+          "股癌 Gooaye",
+          "兆華與股惑仔"
+        ]
+      },
+      {
+        "code": "2454",
+        "name": "聯發科",
+        "sector": "IC 設計 / ASIC",
+        "price": 3510.0,
+        "changePct": -5.9,
+        "score": 50,
+        "sniperQualified": false,
+        "inRadar": true,
+        "theme": "IC 設計 / ASIC",
+        "stance": "caution",
+        "verdict": "🛑 節目警示風險（保守觀望）",
+        "verdictType": "caution",
+        "reason": "節目直接點名｜晶片法案管制範圍擴大至IP與遠端鎖機，阻斷非正規算力管道，重創相關業者估值。（5日法人 +3,954 張）",
+        "trustBuyDays": 0,
+        "instNet5d": 3954,
+        "revYoY": 52.5,
+        "bias20": -5.54,
+        "newHigh60d": false,
+        "podcastSources": [
+          "兆華與股惑仔"
         ]
       }
     ],

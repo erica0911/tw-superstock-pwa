@@ -489,6 +489,34 @@ def enrich_podcast_episodes(episodes: list, trend_keywords: dict, topic_to_secto
     return episodes, ai_used_count > 0, ai_notes
 
 
+def _parse_pub_date(pub_str: str):
+    """解析 RSS pubDate (例如 'Wed, 23 Dec 2026') 取得日期，失敗回傳 None"""
+    s = (pub_str or "").strip()
+    if not s:
+        return None
+    for fmt in ("%a, %d %b %Y", "%Y-%m-%d", "%d %b %Y"):
+        try:
+            return datetime.strptime(s[:16].strip(), fmt).replace(tzinfo=TZ_TW)
+        except ValueError:
+            continue
+    return None
+
+
+def _recency_weight(ep_date, ref_date, rank_in_pod: int) -> float:
+    """時間衰減權重：最新集數 (0~2天) 1.0x，越舊權重越低，讓立場緊貼最新觀點"""
+    if ep_date and ref_date:
+        age_days = max(0, (ref_date.date() - ep_date.date()).days)
+        if age_days <= 2:
+            return 1.0
+        if age_days <= 5:
+            return 0.65
+        if age_days <= 9:
+            return 0.35
+        return 0.15
+    # 無日期時依同節目新舊順序衰減
+    return (1.0, 0.7, 0.4, 0.2)[min(rank_in_pod, 3)]
+
+
 def synthesize_trends_and_picks(
     episodes: list,
     sector_baskets: list,
@@ -500,22 +528,29 @@ def synthesize_trends_and_picks(
 ) -> dict:
     """
     將 Podcast 內化出的趨勢與點名公司，跟台股真實行情、三大法人、投信連買與 V5 評分交叉驗證，
-    產出：
-    1. hotTopics（附帶多空立場 stance、核心邏輯 rationale、對應板塊 sectorId）
-    2. synthesizedPicks（具體台股標的＋籌碼驗證結論 verdict）
+    並對舊集數套用時間衰減權重，確保立場（偏多／中性／警戒）緊貼最新 1～2 集轉向。
     """
     sector_by_id = {b["id"]: b for b in sector_baskets}
     stock_by_code = {s["code"]: s for s in updated_stocks}
     stock_by_name = {s["name"]: s for s in updated_stocks}
     day_by_name = {v["name"]: (code, v) for code, v in day_map.items() if v.get("name")}
 
-    # 1. 彙整各趨勢主題熱度與多空立場
+    parsed_dates = [_parse_pub_date(ep.get("pubDate", "")) for ep in episodes]
+    valid_dates = [d for d in parsed_dates if d is not None]
+    ref_date = max(valid_dates) if valid_dates else datetime.now(TZ_TW)
+    pod_seen = {}
+
+    # 1. 彙整各趨勢主題熱度與多空立場（含時間衰減權重）
     topic_agg = {}
-    for ep in episodes:
+    for ep, ep_date in zip(episodes, parsed_dates):
         weight = int(ep.get("weight", 1) or 1)
         ai_boost = 2 if ep.get("aiAnalyzed") else 1
-        ep_score = weight * ai_boost
         pod_label = ep.get("podcast", "").replace(" ★重點", "")
+        rank_in_pod = pod_seen.get(pod_label, 0)
+        pod_seen[pod_label] = rank_in_pod + 1
+        decay = _recency_weight(ep_date, ref_date, rank_in_pod)
+        ep_score = round(weight * ai_boost * decay, 2)
+        ep_sort_ts = ep_date.timestamp() if ep_date else 0.0
 
         for tr in ep.get("trends", []):
             theme = tr.get("theme", "").strip()
@@ -530,9 +565,10 @@ def synthesize_trends_and_picks(
                     "topic": sector_by_id[sid]["name"] if sid in sector_by_id else theme,
                     "rawTheme": theme,
                     "sectorId": sid,
-                    "mentions": 0,
-                    "bullScore": 0,
-                    "cautScore": 0,
+                    "mentions": 0.0,
+                    "bullScore": 0.0,
+                    "neutScore": 0.0,
+                    "cautScore": 0.0,
                     "rationales": [],
                     "sources": [],
                     "mentionedCompanies": [],
@@ -543,8 +579,11 @@ def synthesize_trends_and_picks(
                 agg["bullScore"] += ep_score
             elif stance == "caution":
                 agg["cautScore"] += ep_score
-            if tr.get("rationale") and tr["rationale"] not in agg["rationales"]:
-                agg["rationales"].append(tr["rationale"])
+            else:
+                agg["neutScore"] += ep_score
+            rat = (tr.get("rationale") or "").strip()
+            if rat and all(r[2] != rat for r in agg["rationales"]):
+                agg["rationales"].append((ep_sort_ts, ep_score, rat))
             if pod_label and pod_label not in agg["sources"]:
                 agg["sources"].append(pod_label)
             for comp in tr.get("mentionedCompanies", []):
@@ -553,24 +592,30 @@ def synthesize_trends_and_picks(
 
     hot_topics = []
     for agg in sorted(topic_agg.values(), key=lambda x: x["mentions"], reverse=True)[:6]:
-        if agg["cautScore"] > agg["bullScore"]:
+        # 依加權後的偏多 / 中性 / 警戒得分決定立場（最新集數權重最高）
+        b_s, n_s, c_s = agg["bullScore"], agg["neutScore"], agg["cautScore"]
+        if c_s >= b_s and c_s > 0 and c_s >= n_s * 0.8:
             stance = "caution"
             stance_label = "警戒／防過熱"
-        elif agg["bullScore"] > 0:
+        elif b_s > c_s and b_s >= n_s:
             stance = "bullish"
             stance_label = "偏多聚焦"
         else:
             stance = "neutral"
             stance_label = "中性追蹤"
 
+        # 理由優先取最新、權重最高的集數
+        agg["rationales"].sort(key=lambda x: (x[0], x[1]), reverse=True)
+        top_rationale = agg["rationales"][0][2] if agg["rationales"] else ""
+
         hot_topics.append({
             "topic": agg["topic"],
             "rawTheme": agg["rawTheme"],
             "sectorId": agg["sectorId"],
-            "mentions": agg["mentions"],
+            "mentions": round(agg["mentions"], 1),
             "stance": stance,
             "stanceLabel": stance_label,
-            "rationale": agg["rationales"][0] if agg["rationales"] else "",
+            "rationale": top_rationale,
             "sources": agg["sources"][:3],
             "mentionedCompanies": agg["mentionedCompanies"][:5],
         })
