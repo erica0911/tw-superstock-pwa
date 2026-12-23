@@ -83,9 +83,6 @@ def parse_mis_price(item: dict):
 
     bids = [safe_float(x) for x in str(item.get("b", "")).split("_") if safe_float(x) > 0]
     asks = [safe_float(x) for x in str(item.get("a", "")).split("_") if safe_float(x) > 0]
-    if bids and asks:
-        # 成交價暫無撮合時，取委買/委賣均價較貼近真實市價
-        return (bids[0] + asks[0]) / 2.0, y_close, True
     if bids:
         return bids[0], y_close, True
     if asks:
@@ -219,25 +216,41 @@ def main():
         prefix = "otc" if mkt == "TWO" else "tse"
         ex_ch_list.append(f"{prefix}_{code}.tw")
 
-    # 2. 分批抓取 TWSE MIS 即時行情（每批 20 檔避免 URL 過長或觸發限流）
+    # 2. 分批抓取 TWSE MIS 即時行情（每批 12 檔 + 間隔 1.2 秒避免觸發限流漏抓）
     quotes = {}
-    batch_size = 20
+    batch_size = 12
     for i in range(0, len(ex_ch_list), batch_size):
         batch = ex_ch_list[i : i + batch_size]
-        try:
-            q = fetch_mis_batch(batch)
-            quotes.update(q)
-        except Exception as e:
-            print(f"  [WARN] TWSE MIS 批次 {i // batch_size + 1} 失敗：{e}")
-        time.sleep(0.35)
+        for attempt in range(2):
+            try:
+                q = fetch_mis_batch(batch)
+                if q:
+                    quotes.update(q)
+                    break
+            except Exception as e:
+                print(f"  [WARN] TWSE MIS 批次 {i // batch_size + 1} (第{attempt + 1}次) 失敗：{e}")
+            time.sleep(1.5)
+        time.sleep(1.2)
 
-    # 針對 MIS 未回傳（可能是市場別誤判或暫無搓合）的標的，改試另一市場或 Yahoo 備援
+    # 針對 MIS 未回傳的標的，補抓一次（先原市場再試另一市場）
+    missing_codes = [c for c in code_market if c not in quotes]
+    if missing_codes:
+        retry_same = [f"{'otc' if code_market[c] == 'TWO' else 'tse'}_{c}.tw" for c in missing_codes]
+        for i in range(0, len(retry_same), 10):
+            try:
+                quotes.update(fetch_mis_batch(retry_same[i : i + 10]))
+            except Exception:
+                pass
+            time.sleep(1.2)
+
     missing_otc = [f"otc_{c}.tw" for c, m in code_market.items() if c not in quotes and m == "TW"]
     if missing_otc:
-        try:
-            quotes.update(fetch_mis_batch(missing_otc[:20]))
-        except Exception:
-            pass
+        for i in range(0, len(missing_otc), 10):
+            try:
+                quotes.update(fetch_mis_batch(missing_otc[i : i + 10]))
+            except Exception:
+                pass
+            time.sleep(1.0)
 
     for code, mkt in code_market.items():
         if code not in quotes:
@@ -252,7 +265,10 @@ def main():
 
     live_count = sum(1 for q in quotes.values() if q.get("isLiveTick"))
     sample_dates = sorted({q.get("date", "") for q in quotes.values() if q.get("date")})
-    print(f"  ✓ 共取得 {len(quotes)} 筆報價（含即時成交/五檔 {live_count} 筆，資料日期：{','.join(sample_dates) or '未知'}）")
+    missing_final = [c for c in code_market if c not in quotes]
+    print(f"  ✓ 共取得 {len(quotes)}/{len(ex_ch_list)} 筆報價（含即時成交/五檔 {live_count} 筆，資料日期：{','.join(sample_dates) or '未知'}）")
+    if missing_final:
+        print(f"  [WARN] 仍漏抓 {len(missing_final)} 檔：{','.join(missing_final[:15])}")
     if not quotes:
         print("[WARN] 無法取得任何即時報價，保留現有資料。")
         return
@@ -261,18 +277,21 @@ def main():
     if "t00" in quotes:
         q_idx = quotes["t00"]
         mkt_info = picks_data.get("market", {})
-        ma20_idx = safe_float(mkt_info.get("ma20"), q_idx["price"])
-        ma60_idx = safe_float(mkt_info.get("ma60"), q_idx["price"])
+        ma20_idx = safe_float(mkt_info.get("ma20"), 0.0)
+        ma60_idx = safe_float(mkt_info.get("ma60"), 0.0)
         bullish = q_idx["price"] >= ma20_idx if ma20_idx > 0 else mkt_info.get("bullish", True)
         mkt_info["close"] = q_idx["price"]
         mkt_info["changePct"] = q_idx["changePct"]
         mkt_info["bullish"] = bullish
         sign = "+" if q_idx["changePct"] >= 0 else ""
         lamp_txt = "多頭安全（站穩月線）" if bullish else "警戒防禦（跌破月線）"
-        mkt_info["statusText"] = (
-            f"加權指數 {q_idx['price']:,.1f} ({sign}{q_idx['changePct']:.2f}%)｜"
-            f"20MA {ma20_idx:,.0f}｜60MA {ma60_idx:,.0f}｜{lamp_txt}"
-        )
+        ma_parts = []
+        if ma20_idx > 0:
+            ma_parts.append(f"20MA {ma20_idx:,.0f}")
+        if ma60_idx > 0:
+            ma_parts.append(f"60MA {ma60_idx:,.0f}")
+        ma_str = f"｜{'｜'.join(ma_parts)}" if ma_parts else ""
+        mkt_info["statusText"] = f"加權指數 {q_idx['price']:,.1f} ({sign}{q_idx['changePct']:.2f}%){ma_str}｜{lamp_txt}"
         picks_data["market"] = mkt_info
 
     # 4. 更新個股清單即時價格與盤中量能
