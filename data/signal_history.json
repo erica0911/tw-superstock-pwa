@@ -1,10 +1,10 @@
 {
   "updatedAt": "2026-12-23 09:30 TST",
   "summary": {
-    "totalTracked": 15,
-    "evaluatedCount": 14,
-    "winRatePct": 85.7,
-    "avgReturnPct": 41.98
+    "totalTracked": 13,
+    "evaluatedCount": 12,
+    "winRatePct": 83.3,
+    "avgReturnPct": 1.11
   },
   "signals": [
     {
@@ -188,34 +188,6 @@
       "daysElapsed": 4,
       "status": "追蹤中",
       "todayChangePct": 2.22
-    },
-    {
-      "signalDate": "2026-12-10",
-      "code": "2059",
-      "name": "川湖",
-      "sector": "AI 伺服器與電源",
-      "score": 98,
-      "entryPrice": 1350.0,
-      "currentPrice": 5470.0,
-      "returnPct": 305.19,
-      "maxReturnPct": 334.07,
-      "daysElapsed": 12,
-      "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -6.5
-    },
-    {
-      "signalDate": "2026-12-08",
-      "code": "3017",
-      "name": "奇鋐",
-      "sector": "AI 散熱與高速傳輸",
-      "score": 97,
-      "entryPrice": 635.0,
-      "currentPrice": 2345.0,
-      "returnPct": 269.29,
-      "maxReturnPct": 294.49,
-      "daysElapsed": 14,
-      "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -5.63
     }
   ]
 }
