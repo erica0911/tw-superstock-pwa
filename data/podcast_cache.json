@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 16:31 TST",
+  "updatedAt": "2026-12-23 16:32 TST",
   "episodes": {
     "b54042e203fe7f89": {
       "aiAnalyzed": true,
@@ -429,6 +429,104 @@
       "riskWarnings": [
         "老AI股雖估值偏低但籌碼多殺多未止，資金有限下切忌盲目向下攤平，應嚴守停損點。",
         "部分資安軟體與新題材股多屬代理性質且本益比高昂，短線急漲易受市場情緒反轉修正。"
+      ]
+    },
+    "78674ab619ea1e97": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-23 16:32 TST",
+      "keyPoints": [
+        "美政界支持封閉模型引發社群抵制，純模型廠護城河變薄，未來更看好垂直整合與開源生態。",
+        "盤面主流聚焦資安與衛星，台股資金快速外溢至網通CPE、WiFi 7/8及網通晶片供應鏈。",
+        "大盤盤整使多頭選項變少，市場追逐題材飆股，反映極快但籌碼穩定度低，需提防追高風險。",
+        "AI模型在垂直領域與硬體垂直整合才能維持競爭力，純單一功能的軟體最容易被AI顛覆打爆。"
+      ],
+      "trends": [
+        {
+          "theme": "資安升級與網通硬體規格更新",
+          "sectorId": "optics",
+          "stance": "bullish",
+          "rationale": "後量子加密防護與資安需求推動企業升級WiFi與交換器，帶動CPE及網通晶片出貨。",
+          "mentionedCompanies": [
+            "瑞昱",
+            "達發",
+            "Marvell",
+            "Cisco"
+          ]
+        },
+        {
+          "theme": "前沿AI模型與開源生態競爭",
+          "sectorId": "aiserver",
+          "stance": "neutral",
+          "rationale": "算力被巨頭掌握且模型遷移成本低，純前沿模型廠面臨巨頭夾擊與反噬，偏向審慎看待。",
+          "mentionedCompanies": [
+            "Anthropic",
+            "Google",
+            "OpenAI",
+            "NVIDIA"
+          ]
+        },
+        {
+          "theme": "大盤盤整與成長股估值修正",
+          "sectorId": "macro",
+          "stance": "caution",
+          "rationale": "大盤走勢疲弱，成長股滾動本益比回落至低於價值股，資金僅在少數題材股打轉。",
+          "mentionedCompanies": [
+            "台積電"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "台股資金在盤面不佳時集中衝向少數CPE或網通晶片標的，連續跳空後籌碼不穩，需慎防回檔套牢。",
+        "缺乏垂直整合的AI軟體或純模型供應商護城河薄弱，極易被更強開源模型或巨頭取代。"
+      ]
+    },
+    "c482c87d23350616": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-23 16:32 TST",
+      "keyPoints": [
+        "美晶片法案以331比0壓倒性通過，規範更趨嚴格，甚至擴及IP設計與算力管控，引發全面性賣壓。",
+        "中國CSP業者傳出因晶片取得受阻而縮減記憶體長約需求，顯示AI硬體鏈實質面正受到政策衝擊。",
+        "PCB與載板本質具景氣循環特性，在AI硬體規格升級放緩及軟體優化算力下，面臨估值下修壓力。",
+        "面對大盤非理性重挫，投資人應回歸基本面估值並擬定分批加碼計畫，避免盲目追高或恐慌殺跌。"
+      ],
+      "trends": [
+        {
+          "theme": "晶片法案升級引發半導體與IP估值修正",
+          "sectorId": "icdesign",
+          "stance": "caution",
+          "rationale": "晶片法案管制範圍擴大至IP與遠端鎖機，阻斷非正規算力管道，重創相關業者估值。",
+          "mentionedCompanies": [
+            "智邦",
+            "台積電"
+          ]
+        },
+        {
+          "theme": "PCB與載板面臨景氣循環及規格放緩考驗",
+          "sectorId": "pcb",
+          "stance": "caution",
+          "rationale": "載板與PCB本質屬景氣循環，市場擔心AI硬體升級效益放緩，引發法人持股停損踩踏。",
+          "mentionedCompanies": [
+            "欣興"
+          ]
+        },
+        {
+          "theme": "資金避險湧入電信與資安族群",
+          "sectorId": "cyber",
+          "stance": "neutral",
+          "rationale": "大盤崩跌時資金湧向具防禦性的電信股與不受晶片法案衝擊的資安股，惟追高風險偏高。",
+          "mentionedCompanies": [
+            "中華電",
+            "中華資安",
+            "是方",
+            "中華精測"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "晶片法案落地使中國算力需求受抑，且美中關鍵原料對抗恐衝擊半導體供應鏈營運。",
+        "資安概念股漲幅過大已累積高本益比，反轉時恐出現無量跌停風險，不宜盲目追高。"
       ]
     }
   }
