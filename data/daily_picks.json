@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-24 11:30 TST (午盤輪動追蹤)",
+  "updatedAt": "2026-12-24 13:10 TST (尾盤確認快報)",
   "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast AI 趨勢內化）",
   "market": {
-    "close": 38026.69,
-    "changePct": 2.03,
+    "close": 37984.32,
+    "changePct": 1.91,
     "ma20": 39032.7,
     "ret20Pct": 1.24,
     "bullish": false,
-    "statusText": "加權指數 38,026.7 (+2.03%)｜20MA 39,033｜警戒防禦（跌破月線）"
+    "statusText": "加權指數 37,984.3 (+1.91%)｜20MA 39,033｜警戒防禦（跌破月線）"
   },
   "sectorRotation": [
     {
@@ -968,8 +968,8 @@
       "name": "文曄",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 197.5,
-      "changePct": -0.25,
+      "price": 205.0,
+      "changePct": 3.54,
       "score": 89,
       "revYoY": 101.4,
       "trustBuyDays": 7,
@@ -990,8 +990,8 @@
         "swingLow10": 161.5,
         "atr14": 5.75,
         "rrAtZone": 3.49,
-        "rrAtCurrent": 0.43,
-        "actionNote": "月線正乖離達 +13.4% 已過熱（不追價上限 182.0 元），切勿追高，建議耐心等量縮拉回 174.0～181.5 元再接。"
+        "rrAtCurrent": 0.14,
+        "actionNote": "月線正乖離達 +17.7% 已過熱（不追價上限 182.0 元），切勿追高，建議耐心等量縮拉回 174.0～181.5 元再接。"
       }
     },
     {
@@ -999,8 +999,8 @@
       "name": "創見",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 293.5,
-      "changePct": 0.69,
+      "price": 296.5,
+      "changePct": 1.72,
       "score": 89,
       "revYoY": 93.4,
       "trustBuyDays": 7,
@@ -1021,8 +1021,8 @@
         "swingLow10": 218.5,
         "atr14": 8.96,
         "rrAtZone": 4.52,
-        "rrAtCurrent": 0.3,
-        "actionNote": "月線正乖離達 +20.1% 已過熱（不追價上限 260.5 元），切勿追高，建議耐心等量縮拉回 244.0～255.0 元再接。"
+        "rrAtCurrent": 0.23,
+        "actionNote": "月線正乖離達 +21.4% 已過熱（不追價上限 260.5 元），切勿追高，建議耐心等量縮拉回 244.0～255.0 元再接。"
       }
     },
     {
@@ -1030,8 +1030,8 @@
       "name": "神達",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 73.8,
-      "changePct": 1.1,
+      "price": 73.5,
+      "changePct": 0.68,
       "score": 86,
       "revYoY": 119.1,
       "trustBuyDays": 6,
@@ -1052,8 +1052,8 @@
         "swingLow10": 59.2,
         "atr14": 1.98,
         "rrAtZone": 4.51,
-        "rrAtCurrent": 0.32,
-        "actionNote": "月線正乖離達 +18.7% 已過熱（不追價上限 66.1 元），切勿追高，建議耐心等量縮拉回 62.1～64.8 元再接。"
+        "rrAtCurrent": 0.35,
+        "actionNote": "月線正乖離達 +18.2% 已過熱（不追價上限 66.1 元），切勿追高，建議耐心等量縮拉回 62.1～64.8 元再接。"
       }
     },
     {
@@ -1061,8 +1061,8 @@
       "name": "藥華藥",
       "sector": "生技醫療與隱眼",
       "market": "TW",
-      "price": 1435.0,
-      "changePct": -0.69,
+      "price": 1425.0,
+      "changePct": -1.38,
       "score": 85,
       "revYoY": 102.0,
       "trustBuyDays": 7,
@@ -1083,8 +1083,8 @@
         "swingLow10": 1210.0,
         "atr14": 44.64,
         "rrAtZone": 3.61,
-        "rrAtCurrent": 0.33,
-        "actionNote": "月線正乖離達 +13.8% 已過熱（不追價上限 1320.0 元），切勿追高，建議耐心等量縮拉回 1275.0～1310.0 元再接。"
+        "rrAtCurrent": 0.39,
+        "actionNote": "月線正乖離達 +13.0% 已過熱（不追價上限 1320.0 元），切勿追高，建議耐心等量縮拉回 1275.0～1310.0 元再接。"
       }
     },
     {
@@ -1092,8 +1092,8 @@
       "name": "技嘉",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 238.0,
-      "changePct": 0.63,
+      "price": 242.5,
+      "changePct": 2.54,
       "score": 78,
       "revYoY": 104.9,
       "trustBuyDays": 7,
@@ -1123,8 +1123,8 @@
       "name": "台汽電",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 57.1,
-      "changePct": 1.42,
+      "price": 57.0,
+      "changePct": 1.24,
       "score": 85,
       "revYoY": 695.4,
       "trustBuyDays": 6,
@@ -1145,8 +1145,8 @@
         "swingLow10": 47.2,
         "atr14": 1.01,
         "rrAtZone": 3.92,
-        "rrAtCurrent": 0.36,
-        "actionNote": "月線正乖離達 +16.0% 已過熱（不追價上限 51.9 元），切勿追高，建議耐心等量縮拉回 49.2～51.4 元再接。"
+        "rrAtCurrent": 0.38,
+        "actionNote": "月線正乖離達 +15.8% 已過熱（不追價上限 51.9 元），切勿追高，建議耐心等量縮拉回 49.2～51.4 元再接。"
       }
     }
   ],
@@ -1155,8 +1155,8 @@
       "code": "2382",
       "name": "廣達",
       "sector": "AI 伺服器與電源",
-      "price": 292.0,
-      "changePct": 0.86,
+      "price": 290.0,
+      "changePct": 0.17,
       "score": 91,
       "sniperQualified": true,
       "pullbackSignal": true,
@@ -1178,16 +1178,16 @@
         "swingLow10": 258.5,
         "atr14": 5.04,
         "rrAtZone": 3.3,
-        "rrAtCurrent": 1.11,
-        "actionNote": "月線乖離 +6.9% 尚屬健康，但現價高於 2:1 風報比追價上限 283.5 元，建議不急追、掛單等回測 273.0～283.0 元承接（停損 264.5 元）。"
+        "rrAtCurrent": 1.27,
+        "actionNote": "月線乖離 +6.2% 尚屬健康，但現價高於 2:1 風報比追價上限 283.5 元，建議不急追、掛單等回測 273.0～283.0 元承接（停損 264.5 元）。"
       }
     },
     {
       "code": "2317",
       "name": "鴻海",
       "sector": "AI 伺服器與電源",
-      "price": 224.0,
-      "changePct": 2.05,
+      "price": 223.5,
+      "changePct": 1.82,
       "score": 85,
       "sniperQualified": true,
       "pullbackSignal": true,
@@ -1209,7 +1209,7 @@
         "swingLow10": 206.0,
         "atr14": 4.61,
         "rrAtZone": 3.62,
-        "rrAtCurrent": 2.21,
+        "rrAtCurrent": 2.33,
         "actionNote": "現價正處於 10MA～20MA 波段支撐（217.0～222.5 元）（量縮惜售佳），防守停損 210.0 元，預估風報比 3.6:1。"
       }
     },
@@ -1217,8 +1217,8 @@
       "code": "6285",
       "name": "啟碁",
       "sector": "低軌衛星 / 太空通訊",
-      "price": 273.0,
-      "changePct": -3.19,
+      "price": 276.0,
+      "changePct": -2.13,
       "score": 92,
       "sniperQualified": false,
       "pullbackSignal": false,
@@ -1240,16 +1240,16 @@
         "swingLow10": 198.0,
         "atr14": 10.61,
         "rrAtZone": 2.8,
-        "rrAtCurrent": 0.62,
-        "actionNote": "月線正乖離達 +22.4% 已過熱（不追價上限 247.5 元），切勿追高，建議耐心等量縮拉回 239.0～245.5 元再接。"
+        "rrAtCurrent": 0.53,
+        "actionNote": "月線正乖離達 +23.8% 已過熱（不追價上限 247.5 元），切勿追高，建議耐心等量縮拉回 239.0～245.5 元再接。"
       }
     },
     {
       "code": "2451",
       "name": "創見",
       "sector": "上市輪動黑馬",
-      "price": 293.5,
-      "changePct": 0.69,
+      "price": 296.5,
+      "changePct": 1.72,
       "score": 89,
       "sniperQualified": false,
       "pullbackSignal": false,
@@ -1271,16 +1271,16 @@
         "swingLow10": 218.5,
         "atr14": 8.96,
         "rrAtZone": 4.52,
-        "rrAtCurrent": 0.3,
-        "actionNote": "月線正乖離達 +20.1% 已過熱（不追價上限 260.5 元），切勿追高，建議耐心等量縮拉回 244.0～255.0 元再接。"
+        "rrAtCurrent": 0.23,
+        "actionNote": "月線正乖離達 +21.4% 已過熱（不追價上限 260.5 元），切勿追高，建議耐心等量縮拉回 244.0～255.0 元再接。"
       }
     },
     {
       "code": "3036",
       "name": "文曄",
       "sector": "上市輪動黑馬",
-      "price": 197.5,
-      "changePct": -0.25,
+      "price": 205.0,
+      "changePct": 3.54,
       "score": 89,
       "sniperQualified": false,
       "pullbackSignal": false,
@@ -1302,8 +1302,8 @@
         "swingLow10": 161.5,
         "atr14": 5.75,
         "rrAtZone": 3.49,
-        "rrAtCurrent": 0.43,
-        "actionNote": "月線正乖離達 +13.4% 已過熱（不追價上限 182.0 元），切勿追高，建議耐心等量縮拉回 174.0～181.5 元再接。"
+        "rrAtCurrent": 0.14,
+        "actionNote": "月線正乖離達 +17.7% 已過熱（不追價上限 182.0 元），切勿追高，建議耐心等量縮拉回 174.0～181.5 元再接。"
       }
     }
   ],
@@ -1313,8 +1313,8 @@
       "name": "視陽",
       "sector": "生技醫療與隱眼",
       "market": "TW",
-      "price": 362.5,
-      "changePct": 0.97,
+      "price": 361.5,
+      "changePct": 0.7,
       "ma5": 345.8,
       "ma10": 341.2,
       "ma20": 329.88,
@@ -1330,7 +1330,7 @@
       "marginDelta": -14,
       "maAlign": "bullish_all",
       "volRatio": 1.84,
-      "bias20": 9.89,
+      "bias20": 9.59,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1358,7 +1358,7 @@
         346.5,
         338.0,
         345.5,
-        362.5
+        361.5
       ],
       "entryPlan": {
         "status": "buyable_pullback",
@@ -1375,22 +1375,22 @@
         "swingLow10": 326.5,
         "atr14": 7.96,
         "rrAtZone": 2.82,
-        "rrAtCurrent": 1.1,
-        "actionNote": "月線乖離 +9.9% 尚屬健康，但現價高於 2:1 風報比追價上限 350.5 元，建議不急追、掛單等回測 341.0～348.5 元承接（停損 323.0 元）。"
+        "rrAtCurrent": 1.16,
+        "actionNote": "月線乖離 +9.6% 尚屬健康，但現價高於 2:1 風報比追價上限 350.5 元，建議不急追、掛單等回測 341.0～348.5 元承接（停損 323.0 元）。"
       },
       "intradayHigh": 367.5,
       "intradayLow": 351.0,
-      "intradayVolumeLots": 372,
-      "intradayTime": "11:29:52",
-      "estFullDayLots": 669
+      "intradayVolumeLots": 519,
+      "intradayTime": "13:09:28",
+      "estFullDayLots": 560
     },
     {
       "code": "3491",
       "name": "昇達科",
       "sector": "低軌衛星 / 太空通訊",
       "market": "TWO",
-      "price": 1560.0,
-      "changePct": 2.3,
+      "price": 1540.0,
+      "changePct": 0.98,
       "ma5": 1588.0,
       "ma10": 1518.5,
       "ma20": 1553.75,
@@ -1406,7 +1406,7 @@
       "marginDelta": 0,
       "maAlign": "consolidation",
       "volRatio": 1.28,
-      "bias20": 0.4,
+      "bias20": -0.88,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1434,7 +1434,7 @@
         1640.0,
         1600.0,
         1620.0,
-        1560.0
+        1540.0
       ],
       "entryPlan": {
         "status": "in_zone",
@@ -1451,22 +1451,22 @@
         "swingLow10": 1380.0,
         "atr14": 80.71,
         "rrAtZone": 4.03,
-        "rrAtCurrent": 4.47,
-        "actionNote": "現價正處於 10MA～20MA 波段支撐（1545.0～1590.0 元），防守停損 1475.0 元，預估風報比 4.5:1。"
+        "rrAtCurrent": 6.15,
+        "actionNote": "現價正處於 10MA～20MA 波段支撐（1545.0～1590.0 元），防守停損 1475.0 元，預估風報比 6.2:1。"
       },
       "intradayHigh": 1620.0,
-      "intradayLow": 1540.0,
-      "intradayVolumeLots": 1629,
-      "intradayTime": "11:30:00",
-      "estFullDayLots": 2932
+      "intradayLow": 1525.0,
+      "intradayVolumeLots": 1985,
+      "intradayTime": "13:09:59",
+      "estFullDayLots": 2143
     },
     {
       "code": "2313",
       "name": "華通",
       "sector": "低軌衛星 / 太空通訊",
       "market": "TW",
-      "price": 174.0,
-      "changePct": 1.75,
+      "price": 179.0,
+      "changePct": 4.68,
       "ma5": 181.0,
       "ma10": 185.9,
       "ma20": 198.53,
@@ -1482,7 +1482,7 @@
       "marginDelta": -416,
       "maAlign": "bearish",
       "volRatio": 0.58,
-      "bias20": -12.36,
+      "bias20": -9.84,
       "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1510,7 +1510,7 @@
         187.0,
         180.0,
         181.0,
-        174.0
+        179.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -1532,17 +1532,17 @@
       },
       "intradayHigh": 184.5,
       "intradayLow": 173.0,
-      "intradayVolumeLots": 38941,
-      "intradayTime": "11:30:35",
-      "estFullDayLots": 70093
+      "intradayVolumeLots": 52025,
+      "intradayTime": "13:10:00",
+      "estFullDayLots": 56187
     },
     {
       "code": "6285",
       "name": "啟碁",
       "sector": "低軌衛星 / 太空通訊",
       "market": "TW",
-      "price": 273.0,
-      "changePct": -3.19,
+      "price": 276.0,
+      "changePct": -2.13,
       "ma5": 269.2,
       "ma10": 240.35,
       "ma20": 223.03,
@@ -1558,7 +1558,7 @@
       "marginDelta": 450,
       "maAlign": "bullish_all",
       "volRatio": 1.41,
-      "bias20": 22.41,
+      "bias20": 23.75,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1586,7 +1586,7 @@
         252.0,
         277.0,
         279.5,
-        273.0
+        276.0
       ],
       "entryPlan": {
         "status": "overheated",
@@ -1603,22 +1603,22 @@
         "swingLow10": 198.0,
         "atr14": 10.61,
         "rrAtZone": 2.8,
-        "rrAtCurrent": 0.62,
-        "actionNote": "月線正乖離達 +22.4% 已過熱（不追價上限 247.5 元），切勿追高，建議耐心等量縮拉回 239.0～245.5 元再接。"
+        "rrAtCurrent": 0.53,
+        "actionNote": "月線正乖離達 +23.8% 已過熱（不追價上限 247.5 元），切勿追高，建議耐心等量縮拉回 239.0～245.5 元再接。"
       },
       "intradayHigh": 285.0,
       "intradayLow": 268.0,
-      "intradayVolumeLots": 32405,
-      "intradayTime": "11:30:28",
-      "estFullDayLots": 58329
+      "intradayVolumeLots": 38992,
+      "intradayTime": "13:09:58",
+      "estFullDayLots": 42111
     },
     {
       "code": "6690",
       "name": "安碁資訊",
       "sector": "資安軟體 / 數位憑證",
       "market": "TWO",
-      "price": 395.5,
-      "changePct": -0.13,
+      "price": 365.5,
+      "changePct": -7.7,
       "ma5": 363.4,
       "ma10": 342.8,
       "ma20": 296.38,
@@ -1634,7 +1634,7 @@
       "marginDelta": 0,
       "maAlign": "bullish_all",
       "volRatio": 1.61,
-      "bias20": 33.44,
+      "bias20": 23.32,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1662,7 +1662,7 @@
         333.0,
         366.0,
         375.0,
-        395.5
+        365.5
       ],
       "entryPlan": {
         "status": "overheated",
@@ -1679,22 +1679,22 @@
         "swingLow10": 298.0,
         "atr14": 21.21,
         "rrAtZone": 2.8,
-        "rrAtCurrent": 0.1,
-        "actionNote": "月線正乖離達 +33.4% 已過熱（不追價上限 328.5 元），切勿追高，建議耐心等量縮拉回 317.5～326.5 元再接。"
+        "rrAtCurrent": 0.55,
+        "actionNote": "月線正乖離達 +23.3% 已過熱（不追價上限 328.5 元），切勿追高，建議耐心等量縮拉回 317.5～326.5 元再接。"
       },
       "intradayHigh": 412.0,
-      "intradayLow": 392.0,
-      "intradayVolumeLots": 5363,
-      "intradayTime": "11:30:02",
-      "estFullDayLots": 9653
+      "intradayLow": 365.0,
+      "intradayVolumeLots": 8345,
+      "intradayTime": "13:09:57",
+      "estFullDayLots": 9012
     },
     {
       "code": "2471",
       "name": "資通",
       "sector": "資安軟體 / 數位憑證",
       "market": "TW",
-      "price": 98.1,
-      "changePct": -3.82,
+      "price": 93.4,
+      "changePct": -8.43,
       "ma5": 99.14,
       "ma10": 92.82,
       "ma20": 83.57,
@@ -1710,7 +1710,7 @@
       "marginDelta": -392,
       "maAlign": "bullish_all",
       "volRatio": 0.83,
-      "bias20": 17.39,
+      "bias20": 11.76,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1738,7 +1738,7 @@
         95.2,
         98.3,
         101.0,
-        98.1
+        93.4
       ],
       "entryPlan": {
         "status": "overheated",
@@ -1755,22 +1755,22 @@
         "swingLow10": 76.0,
         "atr14": 4.76,
         "rrAtZone": 2.82,
-        "rrAtCurrent": 1.04,
-        "actionNote": "月線正乖離達 +17.4% 已過熱（不追價上限 92.7 元），切勿追高，建議耐心等量縮拉回 89.6～92.0 元再接。"
+        "rrAtCurrent": 1.92,
+        "actionNote": "月線正乖離達 +11.8% 已過熱（不追價上限 92.7 元），切勿追高，建議耐心等量縮拉回 89.6～92.0 元再接。"
       },
       "intradayHigh": 104.5,
-      "intradayLow": 98.1,
-      "intradayVolumeLots": 7889,
-      "intradayTime": "11:30:41",
-      "estFullDayLots": 14200
+      "intradayLow": 92.6,
+      "intradayVolumeLots": 13675,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 14769
     },
     {
       "code": "3029",
       "name": "零壹",
       "sector": "資安軟體 / 數位憑證",
       "market": "TW",
-      "price": 166.5,
-      "changePct": 1.22,
+      "price": 161.5,
+      "changePct": -1.82,
       "ma5": 165.9,
       "ma10": 157.25,
       "ma20": 146.12,
@@ -1786,7 +1786,7 @@
       "marginDelta": -491,
       "maAlign": "bullish_short",
       "volRatio": 0.96,
-      "bias20": 13.95,
+      "bias20": 10.53,
       "momentum": "bullish_hold",
       "pullbackSignal": true,
       "newHigh60d": false,
@@ -1814,11 +1814,11 @@
         161.5,
         171.5,
         172.5,
-        166.5
+        161.5
       ],
       "entryPlan": {
-        "status": "overheated",
-        "statusLabel": "🔴 乖離過熱勿追",
+        "status": "buyable_pullback",
+        "statusLabel": "🟡 高於追價線・等拉回買區",
         "strategyType": "pullback",
         "basis": "10MA～20MA 波段支撐",
         "entryLow": 146.0,
@@ -1831,22 +1831,22 @@
         "swingLow10": 145.0,
         "atr14": 5.11,
         "rrAtZone": 4.81,
-        "rrAtCurrent": 0.8,
-        "actionNote": "月線正乖離達 +13.9% 已過熱（不追價上限 156.5 元），切勿追高，建議耐心等量縮拉回 146.0～152.5 元再接。"
+        "rrAtCurrent": 1.25,
+        "actionNote": "月線乖離 +10.5% 尚屬健康，但現價高於 2:1 風報比追價上限 156.5 元，建議不急追、掛單等回測 146.0～152.5 元承接（停損 141.5 元）。"
       },
       "intradayHigh": 170.5,
-      "intradayLow": 163.0,
-      "intradayVolumeLots": 4632,
-      "intradayTime": "11:30:00",
-      "estFullDayLots": 8337
+      "intradayLow": 161.0,
+      "intradayVolumeLots": 6571,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 7096
     },
     {
       "code": "3017",
       "name": "奇鋐",
       "sector": "AI 散熱與高速傳輸",
       "market": "TW",
-      "price": 2310.0,
-      "changePct": 9.22,
+      "price": 2325.0,
+      "changePct": 9.93,
       "ma5": 2406.0,
       "ma10": 2375.0,
       "ma20": 2586.5,
@@ -1862,7 +1862,7 @@
       "marginDelta": -91,
       "maAlign": "bearish",
       "volRatio": 0.78,
-      "bias20": -10.69,
+      "bias20": -10.11,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1890,7 +1890,7 @@
         2505.0,
         2485.0,
         2345.0,
-        2310.0
+        2325.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -1912,17 +1912,17 @@
       },
       "intradayHigh": 2325.0,
       "intradayLow": 2145.0,
-      "intradayVolumeLots": 2583,
-      "intradayTime": "11:30:01",
-      "estFullDayLots": 4649
+      "intradayVolumeLots": 2994,
+      "intradayTime": "13:08:08",
+      "estFullDayLots": 3233
     },
     {
       "code": "2059",
       "name": "川湖",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 5560.0,
-      "changePct": 6.51,
+      "price": 5515.0,
+      "changePct": 5.65,
       "ma5": 5678.0,
       "ma10": 5781.0,
       "ma20": 6449.75,
@@ -1938,7 +1938,7 @@
       "marginDelta": -1,
       "maAlign": "bearish",
       "volRatio": 1.12,
-      "bias20": -13.8,
+      "bias20": -14.49,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -1966,7 +1966,7 @@
         5860.0,
         5850.0,
         5470.0,
-        5560.0
+        5515.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -1988,17 +1988,17 @@
       },
       "intradayHigh": 5620.0,
       "intradayLow": 5350.0,
-      "intradayVolumeLots": 220,
-      "intradayTime": "11:30:10",
-      "estFullDayLots": 396
+      "intradayVolumeLots": 256,
+      "intradayTime": "13:10:00",
+      "estFullDayLots": 276
     },
     {
       "code": "2330",
       "name": "台積電",
       "sector": "晶圓代工 / 半導體設備",
       "market": "TW",
-      "price": 2125.0,
-      "changePct": 2.91,
+      "price": 2115.0,
+      "changePct": 2.42,
       "ma5": 2124.0,
       "ma10": 2081.0,
       "ma20": 2148.5,
@@ -2014,7 +2014,7 @@
       "marginDelta": 555,
       "maAlign": "bearish",
       "volRatio": 0.71,
-      "bias20": -1.09,
+      "bias20": -1.56,
       "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2042,7 +2042,7 @@
         2125.0,
         2195.0,
         2145.0,
-        2125.0
+        2115.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -2064,17 +2064,17 @@
       },
       "intradayHigh": 2140.0,
       "intradayLow": 2095.0,
-      "intradayVolumeLots": 9497,
-      "intradayTime": "11:30:10",
-      "estFullDayLots": 17094
+      "intradayVolumeLots": 11332,
+      "intradayTime": "13:10:00",
+      "estFullDayLots": 12238
     },
     {
       "code": "3131",
       "name": "弘塑",
       "sector": "晶圓代工 / 半導體設備",
       "market": "TWO",
-      "price": 1085.0,
-      "changePct": 0.0,
+      "price": 1095.0,
+      "changePct": 0.92,
       "ma5": 1178.0,
       "ma10": 1229.5,
       "ma20": 1397.25,
@@ -2090,7 +2090,7 @@
       "marginDelta": 0,
       "maAlign": "bearish",
       "volRatio": 0.68,
-      "bias20": -22.35,
+      "bias20": -21.63,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2118,7 +2118,7 @@
         1155.0,
         1250.0,
         1180.0,
-        1085.0
+        1095.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -2140,17 +2140,17 @@
       },
       "intradayHigh": 1115.0,
       "intradayLow": 1075.0,
-      "intradayVolumeLots": 200,
-      "intradayTime": "11:30:00",
-      "estFullDayLots": 360
+      "intradayVolumeLots": 309,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 333
     },
     {
       "code": "2345",
       "name": "智邦",
       "sector": "網通 / 光通訊 CPO",
       "market": "TW",
-      "price": 1580.0,
-      "changePct": 5.69,
+      "price": 1585.0,
+      "changePct": 6.02,
       "ma5": 1733.0,
       "ma10": 1682.5,
       "ma20": 1638.75,
@@ -2166,7 +2166,7 @@
       "marginDelta": -2,
       "maAlign": "consolidation",
       "volRatio": 1.05,
-      "bias20": -3.59,
+      "bias20": -3.28,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2194,7 +2194,7 @@
         1840.0,
         1840.0,
         1660.0,
-        1580.0
+        1585.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -2216,9 +2216,9 @@
       },
       "intradayHigh": 1595.0,
       "intradayLow": 1485.0,
-      "intradayVolumeLots": 3272,
-      "intradayTime": "11:30:01",
-      "estFullDayLots": 5889
+      "intradayVolumeLots": 4075,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 4401
     },
     {
       "code": "3653",
@@ -2292,17 +2292,17 @@
       },
       "intradayHigh": 4925.0,
       "intradayLow": 4550.0,
-      "intradayVolumeLots": 777,
-      "intradayTime": "11:29:31",
-      "estFullDayLots": 1398
+      "intradayVolumeLots": 789,
+      "intradayTime": "13:09:51",
+      "estFullDayLots": 852
     },
     {
       "code": "2382",
       "name": "廣達",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 292.0,
-      "changePct": 0.86,
+      "price": 290.0,
+      "changePct": 0.17,
       "ma5": 282.6,
       "ma10": 273.0,
       "ma20": 273.07,
@@ -2318,7 +2318,7 @@
       "marginDelta": -132,
       "maAlign": "bullish_short",
       "volRatio": 0.91,
-      "bias20": 6.93,
+      "bias20": 6.2,
       "momentum": "golden_strong",
       "pullbackSignal": true,
       "newHigh60d": false,
@@ -2346,7 +2346,7 @@
         281.0,
         285.5,
         286.5,
-        292.0
+        290.0
       ],
       "entryPlan": {
         "status": "buyable_pullback",
@@ -2363,22 +2363,22 @@
         "swingLow10": 258.5,
         "atr14": 5.04,
         "rrAtZone": 3.3,
-        "rrAtCurrent": 1.11,
-        "actionNote": "月線乖離 +6.9% 尚屬健康，但現價高於 2:1 風報比追價上限 283.5 元，建議不急追、掛單等回測 273.0～283.0 元承接（停損 264.5 元）。"
+        "rrAtCurrent": 1.27,
+        "actionNote": "月線乖離 +6.2% 尚屬健康，但現價高於 2:1 風報比追價上限 283.5 元，建議不急追、掛單等回測 273.0～283.0 元承接（停損 264.5 元）。"
       },
       "intradayHigh": 294.0,
       "intradayLow": 290.0,
-      "intradayVolumeLots": 7340,
-      "intradayTime": "11:29:53",
-      "estFullDayLots": 13212
+      "intradayVolumeLots": 11762,
+      "intradayTime": "13:09:56",
+      "estFullDayLots": 12702
     },
     {
       "code": "3665",
       "name": "貿聯-KY",
       "sector": "AI 散熱與高速傳輸",
       "market": "TW",
-      "price": 1145.0,
-      "changePct": 0.0,
+      "price": 1135.0,
+      "changePct": -0.87,
       "ma5": 1277.0,
       "ma10": 1292.0,
       "ma20": 1478.75,
@@ -2394,7 +2394,7 @@
       "marginDelta": 2,
       "maAlign": "bearish",
       "volRatio": 1.05,
-      "bias20": -22.57,
+      "bias20": -23.25,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2422,7 +2422,7 @@
         1335.0,
         1310.0,
         1265.0,
-        1145.0
+        1135.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -2444,17 +2444,17 @@
       },
       "intradayHigh": 1175.0,
       "intradayLow": 1135.0,
-      "intradayVolumeLots": 1686,
-      "intradayTime": "11:30:02",
-      "estFullDayLots": 3034
+      "intradayVolumeLots": 2554,
+      "intradayTime": "13:10:00",
+      "estFullDayLots": 2758
     },
     {
       "code": "1519",
       "name": "華城",
       "sector": "重電綠能與電機",
       "market": "TW",
-      "price": 604.0,
-      "changePct": 2.37,
+      "price": 608.0,
+      "changePct": 3.05,
       "ma5": 602.6,
       "ma10": 549.0,
       "ma20": 534.38,
@@ -2470,7 +2470,7 @@
       "marginDelta": -91,
       "maAlign": "bullish_short",
       "volRatio": 0.62,
-      "bias20": 13.03,
+      "bias20": 13.78,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2498,7 +2498,7 @@
         617.0,
         619.0,
         603.0,
-        604.0
+        608.0
       ],
       "entryPlan": {
         "status": "overheated",
@@ -2515,22 +2515,22 @@
         "swingLow10": 483.0,
         "atr14": 17.93,
         "rrAtZone": 4.33,
-        "rrAtCurrent": 0.75,
-        "actionNote": "月線正乖離達 +13.0% 已過熱（不追價上限 567.0 元），切勿追高，建議耐心等量縮拉回 534.0～557.0 元再接。"
+        "rrAtCurrent": 0.67,
+        "actionNote": "月線正乖離達 +13.8% 已過熱（不追價上限 567.0 元），切勿追高，建議耐心等量縮拉回 534.0～557.0 元再接。"
       },
       "intradayHigh": 619.0,
       "intradayLow": 588.0,
-      "intradayVolumeLots": 1396,
-      "intradayTime": "11:29:59",
-      "estFullDayLots": 2512
+      "intradayVolumeLots": 1801,
+      "intradayTime": "13:09:51",
+      "estFullDayLots": 1945
     },
     {
       "code": "2454",
       "name": "聯發科",
       "sector": "IC 設計 / ASIC",
       "market": "TW",
-      "price": 3535.0,
-      "changePct": 0.71,
+      "price": 3520.0,
+      "changePct": 0.28,
       "ma5": 3662.0,
       "ma10": 3590.5,
       "ma20": 3716.0,
@@ -2546,7 +2546,7 @@
       "marginDelta": -120,
       "maAlign": "bearish",
       "volRatio": 0.84,
-      "bias20": -4.87,
+      "bias20": -5.27,
       "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2574,7 +2574,7 @@
         3630.0,
         3830.0,
         3730.0,
-        3535.0
+        3520.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -2595,18 +2595,18 @@
         "actionNote": "目前位於月線 (3720.0 元) 下方偏弱整理，建議不接刀，待站回 3695.0～3775.0 元再評估。"
       },
       "intradayHigh": 3645.0,
-      "intradayLow": 3530.0,
-      "intradayVolumeLots": 2859,
-      "intradayTime": "11:30:31",
-      "estFullDayLots": 5146
+      "intradayLow": 3510.0,
+      "intradayVolumeLots": 3881,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 4191
     },
     {
       "code": "3324",
       "name": "雙鴻",
       "sector": "AI 散熱與高速傳輸",
       "market": "TWO",
-      "price": 804.0,
-      "changePct": 5.93,
+      "price": 794.0,
+      "changePct": 4.61,
       "ma5": 852.8,
       "ma10": 834.4,
       "ma20": 944.85,
@@ -2622,7 +2622,7 @@
       "marginDelta": 0,
       "maAlign": "bearish",
       "volRatio": 0.52,
-      "bias20": -14.91,
+      "bias20": -15.97,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2650,7 +2650,7 @@
         886.0,
         914.0,
         842.0,
-        804.0
+        794.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -2672,17 +2672,17 @@
       },
       "intradayHigh": 814.0,
       "intradayLow": 765.0,
-      "intradayVolumeLots": 3847,
-      "intradayTime": "11:30:00",
-      "estFullDayLots": 6924
+      "intradayVolumeLots": 4495,
+      "intradayTime": "13:10:00",
+      "estFullDayLots": 4854
     },
     {
       "code": "2317",
       "name": "鴻海",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 224.0,
-      "changePct": 2.05,
+      "price": 223.5,
+      "changePct": 1.82,
       "ma5": 222.3,
       "ma10": 215.75,
       "ma20": 218.43,
@@ -2698,7 +2698,7 @@
       "marginDelta": -155,
       "maAlign": "bullish_short",
       "volRatio": 0.76,
-      "bias20": 2.55,
+      "bias20": 2.32,
       "momentum": "bullish_hold",
       "pullbackSignal": true,
       "newHigh60d": false,
@@ -2726,7 +2726,7 @@
         222.5,
         228.0,
         225.5,
-        224.0
+        223.5
       ],
       "entryPlan": {
         "status": "in_zone",
@@ -2743,22 +2743,22 @@
         "swingLow10": 206.0,
         "atr14": 4.61,
         "rrAtZone": 3.62,
-        "rrAtCurrent": 2.21,
+        "rrAtCurrent": 2.33,
         "actionNote": "現價正處於 10MA～20MA 波段支撐（217.0～222.5 元）（量縮惜售佳），防守停損 210.0 元，預估風報比 3.6:1。"
       },
       "intradayHigh": 225.0,
       "intradayLow": 219.0,
-      "intradayVolumeLots": 10480,
-      "intradayTime": "11:29:59",
-      "estFullDayLots": 18864
+      "intradayVolumeLots": 16583,
+      "intradayTime": "13:10:15",
+      "estFullDayLots": 17909
     },
     {
       "code": "3661",
       "name": "世芯-KY",
       "sector": "IC 設計 / ASIC",
       "market": "TW",
-      "price": 4210.0,
-      "changePct": 0.24,
+      "price": 4145.0,
+      "changePct": -1.31,
       "ma5": 4525.0,
       "ma10": 4317.5,
       "ma20": 4166.0,
@@ -2774,7 +2774,7 @@
       "marginDelta": -121,
       "maAlign": "bullish_short",
       "volRatio": 0.58,
-      "bias20": 1.06,
+      "bias20": -0.5,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2802,7 +2802,7 @@
         4585.0,
         4695.0,
         4665.0,
-        4210.0
+        4145.0
       ],
       "entryPlan": {
         "status": "in_zone",
@@ -2819,22 +2819,22 @@
         "swingLow10": 3765.0,
         "atr14": 162.86,
         "rrAtZone": 3.57,
-        "rrAtCurrent": 4.68,
-        "actionNote": "現價正處於 10MA～20MA 波段支撐（4165.0～4345.0 元）（量縮惜售佳），防守停損 4025.0 元，預估風報比 4.7:1。"
+        "rrAtCurrent": 7.75,
+        "actionNote": "現價正處於 10MA～20MA 波段支撐（4165.0～4345.0 元）（量縮惜售佳），防守停損 4025.0 元，預估風報比 7.8:1。"
       },
       "intradayHigh": 4305.0,
       "intradayLow": 4110.0,
-      "intradayVolumeLots": 2691,
-      "intradayTime": "11:30:21",
-      "estFullDayLots": 4843
+      "intradayVolumeLots": 3080,
+      "intradayTime": "13:09:55",
+      "estFullDayLots": 3326
     },
     {
       "code": "2308",
       "name": "台達電",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 1050.0,
-      "changePct": 6.06,
+      "price": 1040.0,
+      "changePct": 5.05,
       "ma5": 1049.0,
       "ma10": 1007.5,
       "ma20": 1070.25,
@@ -2850,7 +2850,7 @@
       "marginDelta": 40,
       "maAlign": "bearish",
       "volRatio": 0.81,
-      "bias20": -1.89,
+      "bias20": -2.83,
       "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2878,7 +2878,7 @@
         1050.0,
         1110.0,
         1060.0,
-        1050.0
+        1040.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -2900,17 +2900,17 @@
       },
       "intradayHigh": 1070.0,
       "intradayLow": 1005.0,
-      "intradayVolumeLots": 6511,
-      "intradayTime": "11:30:00",
-      "estFullDayLots": 11719
+      "intradayVolumeLots": 7839,
+      "intradayTime": "13:10:00",
+      "estFullDayLots": 8466
     },
     {
       "code": "2383",
       "name": "台光電",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 3185.0,
-      "changePct": 3.07,
+      "price": 3255.0,
+      "changePct": 5.34,
       "ma5": 3599.0,
       "ma10": 3654.0,
       "ma20": 3854.25,
@@ -2926,7 +2926,7 @@
       "marginDelta": -211,
       "maAlign": "bearish",
       "volRatio": 0.97,
-      "bias20": -17.36,
+      "bias20": -15.55,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -2954,7 +2954,7 @@
         3780.0,
         3725.0,
         3390.0,
-        3185.0
+        3255.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -2974,19 +2974,19 @@
         "rrAtCurrent": 0.0,
         "actionNote": "目前位於月線 (3855.0 元) 下方偏弱整理，建議不接刀，待站回 3830.0～3915.0 元再評估。"
       },
-      "intradayHigh": 3240.0,
+      "intradayHigh": 3295.0,
       "intradayLow": 3085.0,
-      "intradayVolumeLots": 2202,
-      "intradayTime": "11:30:01",
-      "estFullDayLots": 3963
+      "intradayVolumeLots": 2955,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 3191
     },
     {
       "code": "6213",
       "name": "聯茂",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 396.5,
-      "changePct": 1.15,
+      "price": 413.5,
+      "changePct": 5.48,
       "ma5": 454.8,
       "ma10": 457.95,
       "ma20": 479.27,
@@ -3002,7 +3002,7 @@
       "marginDelta": 220,
       "maAlign": "bearish",
       "volRatio": 0.9,
-      "bias20": -17.27,
+      "bias20": -13.72,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3030,7 +3030,7 @@
         471.0,
         458.5,
         435.5,
-        396.5
+        413.5
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3050,19 +3050,19 @@
         "rrAtCurrent": 0.0,
         "actionNote": "目前位於月線 (479.5 元) 下方偏弱整理，建議不接刀，待站回 476.5～486.5 元再評估。"
       },
-      "intradayHigh": 404.0,
+      "intradayHigh": 420.0,
       "intradayLow": 384.5,
-      "intradayVolumeLots": 10208,
-      "intradayTime": "11:29:57",
-      "estFullDayLots": 18374
+      "intradayVolumeLots": 16690,
+      "intradayTime": "13:10:02",
+      "estFullDayLots": 18025
     },
     {
       "code": "3037",
       "name": "欣興",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 544.0,
-      "changePct": 2.26,
+      "price": 556.0,
+      "changePct": 4.51,
       "ma5": 611.6,
       "ma10": 609.9,
       "ma20": 665.45,
@@ -3078,7 +3078,7 @@
       "marginDelta": 821,
       "maAlign": "bearish",
       "volRatio": 0.84,
-      "bias20": -18.25,
+      "bias20": -16.45,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3106,7 +3106,7 @@
         633.0,
         651.0,
         586.0,
-        544.0
+        556.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3126,19 +3126,19 @@
         "rrAtCurrent": 0.0,
         "actionNote": "目前位於月線 (666.0 元) 下方偏弱整理，建議不接刀，待站回 662.0～676.0 元再評估。"
       },
-      "intradayHigh": 555.0,
+      "intradayHigh": 571.0,
       "intradayLow": 531.0,
-      "intradayVolumeLots": 20559,
-      "intradayTime": "11:30:06",
-      "estFullDayLots": 37006
+      "intradayVolumeLots": 29226,
+      "intradayTime": "13:09:56",
+      "estFullDayLots": 31564
     },
     {
       "code": "3189",
       "name": "景碩",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 349.0,
-      "changePct": -1.55,
+      "price": 355.5,
+      "changePct": 0.28,
       "ma5": 407.3,
       "ma10": 415.2,
       "ma20": 483.8,
@@ -3154,7 +3154,7 @@
       "marginDelta": 83,
       "maAlign": "bearish",
       "volRatio": 0.76,
-      "bias20": -27.86,
+      "bias20": -26.52,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3182,7 +3182,7 @@
         411.0,
         431.0,
         393.5,
-        349.0
+        355.5
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3204,17 +3204,17 @@
       },
       "intradayHigh": 363.0,
       "intradayLow": 343.0,
-      "intradayVolumeLots": 16426,
-      "intradayTime": "11:29:57",
-      "estFullDayLots": 29566
+      "intradayVolumeLots": 25124,
+      "intradayTime": "13:09:57",
+      "estFullDayLots": 27133
     },
     {
       "code": "8046",
       "name": "南電",
       "sector": "CCL / PCB 與載板",
       "market": "TW",
-      "price": 439.5,
-      "changePct": -1.24,
+      "price": 458.0,
+      "changePct": 2.92,
       "ma5": 500.4,
       "ma10": 517.15,
       "ma20": 620.58,
@@ -3230,7 +3230,7 @@
       "marginDelta": 72,
       "maAlign": "bearish",
       "volRatio": 2.32,
-      "bias20": -29.18,
+      "bias20": -26.2,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3258,7 +3258,7 @@
         505.0,
         519.0,
         494.0,
-        439.5
+        458.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3278,19 +3278,19 @@
         "rrAtCurrent": 0.0,
         "actionNote": "目前位於月線 (621.0 元) 下方偏弱整理，建議不接刀，待站回 617.0～630.0 元再評估。"
       },
-      "intradayHigh": 448.5,
+      "intradayHigh": 466.5,
       "intradayLow": 423.5,
-      "intradayVolumeLots": 12709,
-      "intradayTime": "11:29:58",
-      "estFullDayLots": 22876
+      "intradayVolumeLots": 21169,
+      "intradayTime": "13:10:03",
+      "estFullDayLots": 22862
     },
     {
       "code": "3443",
       "name": "創意",
       "sector": "IC 設計 / ASIC",
       "market": "TW",
-      "price": 6515.0,
-      "changePct": 8.04,
+      "price": 6415.0,
+      "changePct": 6.38,
       "ma5": 6637.0,
       "ma10": 6426.5,
       "ma20": 6288.25,
@@ -3306,7 +3306,7 @@
       "marginDelta": -59,
       "maAlign": "consolidation",
       "volRatio": 0.77,
-      "bias20": 3.61,
+      "bias20": 2.02,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3334,7 +3334,7 @@
         6760.0,
         6800.0,
         6700.0,
-        6515.0
+        6415.0
       ],
       "entryPlan": {
         "status": "in_zone",
@@ -3351,22 +3351,22 @@
         "swingLow10": 5915.0,
         "atr14": 247.14,
         "rrAtZone": 2.94,
-        "rrAtCurrent": 2.1,
-        "actionNote": "現價正處於 10MA～20MA 波段支撐（6285.0～6555.0 元）（量縮惜售佳），防守停損 6070.0 元，預估風報比 2.9:1。"
+        "rrAtCurrent": 3.0,
+        "actionNote": "現價正處於 10MA～20MA 波段支撐（6285.0～6555.0 元）（量縮惜售佳），防守停損 6070.0 元，預估風報比 3.0:1。"
       },
       "intradayHigh": 6535.0,
       "intradayLow": 6140.0,
-      "intradayVolumeLots": 1318,
-      "intradayTime": "11:30:00",
-      "estFullDayLots": 2372
+      "intradayVolumeLots": 1493,
+      "intradayTime": "13:09:55",
+      "estFullDayLots": 1612
     },
     {
       "code": "3363",
       "name": "上詮",
       "sector": "網通 / 光通訊 CPO",
       "market": "TWO",
-      "price": 215.5,
-      "changePct": 0.0,
+      "price": 216.5,
+      "changePct": 0.46,
       "ma5": 234.5,
       "ma10": 235.3,
       "ma20": 295.57,
@@ -3382,7 +3382,7 @@
       "marginDelta": 0,
       "maAlign": "bearish",
       "volRatio": 0.58,
-      "bias20": -27.09,
+      "bias20": -26.75,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3410,7 +3410,7 @@
         236.0,
         243.0,
         239.0,
-        215.5
+        216.5
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3430,19 +3430,19 @@
         "rrAtCurrent": 0.0,
         "actionNote": "目前位於月線 (296.0 元) 下方偏弱整理，建議不接刀，待站回 294.0～300.5 元再評估。"
       },
-      "intradayHigh": 219.5,
+      "intradayHigh": 220.0,
       "intradayLow": 208.5,
-      "intradayVolumeLots": 1763,
-      "intradayTime": "11:29:55",
-      "estFullDayLots": 3173
+      "intradayVolumeLots": 2301,
+      "intradayTime": "13:10:00",
+      "estFullDayLots": 2485
     },
     {
       "code": "5274",
       "name": "信驊",
       "sector": "IC 設計 / ASIC",
       "market": "TWO",
-      "price": 9795.0,
-      "changePct": -7.77,
+      "price": 9685.0,
+      "changePct": -8.8,
       "ma5": 11914.0,
       "ma10": 11549.5,
       "ma20": 11232.75,
@@ -3458,7 +3458,7 @@
       "marginDelta": 0,
       "maAlign": "consolidation",
       "volRatio": 0.84,
-      "bias20": -12.8,
+      "bias20": -13.78,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3486,7 +3486,7 @@
         12440.0,
         11885.0,
         11800.0,
-        9795.0
+        9685.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3508,17 +3508,17 @@
       },
       "intradayHigh": 10745.0,
       "intradayLow": 9600.0,
-      "intradayVolumeLots": 592,
-      "intradayTime": "11:29:33",
-      "estFullDayLots": 1065
+      "intradayVolumeLots": 699,
+      "intradayTime": "13:09:50",
+      "estFullDayLots": 754
     },
     {
       "code": "6274",
       "name": "台燿",
       "sector": "CCL / PCB 與載板",
       "market": "TWO",
-      "price": 510.0,
-      "changePct": 0.2,
+      "price": 518.0,
+      "changePct": 1.77,
       "ma5": 573.2,
       "ma10": 581.4,
       "ma20": 677.65,
@@ -3534,7 +3534,7 @@
       "marginDelta": 0,
       "maAlign": "bearish",
       "volRatio": 2.04,
-      "bias20": -24.74,
+      "bias20": -23.56,
       "momentum": "death",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3562,7 +3562,7 @@
         576.0,
         589.0,
         565.0,
-        510.0
+        518.0
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3582,19 +3582,19 @@
         "rrAtCurrent": 0.0,
         "actionNote": "目前位於月線 (678.0 元) 下方偏弱整理，建議不接刀，待站回 674.0～688.0 元再評估。"
       },
-      "intradayHigh": 516.0,
+      "intradayHigh": 532.0,
       "intradayLow": 485.0,
-      "intradayVolumeLots": 6848,
-      "intradayTime": "11:29:57",
-      "estFullDayLots": 12326
+      "intradayVolumeLots": 10859,
+      "intradayTime": "13:10:02",
+      "estFullDayLots": 11727
     },
     {
       "code": "3231",
       "name": "緯創",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 146.5,
-      "changePct": 2.09,
+      "price": 145.5,
+      "changePct": 1.39,
       "ma5": 147.3,
       "ma10": 147.25,
       "ma20": 155.15,
@@ -3610,7 +3610,7 @@
       "marginDelta": -2657,
       "maAlign": "bearish",
       "volRatio": 0.42,
-      "bias20": -5.58,
+      "bias20": -6.22,
       "momentum": "neutral",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3638,7 +3638,7 @@
         148.5,
         152.5,
         148.0,
-        146.5
+        145.5
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3660,17 +3660,17 @@
       },
       "intradayHigh": 147.5,
       "intradayLow": 143.0,
-      "intradayVolumeLots": 6992,
-      "intradayTime": "11:30:36",
-      "estFullDayLots": 12585
+      "intradayVolumeLots": 11697,
+      "intradayTime": "13:10:02",
+      "estFullDayLots": 12632
     },
     {
       "code": "2603",
       "name": "長榮",
       "sector": "航運與航空",
       "market": "TW",
-      "price": 257.0,
-      "changePct": 0.19,
+      "price": 257.5,
+      "changePct": 0.39,
       "ma5": 256.3,
       "ma10": 253.45,
       "ma20": 256.02,
@@ -3686,7 +3686,7 @@
       "marginDelta": -106,
       "maAlign": "bullish_short",
       "volRatio": 0.55,
-      "bias20": 0.38,
+      "bias20": 0.58,
       "momentum": "bullish_hold",
       "pullbackSignal": true,
       "newHigh60d": false,
@@ -3714,7 +3714,7 @@
         251.5,
         262.0,
         259.5,
-        257.0
+        257.5
       ],
       "entryPlan": {
         "status": "in_zone",
@@ -3731,22 +3731,22 @@
         "swingLow10": 243.5,
         "atr14": 4.14,
         "rrAtZone": 3.84,
-        "rrAtCurrent": 3.95,
-        "actionNote": "現價正處於 10MA～20MA 波段支撐（254.5～260.0 元）（量縮惜售佳），防守停損 246.5 元，預估風報比 4.0:1。"
+        "rrAtCurrent": 3.73,
+        "actionNote": "現價正處於 10MA～20MA 波段支撐（254.5～260.0 元）（量縮惜售佳），防守停損 246.5 元，預估風報比 3.8:1。"
       },
       "intradayHigh": 259.5,
       "intradayLow": 255.5,
-      "intradayVolumeLots": 1394,
-      "intradayTime": "11:30:00",
-      "estFullDayLots": 2509
+      "intradayVolumeLots": 3028,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 3270
     },
     {
       "code": "2002",
       "name": "中鋼",
       "sector": "傳產塑化與鋼鐵",
       "market": "TW",
-      "price": 17.3,
-      "changePct": -0.29,
+      "price": 17.35,
+      "changePct": 0.0,
       "ma5": 17.38,
       "ma10": 17.27,
       "ma20": 17.41,
@@ -3762,7 +3762,7 @@
       "marginDelta": -1018,
       "maAlign": "bearish",
       "volRatio": 0.66,
-      "bias20": -0.63,
+      "bias20": -0.34,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3790,7 +3790,7 @@
         17.5,
         17.55,
         17.4,
-        17.3
+        17.35
       ],
       "entryPlan": {
         "status": "avoid",
@@ -3812,17 +3812,17 @@
       },
       "intradayHigh": 17.4,
       "intradayLow": 17.25,
-      "intradayVolumeLots": 5404,
-      "intradayTime": "11:30:00",
-      "estFullDayLots": 9727
+      "intradayVolumeLots": 8321,
+      "intradayTime": "13:10:21",
+      "estFullDayLots": 8986
     },
     {
       "code": "3036",
       "name": "文曄",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 197.5,
-      "changePct": -0.25,
+      "price": 205.0,
+      "changePct": 3.54,
       "ma5": 191.6,
       "ma10": 179.5,
       "ma20": 174.18,
@@ -3838,7 +3838,7 @@
       "marginDelta": -110,
       "maAlign": "bullish_short",
       "volRatio": 0.79,
-      "bias20": 13.39,
+      "bias20": 17.69,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3866,7 +3866,7 @@
         194.0,
         188.5,
         191.5,
-        197.5
+        205.0
       ],
       "entryPlan": {
         "status": "overheated",
@@ -3883,22 +3883,22 @@
         "swingLow10": 161.5,
         "atr14": 5.75,
         "rrAtZone": 3.49,
-        "rrAtCurrent": 0.43,
-        "actionNote": "月線正乖離達 +13.4% 已過熱（不追價上限 182.0 元），切勿追高，建議耐心等量縮拉回 174.0～181.5 元再接。"
+        "rrAtCurrent": 0.14,
+        "actionNote": "月線正乖離達 +17.7% 已過熱（不追價上限 182.0 元），切勿追高，建議耐心等量縮拉回 174.0～181.5 元再接。"
       },
-      "intradayHigh": 201.5,
+      "intradayHigh": 209.0,
       "intradayLow": 196.0,
-      "intradayVolumeLots": 4922,
-      "intradayTime": "11:30:01",
-      "estFullDayLots": 8859
+      "intradayVolumeLots": 14822,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 16007
     },
     {
       "code": "2451",
       "name": "創見",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 293.5,
-      "changePct": 0.69,
+      "price": 296.5,
+      "changePct": 1.72,
       "ma5": 276.9,
       "ma10": 251.25,
       "ma20": 244.28,
@@ -3914,7 +3914,7 @@
       "marginDelta": -112,
       "maAlign": "bullish_short",
       "volRatio": 1.29,
-      "bias20": 20.15,
+      "bias20": 21.38,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -3942,7 +3942,7 @@
         260.5,
         280.5,
         287.5,
-        293.5
+        296.5
       ],
       "entryPlan": {
         "status": "overheated",
@@ -3959,22 +3959,22 @@
         "swingLow10": 218.5,
         "atr14": 8.96,
         "rrAtZone": 4.52,
-        "rrAtCurrent": 0.3,
-        "actionNote": "月線正乖離達 +20.1% 已過熱（不追價上限 260.5 元），切勿追高，建議耐心等量縮拉回 244.0～255.0 元再接。"
+        "rrAtCurrent": 0.23,
+        "actionNote": "月線正乖離達 +21.4% 已過熱（不追價上限 260.5 元），切勿追高，建議耐心等量縮拉回 244.0～255.0 元再接。"
       },
-      "intradayHigh": 297.5,
+      "intradayHigh": 298.0,
       "intradayLow": 290.5,
-      "intradayVolumeLots": 3414,
-      "intradayTime": "11:30:20",
-      "estFullDayLots": 6145
+      "intradayVolumeLots": 6965,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 7522
     },
     {
       "code": "3706",
       "name": "神達",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 73.8,
-      "changePct": 1.1,
+      "price": 73.5,
+      "changePct": 0.68,
       "ma5": 68.86,
       "ma10": 64.61,
       "ma20": 62.18,
@@ -3990,7 +3990,7 @@
       "marginDelta": -474,
       "maAlign": "bullish_short",
       "volRatio": 1.2,
-      "bias20": 18.69,
+      "bias20": 18.21,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -4018,7 +4018,7 @@
         65.3,
         69.7,
         72.3,
-        73.8
+        73.5
       ],
       "entryPlan": {
         "status": "overheated",
@@ -4035,22 +4035,22 @@
         "swingLow10": 59.2,
         "atr14": 1.98,
         "rrAtZone": 4.51,
-        "rrAtCurrent": 0.32,
-        "actionNote": "月線正乖離達 +18.7% 已過熱（不追價上限 66.1 元），切勿追高，建議耐心等量縮拉回 62.1～64.8 元再接。"
+        "rrAtCurrent": 0.35,
+        "actionNote": "月線正乖離達 +18.2% 已過熱（不追價上限 66.1 元），切勿追高，建議耐心等量縮拉回 62.1～64.8 元再接。"
       },
       "intradayHigh": 74.0,
       "intradayLow": 72.4,
-      "intradayVolumeLots": 9421,
-      "intradayTime": "11:29:57",
-      "estFullDayLots": 16957
+      "intradayVolumeLots": 12842,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 13869
     },
     {
       "code": "6446",
       "name": "藥華藥",
       "sector": "生技醫療與隱眼",
       "market": "TW",
-      "price": 1435.0,
-      "changePct": -0.69,
+      "price": 1425.0,
+      "changePct": -1.38,
       "ma5": 1309.0,
       "ma10": 1279.5,
       "ma20": 1261.0,
@@ -4066,7 +4066,7 @@
       "marginDelta": -85,
       "maAlign": "bullish_all",
       "volRatio": 5.19,
-      "bias20": 13.8,
+      "bias20": 13.01,
       "momentum": "golden_strong",
       "pullbackSignal": false,
       "newHigh60d": true,
@@ -4094,7 +4094,7 @@
         1225.0,
         1290.0,
         1325.0,
-        1435.0
+        1425.0
       ],
       "entryPlan": {
         "status": "overheated",
@@ -4111,22 +4111,22 @@
         "swingLow10": 1210.0,
         "atr14": 44.64,
         "rrAtZone": 3.61,
-        "rrAtCurrent": 0.33,
-        "actionNote": "月線正乖離達 +13.8% 已過熱（不追價上限 1320.0 元），切勿追高，建議耐心等量縮拉回 1275.0～1310.0 元再接。"
+        "rrAtCurrent": 0.39,
+        "actionNote": "月線正乖離達 +13.0% 已過熱（不追價上限 1320.0 元），切勿追高，建議耐心等量縮拉回 1275.0～1310.0 元再接。"
       },
       "intradayHigh": 1475.0,
       "intradayLow": 1395.0,
-      "intradayVolumeLots": 4985,
-      "intradayTime": "11:29:56",
-      "estFullDayLots": 8973
+      "intradayVolumeLots": 5532,
+      "intradayTime": "13:09:58",
+      "estFullDayLots": 5974
     },
     {
       "code": "2376",
       "name": "技嘉",
       "sector": "AI 伺服器與電源",
       "market": "TW",
-      "price": 238.0,
-      "changePct": 0.63,
+      "price": 242.5,
+      "changePct": 2.54,
       "ma5": 239.5,
       "ma10": 229.2,
       "ma20": 245.47,
@@ -4142,7 +4142,7 @@
       "marginDelta": -237,
       "maAlign": "bearish",
       "volRatio": 0.78,
-      "bias20": -3.04,
+      "bias20": -1.21,
       "momentum": "bullish_hold",
       "pullbackSignal": false,
       "newHigh60d": false,
@@ -4170,7 +4170,7 @@
         238.0,
         238.0,
         246.0,
-        238.0
+        242.5
       ],
       "entryPlan": {
         "status": "avoid",
@@ -4190,19 +4190,19 @@
         "rrAtCurrent": 0.0,
         "actionNote": "目前位於月線 (245.5 元) 下方偏弱整理，建議不接刀，待站回 244.0～249.5 元再評估。"
       },
-      "intradayHigh": 241.5,
+      "intradayHigh": 243.0,
       "intradayLow": 236.0,
-      "intradayVolumeLots": 4426,
-      "intradayTime": "11:30:01",
-      "estFullDayLots": 7966
+      "intradayVolumeLots": 8551,
+      "intradayTime": "13:10:01",
+      "estFullDayLots": 9235
     },
     {
       "code": "8926",
       "name": "台汽電",
       "sector": "上市輪動黑馬",
       "market": "TW",
-      "price": 57.1,
-      "changePct": 1.42,
+      "price": 57.0,
+      "changePct": 1.24,
       "ma5": 55.36,
       "ma10": 52.06,
       "ma20": 49.24,
@@ -4218,7 +4218,7 @@
       "marginDelta": -174,
       "maAlign": "bullish_short",
       "volRatio": 0.69,
-      "bias20": 15.96,
+      "bias20": 15.76,
       "momentum": "golden_strong",
       "pullbackSignal": true,
       "newHigh60d": false,
@@ -4246,7 +4246,7 @@
         54.7,
         54.9,
         56.0,
-        57.1
+        57.0
       ],
       "entryPlan": {
         "status": "overheated",
@@ -4263,22 +4263,22 @@
         "swingLow10": 47.2,
         "atr14": 1.01,
         "rrAtZone": 3.92,
-        "rrAtCurrent": 0.36,
-        "actionNote": "月線正乖離達 +16.0% 已過熱（不追價上限 51.9 元），切勿追高，建議耐心等量縮拉回 49.2～51.4 元再接。"
+        "rrAtCurrent": 0.38,
+        "actionNote": "月線正乖離達 +15.8% 已過熱（不追價上限 51.9 元），切勿追高，建議耐心等量縮拉回 49.2～51.4 元再接。"
       },
       "intradayHigh": 57.8,
       "intradayLow": 56.3,
-      "intradayVolumeLots": 3038,
-      "intradayTime": "11:29:57",
-      "estFullDayLots": 5468
+      "intradayVolumeLots": 6380,
+      "intradayTime": "13:10:02",
+      "estFullDayLots": 6890
     }
   ],
   "intraday": {
-    "updatedAt": "2026-12-24 11:30 TST",
-    "sessionLabel": "午盤輪動追蹤",
+    "updatedAt": "2026-12-24 13:10 TST",
+    "sessionLabel": "尾盤確認快報",
     "isMarketOpen": true,
-    "elapsedMinutes": 150,
-    "volProjFactor": 1.8,
+    "elapsedMinutes": 250,
+    "volProjFactor": 1.08,
     "liveTickCount": 42,
     "totalQuotes": 42,
     "tradeDates": [
