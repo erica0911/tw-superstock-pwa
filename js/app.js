@@ -2,7 +2,7 @@
  * 台股飆股必勝方程式 PWA — 主應用程式控制器
  */
 import { INITIAL_STOCKS, fetchTwseLivePrices } from './data.js';
-import { STRATEGY_PRESETS, evaluateStock, calculateRiskPosition } from './formula.js';
+import { STRATEGY_PRESETS, evaluateStock, calculateRiskPosition, roundTwTick } from './formula.js';
 import {
   renderSparklineSVG,
   renderDetailPriceChartSVG,
@@ -327,6 +327,29 @@ function renderScreener() {
       const sniperBadge = evalResult.isSniperQualified ? '<span class="sniper-tag">V5狙擊</span>' : '';
       const pullbackBadge = evalResult.isPullbackSignal ? '<span class="pullback-tag">黃金回測</span>' : '';
       const newHighBadge = stock.newHigh60d ? '<span class="newhigh-tag">創60日新高</span>' : '';
+      const ep = evalResult.entryPlan;
+      let entryHintHtml = '';
+      if (ep) {
+        const epCls =
+          ep.status === 'in_zone' || ep.status === 'breakout'
+            ? 'entry-inline-good'
+            : ep.status === 'overheated'
+              ? 'entry-inline-hot'
+              : ep.status === 'avoid'
+                ? 'entry-inline-avoid'
+                : 'entry-inline-wait';
+        const shortTag =
+          ep.status === 'in_zone'
+            ? '🟢 買區內'
+            : ep.status === 'breakout'
+              ? '🔵 突破買區'
+              : ep.status === 'overheated'
+                ? '🔴 勿追高'
+                : ep.status === 'avoid'
+                  ? '⚪ 破月線'
+                  : '🟡 等回測';
+        entryHintHtml = `<span class="entry-zone-inline ${epCls}">${shortTag} ${formatPrice(ep.entryLow)}~${formatPrice(ep.entryHigh)}</span>`;
+      }
 
       return `
         <tr data-code="${escapeHTML(stock.code)}">
@@ -345,7 +368,10 @@ function renderScreener() {
                 <span class="stock-name">${escapeHTML(stock.name)}</span>
                 ${sniperBadge}${pullbackBadge}${newHighBadge}
               </div>
-              <span class="stock-sector">${escapeHTML(stock.sector)}</span>
+              <div class="stock-sub-row">
+                <span class="stock-sector">${escapeHTML(stock.sector)}</span>
+                ${entryHintHtml}
+              </div>
             </div>
           </td>
           <td class="num">
@@ -412,6 +438,53 @@ function openStockDrawer(code) {
   document.getElementById('drawer-title').textContent = `${stock.code} ${stock.name}`;
   updateDrawerStarBtn(code);
 
+  const ep = evalResult.entryPlan;
+  let entryPlanCardHtml = '';
+  if (ep) {
+    const pillCls =
+      ep.status === 'in_zone' || ep.status === 'breakout'
+        ? 'ep-pill-good'
+        : ep.status === 'overheated'
+          ? 'ep-pill-hot'
+          : ep.status === 'avoid'
+            ? 'ep-pill-avoid'
+            : 'ep-pill-wait';
+    const trustLine = ep.trustCost10d
+      ? `<span class="ep-trust-chip">🏦 投信近10日加權成本：<strong class="mono">${formatPrice(ep.trustCost10d)}</strong> 元</span>`
+      : '';
+    entryPlanCardHtml = `
+      <div class="entry-plan-card">
+        <div class="entry-plan-head">
+          <span class="entry-plan-title">🎯 精準進場點位與風控作戰卡</span>
+          <span class="entry-status-pill ${pillCls}">${escapeHTML(ep.statusLabel)}</span>
+        </div>
+        <div class="entry-plan-grid">
+          <div class="entry-plan-cell">
+            <span class="muted-label">建議進場區間</span>
+            <strong class="mono text-up">${formatPrice(ep.entryLow)} ～ ${formatPrice(ep.entryHigh)}</strong>
+          </div>
+          <div class="entry-plan-cell">
+            <span class="muted-label">最高不追價上限</span>
+            <strong class="mono text-gold">${formatPrice(ep.maxChasePrice)}</strong>
+          </div>
+          <div class="entry-plan-cell">
+            <span class="muted-label">結構防守停損價</span>
+            <strong class="mono text-down">${formatPrice(ep.stopLossPrice)}</strong>
+          </div>
+          <div class="entry-plan-cell">
+            <span class="muted-label">波段目標 (買區風報比)</span>
+            <strong class="mono">${formatPrice(ep.targetPrice)} <small>(${ep.rrAtZone.toFixed(1)}:1)</small></strong>
+          </div>
+        </div>
+        <div class="entry-plan-meta">
+          <span>📐 錨定依據：${escapeHTML(ep.basis)}</span>
+          ${trustLine}
+        </div>
+        <p class="entry-plan-note">${escapeHTML(ep.actionNote)}</p>
+      </div>
+    `;
+  }
+
   const body = document.getElementById('drawer-body');
   body.innerHTML = `
     <div class="drawer-price-row">
@@ -431,6 +504,8 @@ function openStockDrawer(code) {
 
     <p class="result-verdict" style="margin:0;">${escapeHTML(evalResult.verdict)}</p>
 
+    ${entryPlanCardHtml}
+
     <div class="chart-card">
       <div class="chart-legend">
         <span>20 日價格走勢</span>
@@ -444,7 +519,7 @@ function openStockDrawer(code) {
     </div>
 
     <div>
-      <h4 class="sub-heading">12 項量化因子檢核</h4>
+      <h4 class="sub-heading">官方真實量化因子檢核</h4>
       <ul class="factor-list">
         ${evalResult.factors
           .map(
@@ -464,7 +539,7 @@ function openStockDrawer(code) {
 
     <div class="form-actions">
       <button type="button" class="btn-primary" id="drawer-btn-analyze">載入診斷室微調</button>
-      <button type="button" class="btn-secondary" id="drawer-btn-calc">試算進場風控 →</button>
+      <button type="button" class="btn-secondary" id="drawer-btn-calc">帶入建議買點算張數 →</button>
     </div>
   `;
 
@@ -475,7 +550,7 @@ function openStockDrawer(code) {
   });
 
   document.getElementById('drawer-btn-calc').addEventListener('click', () => {
-    loadPriceIntoCalculator(stock.price);
+    loadStockPlanIntoCalculator(stock);
     closeStockDrawer();
     switchView('calculator');
   });
@@ -573,11 +648,40 @@ function runAnalyzer() {
 
 // ==================== Risk Calculator View ====================
 function loadPriceIntoCalculator(price) {
-  const p = Number(price) || 100;
+  const p = roundTwTick(Number(price) || 100);
   document.getElementById('calc-entry').value = p;
-  document.getElementById('calc-stop').value = Number((p * 0.92).toFixed(1));
-  document.getElementById('calc-target').value = Number((p * 1.24).toFixed(1));
+  document.getElementById('calc-stop').value = roundTwTick(p * 0.92, 'down');
+  document.getElementById('calc-target').value = roundTwTick(p * 1.24, 'up');
   runCalculator();
+}
+
+function loadStockPlanIntoCalculator(stock) {
+  if (!stock) return;
+  const ep = evaluateStock(stock, state.weights).entryPlan;
+  if (!ep) {
+    loadPriceIntoCalculator(stock.price);
+    return;
+  }
+
+  let recEntry =
+    ep.status === 'in_zone' || ep.status === 'breakout'
+      ? roundTwTick(stock.price)
+      : ep.entryHigh;
+  if (recEntry <= ep.stopLossPrice) {
+    recEntry = ep.entryLow;
+  }
+  const stopPrice =
+    ep.stopLossPrice < recEntry ? ep.stopLossPrice : roundTwTick(recEntry * 0.94, 'down');
+  const targetPrice =
+    ep.targetPrice > recEntry ? ep.targetPrice : roundTwTick(recEntry * 1.15, 'up');
+
+  document.getElementById('calc-entry').value = recEntry;
+  document.getElementById('calc-stop').value = stopPrice;
+  document.getElementById('calc-target').value = targetPrice;
+  runCalculator();
+  showToast(
+    `已帶入 ${stock.code} ${stock.name}：建議進場 ${formatPrice(recEntry)} 元／結構停損 ${formatPrice(stopPrice)} 元／目標 ${formatPrice(targetPrice)} 元`
+  );
 }
 
 function runCalculator() {
@@ -1006,8 +1110,9 @@ function bindEvents() {
     showToast(`已儲存 ${item.code} ${item.name} 並加入自選追蹤`);
   });
   document.getElementById('btn-send-to-calc').addEventListener('click', () => {
-    const price = parseFloat(document.getElementById('an-price').value) || 100;
-    loadPriceIntoCalculator(price);
+    const item = getAnalyzerStockFromForm();
+    const matched = state.stocks.find((s) => s.code === item.code);
+    loadStockPlanIntoCalculator(matched ? { ...matched, ...item } : item);
     switchView('calculator');
   });
 
@@ -1021,7 +1126,7 @@ function bindEvents() {
       const entry = parseFloat(document.getElementById('calc-entry').value) || 0;
       const pct = parseFloat(btn.dataset.stopPct) || 7;
       if (entry > 0) {
-        document.getElementById('calc-stop').value = Number((entry * (1 - pct / 100)).toFixed(1));
+        document.getElementById('calc-stop').value = roundTwTick(entry * (1 - pct / 100), 'down');
         runCalculator();
       }
     });
@@ -1036,7 +1141,7 @@ function bindEvents() {
     if (calcBtn) {
       const st = state.stocks.find((s) => s.code === calcBtn.dataset.watchCalc);
       if (st) {
-        loadPriceIntoCalculator(st.price);
+        loadStockPlanIntoCalculator(st);
         switchView('calculator');
       }
       return;

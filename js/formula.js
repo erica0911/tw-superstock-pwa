@@ -373,6 +373,8 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     )
   );
 
+  const entryPlan = computeEntryPlan(stock);
+
   return {
     totalScore,
     grade,
@@ -387,7 +389,186 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     sniperChecks,
     sniperPassCount,
     isSniperQualified,
-    isPullbackSignal
+    isPullbackSignal,
+    entryPlan
+  };
+}
+
+export function twTickSize(price) {
+  if (price < 10) return 0.01;
+  if (price < 50) return 0.05;
+  if (price < 100) return 0.1;
+  if (price < 500) return 0.5;
+  if (price < 1000) return 1.0;
+  return 5.0;
+}
+
+export function roundTwTick(price, mode = 'nearest') {
+  const p = Number(price);
+  if (!Number.isFinite(p) || p <= 0) return 0;
+  const tick = twTickSize(p);
+  const ratio = p / tick;
+  let steps;
+  if (mode === 'down') steps = Math.floor(ratio + 1e-9);
+  else if (mode === 'up') steps = Math.ceil(ratio - 1e-9);
+  else steps = Math.round(ratio);
+  let aligned = Number((steps * tick).toFixed(2));
+  const tick2 = twTickSize(aligned);
+  if (tick2 !== tick && mode === 'down') {
+    aligned = Number((Math.floor(p / tick2 + 1e-9) * tick2).toFixed(2));
+  }
+  return aligned;
+}
+
+/**
+ * 精準進場點位與結構停損計算（優先採用官方日 K + T86 算出的 entryPlan 錨點，並隨即時現價動態更新燈號）
+ */
+export function computeEntryPlan(stock) {
+  const price = Number(stock.price) || 0;
+  if (price <= 0) return null;
+
+  const bias20Raw = Number(stock.bias20) || 0;
+  const ma20 = Number(stock.ma20) || Number((price / (1 + bias20Raw / 100)).toFixed(2)) || price;
+  const ma10 = Number(stock.ma10) || Number(((price + ma20) / 2).toFixed(2));
+  const ma5 = Number(stock.ma5) || Number((price * 0.99).toFixed(2));
+  const maAlign = stock.maAlign || 'consolidation';
+  const volRatio = Number(stock.volRatio) || 1.0;
+  const bias20 = ma20 > 0 ? Number((((price - ma20) / ma20) * 100).toFixed(2)) : bias20Raw;
+  const pre = stock.entryPlan && typeof stock.entryPlan === 'object' ? stock.entryPlan : null;
+
+  // 若為空頭結構或跌破月線 > 1.5%
+  if (maAlign === 'bearish' || (ma20 > 0 && price < ma20 * 0.985)) {
+    const reclaim = roundTwTick(ma20, 'up');
+    const entryLow = pre?.strategyType === 'reclaim' && pre.entryLow ? pre.entryLow : roundTwTick(ma20 * 0.995, 'down');
+    let entryHigh = pre?.strategyType === 'reclaim' && pre.entryHigh ? pre.entryHigh : roundTwTick(ma20 * 1.015, 'up');
+    if (entryHigh <= entryLow) entryHigh = roundTwTick(entryLow * 1.015, 'up');
+    const stopLossPrice = pre?.stopLossPrice && pre.stopLossPrice < entryLow
+      ? pre.stopLossPrice
+      : roundTwTick(entryLow * 0.955, 'down');
+    const targetPrice = pre?.targetPrice && pre.targetPrice > entryHigh
+      ? pre.targetPrice
+      : roundTwTick(entryHigh * 1.14, 'up');
+    const mid = (entryLow + entryHigh) / 2;
+    const rrAtZone = Number(((targetPrice - mid) / Math.max(0.01, mid - stopLossPrice)).toFixed(2));
+    return {
+      status: 'avoid',
+      statusLabel: '⚪ 跌破月線暫觀望',
+      strategyType: 'reclaim',
+      basis: `待帶量站回月線 (${reclaim} 元) 轉強確認`,
+      entryLow,
+      entryHigh,
+      maxChasePrice: entryHigh,
+      stopLossPrice,
+      targetPrice,
+      trustCost10d: pre?.trustCost10d || null,
+      pivotPrice: pre?.pivotPrice || null,
+      atr14: pre?.atr14 || null,
+      rrAtZone,
+      rrAtCurrent: 0,
+      actionNote: `目前位於月線 (${reclaim} 元) 下方偏弱整理，建議不接刀，待站回 ${entryLow}～${entryHigh} 元再評估。`
+    };
+  }
+
+  let entryLow;
+  let entryHigh;
+  let stopLossPrice;
+  let targetPrice;
+  let maxChasePrice;
+  let basis;
+  let strategyType = pre?.strategyType || 'pullback';
+  const trustCost10d = pre?.trustCost10d || null;
+  const pivotPrice = pre?.pivotPrice || null;
+  const atr14 = Number(pre?.atr14) || Number((price * 0.026).toFixed(2));
+  const v5BiasCap = ma20 > 0 ? ma20 * 1.11 : price * 1.05;
+
+  if (pre && pre.entryLow > 0 && pre.entryHigh > 0 && pre.stopLossPrice > 0 && pre.strategyType !== 'reclaim') {
+    entryLow = pre.entryLow;
+    entryHigh = pre.entryHigh;
+    stopLossPrice = pre.stopLossPrice;
+    targetPrice = pre.targetPrice || roundTwTick(entryHigh * 1.16, 'up');
+    maxChasePrice = pre.maxChasePrice || roundTwTick(Math.max(entryHigh, Math.min((targetPrice + 2 * stopLossPrice) / 3, v5BiasCap)), 'down');
+    basis = pre.basis || '均線支撐與籌碼成本區';
+  } else {
+    if (maAlign === 'bullish_all' && ma5 >= ma10 && ma10 >= ma20) {
+      const safeTop = ma20 > 0 ? ma20 * 1.10 : ma5;
+      const lowRaw = Math.max(ma20, Math.min(ma10, safeTop * 0.975));
+      const highRaw = Math.min(Math.max(ma5, lowRaw * 1.02), safeTop, lowRaw * 1.045);
+      entryLow = roundTwTick(lowRaw, 'down');
+      entryHigh = roundTwTick(Math.max(highRaw, entryLow * 1.01), 'up');
+      basis = ma5 <= safeTop * 1.01 ? '5MA～10MA 強勢支撐' : '10MA 強勢拉回支撐';
+    } else {
+      const lowRaw = Math.max(ma20 * 0.995, Math.min(ma10, ma20));
+      const highRaw = Math.min(Math.max(ma5, ma10, lowRaw * 1.02), v5BiasCap * 0.99, lowRaw * 1.042);
+      entryLow = roundTwTick(lowRaw, 'down');
+      entryHigh = roundTwTick(Math.max(highRaw, entryLow * 1.01), 'up');
+      basis = '10MA～20MA 波段支撐';
+    }
+    if (entryHigh <= entryLow) {
+      entryHigh = roundTwTick(entryLow + twTickSize(entryLow) * 2, 'up');
+    }
+    const atrStop = entryLow - Math.max(0.85 * atr14, entryLow * 0.025);
+    const ma20Stop = ma20 > 0 ? ma20 * 0.98 : atrStop;
+    stopLossPrice = roundTwTick(Math.min(entryLow * 0.97, Math.max(Math.min(ma20Stop, atrStop), entryLow * 0.92)), 'down');
+    const mid = (entryLow + entryHigh) / 2;
+    const risk = Math.max(0.01, mid - stopLossPrice);
+    targetPrice = roundTwTick(mid + Math.max(3.2 * atr14, risk * 2.8, mid * 0.16), 'up');
+    const rr2Cap = (targetPrice + 2 * stopLossPrice) / 3;
+    maxChasePrice = roundTwTick(Math.max(entryHigh, Math.min(rr2Cap, v5BiasCap)), 'down');
+  }
+
+  const midEntry = (entryLow + entryHigh) / 2;
+  const rrAtZone = Number(((targetPrice - midEntry) / Math.max(0.01, midEntry - stopLossPrice)).toFixed(2));
+  const curRisk = price - stopLossPrice;
+  const curReward = targetPrice - price;
+  const rrAtCurrent = curRisk > 0 && curReward > 0 ? Number((curReward / curRisk).toFixed(2)) : 0;
+
+  let status;
+  let statusLabel;
+  let actionNote;
+
+  if (bias20 > 11.5) {
+    status = 'overheated';
+    statusLabel = '🔴 乖離過熱勿追';
+    actionNote = `月線正乖離達 ${bias20 >= 0 ? '+' : ''}${bias20.toFixed(1)}% 已過熱（不追價上限 ${maxChasePrice} 元），切勿追高，建議耐心等量縮拉回 ${entryLow}～${entryHigh} 元再接。`;
+  } else if (strategyType === 'breakout' && price >= entryLow * 0.995 && price <= maxChasePrice) {
+    status = 'breakout';
+    statusLabel = '🔵 帶量突破買區';
+    actionNote = `帶量突破 20 日箱型樞紐 ${pivotPrice || entryLow} 元，理想切入區 ${entryLow}～${entryHigh} 元，跌破 ${stopLossPrice} 元停損（風報比 ${Math.max(rrAtCurrent, rrAtZone).toFixed(1)}:1）。`;
+  } else if (price >= entryLow * 0.993 && price <= entryHigh * 1.008) {
+    status = 'in_zone';
+    statusLabel = '🟢 現價位於理想買區';
+    const volHint = volRatio <= 1.05 ? '（量縮惜售佳）' : '';
+    actionNote = `現價正處於 ${basis}（${entryLow}～${entryHigh} 元）${volHint}，防守停損 ${stopLossPrice} 元，預估風報比 ${Math.max(rrAtCurrent, rrAtZone).toFixed(1)}:1。`;
+  } else if (price < entryLow * 0.993 && price >= ma20 * 0.985) {
+    status = 'in_zone';
+    statusLabel = '🟢 回測月線防守買區';
+    actionNote = `股價回測月線 ${roundTwTick(ma20)} 元深蹲支撐，靠近停損防線 ${stopLossPrice} 元，下檔風險極小（風報比 ${Math.max(rrAtCurrent, rrAtZone).toFixed(1)}:1）。`;
+  } else if (price > maxChasePrice) {
+    status = 'buyable_pullback';
+    statusLabel = '🟡 高於追價線・等拉回買區';
+    actionNote = `月線乖離 ${bias20 >= 0 ? '+' : ''}${bias20.toFixed(1)}% 尚屬健康，但現價高於 2:1 風報比追價上限 ${maxChasePrice} 元，建議不急追、掛單等回測 ${entryLow}～${entryHigh} 元承接（停損 ${stopLossPrice} 元）。`;
+  } else {
+    status = 'buyable_pullback';
+    statusLabel = '🟡 等回測買區／小量試單';
+    actionNote = `現價仍在不追價上限 ${maxChasePrice} 元內（現價風報比 ${rrAtCurrent.toFixed(1)}:1），最佳高勝率承接區為拉回 ${entryLow}～${entryHigh} 元（停損 ${stopLossPrice} 元）。`;
+  }
+
+  return {
+    status,
+    statusLabel,
+    strategyType,
+    basis,
+    entryLow,
+    entryHigh,
+    maxChasePrice,
+    stopLossPrice,
+    targetPrice,
+    trustCost10d,
+    pivotPrice,
+    atr14,
+    rrAtZone,
+    rrAtCurrent,
+    actionNote
   };
 }
 

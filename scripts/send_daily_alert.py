@@ -47,11 +47,23 @@ def build_track_lines(history: dict, limit: int = 5) -> str:
     return "\n".join(lines)
 
 
+def format_entry_hint(pick: dict, stock_map: dict) -> str:
+    ep = pick.get("entryPlan") or stock_map.get(pick.get("code"), {}).get("entryPlan") or {}
+    if not ep or not ep.get("entryLow") or not ep.get("stopLossPrice"):
+        return ""
+    trust_txt = f"｜投信成本 {ep['trustCost10d']}" if ep.get("trustCost10d") else ""
+    return (
+        f"\n  ↳ {ep.get('statusLabel', '買點評估')}｜"
+        f"買區 {ep['entryLow']}~{ep['entryHigh']}｜上限 {ep['maxChasePrice']}｜停損 {ep['stopLossPrice']}{trust_txt}"
+    )
+
+
 def build_daily_message(data: dict, history: dict = None) -> str:
     updated = data.get("updatedAt", "")
     mkt = data.get("market", {})
     lamp = "🔴 多頭安全" if mkt.get("bullish", True) else "🟢 空頭警戒"
     mkt_text = mkt.get("statusText", "")
+    stock_map = {s["code"]: s for s in data.get("stocks", []) if s.get("code")}
 
     sectors = data.get("sectorRotation", [])
     hot_secs = [s for s in sectors if s.get("quadrant") in ("leading", "improving")][:3]
@@ -65,6 +77,7 @@ def build_daily_message(data: dict, history: dict = None) -> str:
         f"• {p['code']} {p['name']}｜{p['price']}元 ({p['changePct']:+.1f}%)｜{p['score']}分"
         + ("【黃金回測】" if p.get("pullbackSignal") else "")
         + ("【創60日新高】" if p.get("newHigh60d") else "")
+        + format_entry_hint(p, stock_map)
         for p in picks
     ) or "• 今日無符合門檻標的"
 
@@ -94,7 +107,7 @@ def build_daily_message(data: dict, history: dict = None) -> str:
         f"大盤濾網：{lamp}\n"
         f"{mkt_text}\n\n"
         f"📊 歷次推薦標的表現追蹤：\n{track_lines}\n\n"
-        f"🎯 今日 V5 精選推薦：\n{pick_lines}\n\n"
+        f"🎯 今日 V5 精選推薦（含進場區與停損）：\n{pick_lines}\n\n"
         f"🔥 資金輪動強勢前 3 族群：\n{sec_lines}\n\n"
         f"🐎 全市場動態黑馬：\n{dh_lines}\n\n"
         f"🎙️ 財經 Podcast 內化趨勢：{pod_str}\n"
@@ -110,6 +123,7 @@ def build_intraday_message(data: dict, history: dict = None) -> str:
     mkt = data.get("market", {})
     lamp = "🔴 多頭" if mkt.get("bullish", True) else "🟢 警戒"
     mkt_text = mkt.get("statusText", "")
+    stock_map = {s["code"]: s for s in data.get("stocks", []) if s.get("code")}
 
     track_lines = build_track_lines(history, limit=5)
 
@@ -118,10 +132,15 @@ def build_intraday_message(data: dict, history: dict = None) -> str:
         f"• {p['code']} {p['name']}｜{p['price']}元 ({p['changePct']:+.1f}%)｜{p['score']}分"
         + ("【創60日新高】" if p.get("newHigh60d") else "")
         + ("【黃金回測】" if p.get("pullbackSignal") else "")
+        + format_entry_hint(p, stock_map)
         for p in picks
     ) or "• 暫無符合標的"
 
     alerts = []
+    for p in picks:
+        ep = p.get("entryPlan") or stock_map.get(p.get("code"), {}).get("entryPlan") or {}
+        if ep.get("status") in ("in_zone", "breakout"):
+            alerts.append(f"🟢 {p['code']} {p['name']} 現價 {p['price']} 元進入買區 ({ep['entryLow']}~{ep['entryHigh']})")
     if history:
         for s in history.get("signals", [])[:10]:
             ret = float(s.get("returnPct", 0))
@@ -129,7 +148,7 @@ def build_intraday_message(data: dict, history: dict = None) -> str:
                 alerts.append(f"💰 {s['code']} {s['name']} 累積 {ret:+.1f}%（達 +9% 分批鎖利區）")
             elif ret <= -7.5:
                 alerts.append(f"⚠️ {s['code']} {s['name']} 累積 {ret:+.1f}%（觸及 -7.5% 停損防線）")
-    alert_block = f"\n🚨 盤中紀律觸發提醒：\n" + "\n".join(alerts[:4]) + "\n" if alerts else ""
+    alert_block = f"\n🚨 盤中買點／紀律觸發提醒：\n" + "\n".join(alerts[:5]) + "\n" if alerts else ""
 
     return (
         f"⚡ 台股飆股方程式｜{session}\n"

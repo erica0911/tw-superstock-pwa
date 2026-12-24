@@ -8,9 +8,16 @@
 import json
 import os
 import ssl
+import sys
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from entry_plan import build_entry_plan
 
 TW_TZ = timezone(timedelta(hours=8))
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -315,20 +322,27 @@ def main():
         hist = s.get("history", [])
         if isinstance(hist, list) and len(hist) >= 2:
             hist[-1] = q["price"]
+        s["entryPlan"] = build_entry_plan(s)
 
-    # 5. 更新 v5TopPicks 即時價
+    plan_by_code = {s["code"]: s.get("entryPlan", {}) for s in picks_data.get("stocks", [])}
+
+    # 5. 更新 v5TopPicks 即時價與進場燈號
     for p in picks_data.get("v5TopPicks", []):
         q = quotes.get(p["code"])
         if q:
             p["price"] = q["price"]
             p["changePct"] = q["changePct"]
+        if p["code"] in plan_by_code:
+            p["entryPlan"] = plan_by_code[p["code"]]
 
-    # 6. 更新 dynamicDarkHorses 即時價
+    # 6. 更新 dynamicDarkHorses 即時價與進場燈號
     for d in picks_data.get("dynamicDarkHorses", []):
         q = quotes.get(d["code"])
         if q:
             d["price"] = q["price"]
             d["changePct"] = q["changePct"]
+        if d["code"] in plan_by_code:
+            d["entryPlan"] = plan_by_code[d["code"]]
 
     picks_data["updatedAt"] = f"{ts_str} ({session_label})"
     picks_data["intraday"] = {

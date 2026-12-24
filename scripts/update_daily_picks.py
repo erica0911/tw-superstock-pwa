@@ -25,6 +25,7 @@ _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
+from entry_plan import build_entry_plan, compute_trust_vwap_10d
 from podcast_ai import (
     clean_rss_description,
     enrich_podcast_episodes,
@@ -473,18 +474,19 @@ def fetch_margin_map():
     return margin_map
 
 
-def fetch_twse_institutional_recent(max_days: int = 7):
-    """回溯近 7 個交易日證交所 T86 三大法人買賣超，計算投信連買、土洋合買與 5 日買超"""
+def fetch_twse_institutional_recent(max_days: int = 10):
+    """回溯近 10 個交易日證交所 T86 三大法人買賣超，計算投信連買、土洋合買、5 日買超與投信建倉成本明細"""
     now = datetime.now(TZ_TW)
     daily_records = []
 
-    for offset in range(0, 15):
+    for offset in range(0, 20):
         if len(daily_records) >= max_days:
             break
         dt = now - timedelta(days=offset)
         if dt.weekday() >= 5:
             continue
         date_str = dt.strftime("%Y%m%d")
+        roc_date = f"{dt.year - 1911}/{dt.month:02d}/{dt.day:02d}"
         url = f"https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={date_str}&selectType=ALLBUT0999"
         try:
             payload = http_get_json(url, timeout=10)
@@ -500,7 +502,7 @@ def fetch_twse_institutional_recent(max_days: int = 7):
                 total_lots = round(to_float(row[18], 0.0) / 1000.0)
                 day_map[code] = {"foreign": foreign_lots, "trust": trust_lots, "total": total_lots}
             if day_map:
-                daily_records.append(day_map)
+                daily_records.append((roc_date, day_map))
                 print(f"  ✓ T86 籌碼 {date_str}: {len(day_map)} 檔")
             time.sleep(0.35)
         except Exception:
@@ -510,23 +512,29 @@ def fetch_twse_institutional_recent(max_days: int = 7):
     if not daily_records:
         return inst_summary
 
-    all_codes = set().union(*[d.keys() for d in daily_records])
+    all_codes = set().union(*[d.keys() for _, d in daily_records])
     for code in all_codes:
         streak = 0
-        for d_map in daily_records:
+        for _, d_map in daily_records:
             if d_map.get(code, {}).get("trust", 0) > 0:
                 streak += 1
             else:
                 break
-        net5d = sum(d_map.get(code, {}).get("total", 0) for d_map in daily_records[:5])
-        foreign5d = sum(d_map.get(code, {}).get("foreign", 0) for d_map in daily_records[:5])
-        trust5d = sum(d_map.get(code, {}).get("trust", 0) for d_map in daily_records[:5])
-        net1d = daily_records[0].get(code, {}).get("total", 0)
+        net5d = sum(d_map.get(code, {}).get("total", 0) for _, d_map in daily_records[:5])
+        foreign5d = sum(d_map.get(code, {}).get("foreign", 0) for _, d_map in daily_records[:5])
+        trust5d = sum(d_map.get(code, {}).get("trust", 0) for _, d_map in daily_records[:5])
+        net1d = daily_records[0][1].get(code, {}).get("total", 0)
+        trust_daily_buys = [
+            {"rocDate": r_date, "lots": int(d_map[code]["trust"])}
+            for r_date, d_map in daily_records
+            if d_map.get(code, {}).get("trust", 0) > 0
+        ]
         inst_summary[code] = {
             "trustBuyDays": streak,
             "instNet5d": int(net5d),
             "instNet1d": int(net1d),
             "coBuy": foreign5d > 200 and trust5d > 100,  # 土洋合買（外資+投信同步買超）
+            "trustDailyBuys": trust_daily_buys,
         }
     return inst_summary
 
@@ -862,7 +870,7 @@ def main():
     pe_map = fetch_pe_map()
     rev_map = fetch_revenue_yoy_map()
     margin_map = fetch_margin_map()
-    inst_map = fetch_twse_institutional_recent(max_days=7)
+    inst_map = fetch_twse_institutional_recent(max_days=10)
     podcast_trends = fetch_podcast_trends()
     if not podcast_trends.get("episodes"):
         podcast_trends = existing.get("podcastTrends", {"hotTopics": [], "episodes": []})
@@ -1112,6 +1120,15 @@ def main():
             "darkHorseReason": item.get("reason", ""),
             "history": history,
         }
+        trust_cost_10d = compute_trust_vwap_10d(
+            bars,
+            inst_info.get("trustDailyBuys") if inst_info else None,
+        )
+        stock_obj["entryPlan"] = build_entry_plan(
+            stock_obj,
+            bars=bars if len(bars) >= 6 else None,
+            trust_cost_10d=trust_cost_10d,
+        )
         updated_stocks.append(stock_obj)
 
     if not updated_stocks:
@@ -1137,6 +1154,7 @@ def main():
             "newHigh60d": s["newHigh60d"],
             "revYoY": s["revYoY"],
             "trustBuyDays": s["trustBuyDays"],
+            "entryPlan": s.get("entryPlan", {}),
         }
         for sniper_ok, total, _, s in scored[:5]
     ]
@@ -1154,6 +1172,7 @@ def main():
             "trustBuyDays": s["trustBuyDays"],
             "instNet5d": s["instNet5d"],
             "reason": s.get("darkHorseReason", ""),
+            "entryPlan": s.get("entryPlan", {}),
         }
         for s in updated_stocks
         if s.get("isDarkHorse")

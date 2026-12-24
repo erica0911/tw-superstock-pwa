@@ -1864,7 +1864,154 @@ body {
   background: var(--bg);
 }
 
+/* Precision Entry Plan Badges & Drawer Action Card */
+.stock-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
 
+.entry-zone-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.69rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  line-height: 1.45;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
 
+.entry-inline-good {
+  background: var(--up-bg);
+  color: var(--up);
+  border-color: rgba(201, 48, 44, 0.22);
+}
 
+.entry-inline-wait {
+  background: var(--gold-bg);
+  color: var(--gold);
+  border-color: rgba(169, 112, 16, 0.24);
+}
 
+.entry-inline-hot {
+  background: var(--down-bg);
+  color: var(--down);
+  border-color: rgba(20, 122, 82, 0.24);
+}
+
+.entry-inline-avoid {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+  border-color: var(--border);
+}
+
+.entry-plan-card {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+}
+
+.entry-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.entry-plan-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.entry-status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ep-pill-good {
+  background: var(--up-bg);
+  color: var(--up);
+}
+
+.ep-pill-wait {
+  background: var(--gold-bg);
+  color: var(--gold);
+}
+
+.ep-pill-hot {
+  background: var(--down-bg);
+  color: var(--down);
+}
+
+.ep-pill-avoid {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+}
+
+.entry-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.entry-plan-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.entry-plan-cell strong {
+  font-size: 0.96rem;
+}
+
+.entry-plan-cell small {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.entry-plan-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.ep-trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--gold-bg);
+  color: var(--gold);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.entry-plan-note {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
