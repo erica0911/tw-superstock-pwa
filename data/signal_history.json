@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-24 09:30 TST",
+  "updatedAt": "2026-12-24 11:30 TST",
   "summary": {
     "totalTracked": 16,
     "evaluatedCount": 16,
-    "winRatePct": 75.0,
-    "avgReturnPct": 2.66
+    "winRatePct": 87.5,
+    "avgReturnPct": 4.22
   },
   "signals": [
     {
@@ -14,12 +14,12 @@
       "sector": "低軌衛星 / 太空通訊",
       "score": 92,
       "entryPrice": 282.0,
-      "currentPrice": 271.5,
-      "returnPct": -3.72,
+      "currentPrice": 273.0,
+      "returnPct": -3.19,
       "maxReturnPct": 0.0,
       "daysElapsed": 1,
       "status": "追蹤中",
-      "todayChangePct": -3.72
+      "todayChangePct": -3.19
     },
     {
       "signalDate": "2026-12-23",
@@ -28,12 +28,12 @@
       "sector": "AI 伺服器與電源",
       "score": 85,
       "entryPrice": 219.5,
-      "currentPrice": 219.0,
-      "returnPct": -0.23,
-      "maxReturnPct": 0.0,
+      "currentPrice": 224.0,
+      "returnPct": 2.05,
+      "maxReturnPct": 2.05,
       "daysElapsed": 1,
       "status": "追蹤中",
-      "todayChangePct": -0.23
+      "todayChangePct": 2.05
     },
     {
       "signalDate": "2026-12-23",
@@ -42,12 +42,12 @@
       "sector": "AI 伺服器與電源",
       "score": 91,
       "entryPrice": 289.5,
-      "currentPrice": 291.5,
-      "returnPct": 0.69,
-      "maxReturnPct": 0.69,
+      "currentPrice": 292.0,
+      "returnPct": 0.86,
+      "maxReturnPct": 0.86,
       "daysElapsed": 1,
       "status": "追蹤中",
-      "todayChangePct": 0.69
+      "todayChangePct": 0.86
     },
     {
       "signalDate": "2026-12-22",
@@ -56,12 +56,12 @@
       "sector": "生技醫療與隱眼",
       "score": 88,
       "entryPrice": 1325.0,
-      "currentPrice": 1460.0,
-      "returnPct": 10.19,
+      "currentPrice": 1435.0,
+      "returnPct": 8.3,
       "maxReturnPct": 10.19,
       "daysElapsed": 2,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": 1.04
+      "todayChangePct": -0.69
     },
     {
       "signalDate": "2026-12-22",
@@ -70,12 +70,12 @@
       "sector": "航運與航空",
       "score": 85,
       "entryPrice": 60.3,
-      "currentPrice": 60.0,
-      "returnPct": -0.5,
+      "currentPrice": 60.6,
+      "returnPct": 0.5,
       "maxReturnPct": 0.83,
       "daysElapsed": 2,
       "status": "追蹤中",
-      "todayChangePct": -0.33
+      "todayChangePct": 0.66
     },
     {
       "signalDate": "2026-12-22",
@@ -84,12 +84,12 @@
       "sector": "上市輪動黑馬",
       "score": 87,
       "entryPrice": 188.5,
-      "currentPrice": 196.5,
-      "returnPct": 4.24,
+      "currentPrice": 197.5,
+      "returnPct": 4.77,
       "maxReturnPct": 5.04,
       "daysElapsed": 2,
       "status": "追蹤中",
-      "todayChangePct": -0.76
+      "todayChangePct": -0.25
     },
     {
       "signalDate": "2026-12-22",
@@ -98,12 +98,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 86.1,
-      "currentPrice": 90.1,
-      "returnPct": 4.65,
-      "maxReturnPct": 4.65,
+      "currentPrice": 95.1,
+      "returnPct": 10.45,
+      "maxReturnPct": 10.45,
       "daysElapsed": 2,
-      "status": "追蹤中",
-      "todayChangePct": 2.97
+      "status": "已達分批鎖利 (+9%)",
+      "todayChangePct": 8.69
     },
     {
       "signalDate": "2026-12-22",
@@ -112,12 +112,12 @@
       "sector": "AI 伺服器與電源",
       "score": 90,
       "entryPrice": 285.5,
-      "currentPrice": 291.5,
-      "returnPct": 2.1,
-      "maxReturnPct": 2.1,
+      "currentPrice": 292.0,
+      "returnPct": 2.28,
+      "maxReturnPct": 2.28,
       "daysElapsed": 2,
       "status": "追蹤中",
-      "todayChangePct": 0.69
+      "todayChangePct": 0.86
     },
     {
       "signalDate": "2026-12-21",
@@ -126,12 +126,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 86.1,
-      "currentPrice": 90.1,
-      "returnPct": 4.65,
-      "maxReturnPct": 4.65,
+      "currentPrice": 95.1,
+      "returnPct": 10.45,
+      "maxReturnPct": 10.45,
       "daysElapsed": 3,
-      "status": "追蹤中",
-      "todayChangePct": 2.97
+      "status": "已達分批鎖利 (+9%)",
+      "todayChangePct": 8.69
     },
     {
       "signalDate": "2026-12-21",
@@ -140,12 +140,12 @@
       "sector": "低軌衛星 / 太空通訊",
       "score": 90,
       "entryPrice": 277.0,
-      "currentPrice": 271.5,
-      "returnPct": -1.99,
+      "currentPrice": 273.0,
+      "returnPct": -1.44,
       "maxReturnPct": 3.34,
       "daysElapsed": 3,
       "status": "追蹤中",
-      "todayChangePct": -3.72
+      "todayChangePct": -3.19
     },
     {
       "signalDate": "2026-12-21",
@@ -154,12 +154,12 @@
       "sector": "AI 伺服器與電源",
       "score": 90,
       "entryPrice": 285.5,
-      "currentPrice": 291.5,
-      "returnPct": 2.1,
-      "maxReturnPct": 2.1,
+      "currentPrice": 292.0,
+      "returnPct": 2.28,
+      "maxReturnPct": 2.28,
       "daysElapsed": 3,
       "status": "追蹤中",
-      "todayChangePct": 0.69
+      "todayChangePct": 0.86
     },
     {
       "signalDate": "2026-12-21",
@@ -168,12 +168,12 @@
       "sector": "上市輪動黑馬",
       "score": 90,
       "entryPrice": 188.5,
-      "currentPrice": 196.5,
-      "returnPct": 4.24,
+      "currentPrice": 197.5,
+      "returnPct": 4.77,
       "maxReturnPct": 5.04,
       "daysElapsed": 3,
       "status": "追蹤中",
-      "todayChangePct": -0.76
+      "todayChangePct": -0.25
     },
     {
       "signalDate": "2026-12-20",
@@ -182,12 +182,12 @@
       "sector": "上市輪動黑馬",
       "score": 88,
       "entryPrice": 194.0,
-      "currentPrice": 196.5,
-      "returnPct": 1.29,
+      "currentPrice": 197.5,
+      "returnPct": 1.8,
       "maxReturnPct": 2.06,
       "daysElapsed": 4,
       "status": "追蹤中",
-      "todayChangePct": -0.76
+      "todayChangePct": -0.25
     },
     {
       "signalDate": "2026-12-20",
@@ -196,12 +196,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 85.2,
-      "currentPrice": 90.1,
-      "returnPct": 5.75,
-      "maxReturnPct": 5.75,
+      "currentPrice": 95.1,
+      "returnPct": 11.62,
+      "maxReturnPct": 11.62,
       "daysElapsed": 4,
-      "status": "追蹤中",
-      "todayChangePct": 2.97
+      "status": "已達分批鎖利 (+9%)",
+      "todayChangePct": 8.69
     },
     {
       "signalDate": "2026-12-20",
@@ -210,12 +210,12 @@
       "sector": "AI 伺服器與電源",
       "score": 90,
       "entryPrice": 281.0,
-      "currentPrice": 291.5,
-      "returnPct": 3.74,
-      "maxReturnPct": 3.74,
+      "currentPrice": 292.0,
+      "returnPct": 3.91,
+      "maxReturnPct": 3.91,
       "daysElapsed": 4,
       "status": "追蹤中",
-      "todayChangePct": 0.69
+      "todayChangePct": 0.86
     },
     {
       "signalDate": "2026-12-18",
@@ -224,12 +224,12 @@
       "sector": "生技醫療與隱眼",
       "score": 87,
       "entryPrice": 335.5,
-      "currentPrice": 353.5,
-      "returnPct": 5.37,
-      "maxReturnPct": 7.0,
+      "currentPrice": 362.5,
+      "returnPct": 8.05,
+      "maxReturnPct": 8.05,
       "daysElapsed": 6,
       "status": "追蹤中",
-      "todayChangePct": -1.53
+      "todayChangePct": 0.97
     }
   ]
 }
