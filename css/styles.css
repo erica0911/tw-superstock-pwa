@@ -2015,3 +2015,55 @@ body {
   line-height: 1.55;
   color: var(--ink);
 }
+
+.vcp-tag,
+.accel-tag,
+.rs-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.vcp-tag {
+  background: var(--up-bg);
+  color: var(--up);
+  border: 1px solid rgba(201, 48, 44, 0.25);
+}
+
+.accel-tag {
+  background: var(--gold-bg);
+  color: var(--gold);
+}
+
+.rs-tag {
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border);
+}
+
+.ep-trail-chip,
+.ep-rs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.ep-trail-chip {
+  background: var(--down-bg);
+  color: var(--down);
+}
+
+.ep-rs-chip {
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border);
+}
+

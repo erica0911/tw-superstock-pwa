@@ -25,7 +25,12 @@ _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from entry_plan import build_entry_plan, compute_trust_vwap_10d
+from entry_plan import (
+    build_entry_plan,
+    compute_rs_ratings,
+    compute_trust_vwap_10d,
+    detect_vcp_setup,
+)
 from podcast_ai import (
     clean_rss_description,
     enrich_podcast_episodes,
@@ -435,9 +440,16 @@ def fetch_pe_map():
     return pe_map
 
 
-def fetch_revenue_yoy_map():
-    """抓取上市 (t187ap05_L) + 上櫃 (t187ap05_O) 最新月營收年增率 YoY (%)"""
+def fetch_revenue_metrics_map():
+    """
+    抓取上市 (t187ap05_L) + 上櫃 (mopsfin_t187ap05_O) 官方真實月營收三指標：
+    1. 單月年增率 revYoY (%)
+    2. 單月月增率 revMoM (%)
+    3. 累計營收年增率 cumRevYoY (%)
+    並計算 FinLab 實證高勝率「營收加速訊號 (revAccelerating)」：單月 YoY ≥ 15% 且高於今年累計 YoY。
+    """
     rev_map = {}
+    rev_detail = {}
     for url, tag in [
         ("https://openapi.twse.com.tw/v1/opendata/t187ap05_L", "TWSE"),
         ("https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O", "TPEx"),
@@ -445,16 +457,93 @@ def fetch_revenue_yoy_map():
         try:
             for r in http_get_json(url):
                 code = str(r.get("公司代號", "")).strip()
+                if not code or len(code) != 4:
+                    continue
                 yoy = to_float(r.get("營業收入-去年同月增減(%)", r.get("去年同月增減(%)")), None)
-                if code and yoy is not None:
-                    rev_map[code] = round(yoy, 1)
+                mom = to_float(r.get("營業收入-上月比較增減(%)", r.get("上月比較增減(%)")), None)
+                cum_yoy = to_float(
+                    r.get("累計營業收入-前期比較增減(%)", r.get("前期比較增減(%)")),
+                    None,
+                )
+                if yoy is not None:
+                    yoy_r = round(yoy, 1)
+                    mom_r = round(mom, 1) if mom is not None else None
+                    cum_r = round(cum_yoy, 1) if cum_yoy is not None else None
+                    accel = bool(
+                        yoy_r >= 15.0
+                        and cum_r is not None
+                        and yoy_r > cum_r
+                        and (mom_r is None or mom_r > 0 or cum_r >= 15.0)
+                    )
+                    rev_map[code] = yoy_r
+                    rev_detail[code] = {
+                        "revYoY": yoy_r,
+                        "revMoM": mom_r,
+                        "cumRevYoY": cum_r,
+                        "revAccelerating": accel,
+                    }
         except Exception as e:
-            print(f"[WARN] {tag} revenue YoY failed: {e}")
-    return rev_map
+            print(f"[WARN] {tag} revenue metrics failed: {e}")
+    print(f"  ✓ 上市櫃官方月營收動能：{len(rev_detail)} 檔（加速成長 {sum(1 for v in rev_detail.values() if v['revAccelerating'])} 檔）")
+    return rev_map, rev_detail
+
+
+def fetch_capital_lots_map():
+    """
+    從證交所 (t187ap03_L) 與櫃買中心 (mopsfin_t187ap03_O) 抓取各公司真實「已發行普通股總張數」，
+    用來精算台股勝率最高之籌碼指標「投本比 (近 5 日投信買超張數 ÷ 總發行張數 × 100%)」。
+    """
+    cap_lots = {}
+
+    def _extract_lots(row: dict) -> float:
+        # 優先讀取已發行普通股數，次選實收資本額 (元) ÷ 面額 10 元
+        norm = {re.sub(r"[^a-z0-9\u4e00-\u9fff]", "", str(k).lower()): v for k, v in row.items()}
+        shares = to_float(
+            norm.get("已發行普通股數或tdr原股發行股數")
+            or norm.get("已發行普通股數")
+            or norm.get("issuedcommonshares")
+            or norm.get("issuedshares"),
+            0.0,
+        )
+        if shares >= 1_000_000:
+            return shares / 1000.0
+        paid_cap = to_float(
+            norm.get("實收資本額")
+            or norm.get("paidincapital")
+            or norm.get("capitalstock"),
+            0.0,
+        )
+        if paid_cap >= 10_000_000:
+            # 面額預設 10 元 -> 股數 = 實收資本額 / 10 -> 張數 = 股數 / 1000
+            return paid_cap / 10_000.0
+        return 0.0
+
+    for url, code_keys, tag in [
+        ("https://openapi.twse.com.tw/v1/opendata/t187ap03_L", ("公司代號",), "TWSE"),
+        ("https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O", ("SecuritiesCompanyCode", "公司代號"), "TPEx"),
+    ]:
+        try:
+            rows = http_get_json(url, timeout=15)
+            for r in rows:
+                code = ""
+                for ck in code_keys:
+                    if r.get(ck):
+                        code = str(r.get(ck)).strip()
+                        break
+                if not code or len(code) != 4:
+                    continue
+                lots = _extract_lots(r)
+                if lots > 0:
+                    cap_lots[code] = round(lots, 1)
+        except Exception as e:
+            print(f"[WARN] {tag} company capital profile failed: {e}")
+
+    print(f"  ✓ 上市櫃真實股本（總發行張數）：{len(cap_lots)} 檔")
+    return cap_lots
 
 
 def fetch_margin_map():
-    """抓取證交所信用交易融資融券餘額 (MI_MARGN)，計算融資使用率與融資單日增減"""
+    """抓取證交所 (MI_MARGN) ＋ 櫃買中心 (tpex_mainboard_margin_balance) 真實融資使用率與單日增減"""
     margin_map = {}
     try:
         rows = http_get_json("https://openapi.twse.com.tw/v1/exchangeReport/MI_MARGN")
@@ -468,74 +557,230 @@ def fetch_margin_map():
             ratio = round((curr_bal / limit_bal) * 100.0, 1) if limit_bal > 0 else 12.0
             delta = int(curr_bal - prev_bal)
             margin_map[code] = {"marginRatio": min(100.0, max(0.0, ratio)), "marginDelta": delta}
-        print(f"  ✓ MI_MARGN 信用交易：{len(margin_map)} 檔")
+        print(f"  ✓ TWSE MI_MARGN 信用交易：{len(margin_map)} 檔")
     except Exception as e:
         print(f"[WARN] MI_MARGN failed: {e}")
+
+    # 補齊上櫃 TPEx 真實融資使用率
+    tpex_n = 0
+    try:
+        rows = http_get_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance", timeout=12)
+        for r in rows:
+            code = str(r.get("SecuritiesCompanyCode") or r.get("代號") or "").strip()
+            if not code or len(code) != 4 or code in margin_map:
+                continue
+            norm = {re.sub(r"[^a-z0-9]", "", str(k).lower()): v for k, v in r.items()}
+            prev_bal = to_float(norm.get("marginpurchasebalancepreviousday") or norm.get("previousbalance"), 0.0)
+            curr_bal = to_float(norm.get("marginpurchasebalance") or norm.get("balance"), 0.0)
+            limit_bal = to_float(norm.get("marginpurchaselimit") or norm.get("quota"), 0.0)
+            ratio = to_float(norm.get("marginpurchaseusageratio") or norm.get("usagerate"), None)
+            if ratio is None:
+                ratio = round((curr_bal / limit_bal) * 100.0, 1) if limit_bal > 0 else 12.0
+            delta = int(curr_bal - prev_bal) if prev_bal > 0 else 0
+            margin_map[code] = {"marginRatio": min(100.0, max(0.0, round(ratio, 1))), "marginDelta": delta}
+            tpex_n += 1
+        if tpex_n:
+            print(f"  ✓ TPEx 上櫃信用交易：{tpex_n} 檔")
+    except Exception as e:
+        print(f"[WARN] TPEx margin balance failed: {e}")
+
     return margin_map
 
 
-def fetch_twse_institutional_recent(max_days: int = 10):
-    """回溯近 10 個交易日證交所 T86 三大法人買賣超，計算投信連買、土洋合買、5 日買超與投信建倉成本明細"""
+def _parse_tpex_insti_table(payload: dict) -> dict:
+    """解析櫃買中心三大法人日報表 JSON（動態比對 fields 欄名，容錯欄位順序異動）"""
+    day_map = {}
+    rows = []
+    fields = []
+    if isinstance(payload, dict):
+        tables = payload.get("tables")
+        if isinstance(tables, list) and tables:
+            fields = [str(f).strip() for f in (tables[0].get("fields") or [])]
+            rows = tables[0].get("data") or []
+        elif isinstance(payload.get("aaData"), list):
+            rows = payload.get("aaData") or []
+    elif isinstance(payload, list):
+        # OpenAPI /tpex_3insti_daily_trading JSON 陣列格式
+        for r in payload:
+            if not isinstance(r, dict):
+                continue
+            code = str(r.get("SecuritiesCompanyCode") or r.get("代號") or "").strip()
+            if not code or len(code) != 4:
+                continue
+            norm = {re.sub(r"[^a-z0-9\u4e00-\u9fff]", "", str(k).lower()): v for k, v in r.items()}
+            foreign_s = to_float(
+                norm.get("foreigninvestorsincludechinanetbuy")
+                or norm.get("foreignnetbuy")
+                or norm.get("外資及陸資合計買賣超股數")
+                or norm.get("外資及陸資不含外資自營商買賣超股數"),
+                0.0,
+            )
+            trust_s = to_float(
+                norm.get("securitiesinvestmenttrustcompaniesnetbuy")
+                or norm.get("trustnetbuy")
+                or norm.get("投信買賣超股數"),
+                0.0,
+            )
+            total_s = to_float(
+                norm.get("totalnetbuy")
+                or norm.get("三大法人買賣超股數合計")
+                or norm.get("三大法人買賣超股數"),
+                foreign_s + trust_s,
+            )
+            day_map[code] = {
+                "foreign": round(foreign_s / 1000.0),
+                "trust": round(trust_s / 1000.0),
+                "total": round(total_s / 1000.0),
+            }
+        return day_map
+
+    if not rows:
+        return day_map
+
+    # 預設欄位索引（櫃買中心 24 欄標準表：0=代號, 10=外資合計買賣超, 13=投信買賣超, 23=三大法人合計）
+    f_idx, t_idx, tot_idx = 10, 13, -1
+    if fields:
+        for i, fname in enumerate(fields):
+            if "外資及陸資" in fname and "合計" in fname and "買賣超" in fname:
+                f_idx = i
+            elif "外資及陸資" in fname and "買賣超" in fname and f_idx == 10:
+                f_idx = i
+            if "投信" in fname and "買賣超" in fname:
+                t_idx = i
+            if "三大法人" in fname and "買賣超" in fname:
+                tot_idx = i
+
+    for row in rows:
+        if not isinstance(row, list) or len(row) < 15:
+            continue
+        code = str(row[0]).strip()
+        if not code or len(code) != 4 or not code.isdigit():
+            continue
+        foreign_s = to_float(row[f_idx] if f_idx < len(row) else 0, 0.0)
+        trust_s = to_float(row[t_idx] if t_idx < len(row) else 0, 0.0)
+        tot_col = tot_idx if (0 <= tot_idx < len(row)) else (len(row) - 1)
+        total_s = to_float(row[tot_col], foreign_s + trust_s)
+        # 若最後一欄非數字（例如舊版備註欄），往前找一欄
+        if tot_idx == -1 and not re.search(r"\d", str(row[tot_col])) and len(row) >= 2:
+            total_s = to_float(row[-2], foreign_s + trust_s)
+        day_map[code] = {
+            "foreign": round(foreign_s / 1000.0),
+            "trust": round(trust_s / 1000.0),
+            "total": round(total_s / 1000.0),
+        }
+    return day_map
+
+
+def fetch_twse_institutional_recent(max_days: int = 10, capital_lots_map: dict = None):
+    """
+    同步回溯近 10 個交易日：
+    1. 證交所 TWSE T86 上市三大法人買賣超
+    2. 櫃買中心 TPEx 上櫃三大法人買賣超（補齊過去上櫃飆股籌碼歸零的盲區！）
+    並結合真實總發行張數精算「5 日投本比 (trustCapitalRatio5d)」、投信連買天數、土洋合買與近 10 日投信買超紀錄。
+    """
     now = datetime.now(TZ_TW)
-    daily_records = []
+    capital_lots_map = capital_lots_map or {}
+    twse_records = []
+    tpex_records = []
 
     for offset in range(0, 20):
-        if len(daily_records) >= max_days:
+        if len(twse_records) >= max_days and len(tpex_records) >= max_days:
             break
         dt = now - timedelta(days=offset)
         if dt.weekday() >= 5:
             continue
         date_str = dt.strftime("%Y%m%d")
         roc_date = f"{dt.year - 1911}/{dt.month:02d}/{dt.day:02d}"
-        url = f"https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={date_str}&selectType=ALLBUT0999"
+        slash_date = dt.strftime("%Y/%m/%d")
+
+        # 1. 上市 TWSE T86
+        if len(twse_records) < max_days:
+            url = f"https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={date_str}&selectType=ALLBUT0999"
+            try:
+                payload = http_get_json(url, timeout=10)
+                if payload.get("stat") == "OK" and payload.get("data"):
+                    day_map = {}
+                    for row in payload["data"]:
+                        if len(row) < 19:
+                            continue
+                        code = str(row[0]).strip()
+                        foreign_lots = round(to_float(row[4], 0.0) / 1000.0)
+                        trust_lots = round(to_float(row[10], 0.0) / 1000.0)
+                        total_lots = round(to_float(row[18], 0.0) / 1000.0)
+                        day_map[code] = {"foreign": foreign_lots, "trust": trust_lots, "total": total_lots}
+                    if day_map:
+                        twse_records.append((roc_date, day_map))
+                        print(f"  ✓ TWSE T86 籌碼 {date_str}: {len(day_map)} 檔")
+                time.sleep(0.32)
+            except Exception:
+                pass
+
+        # 2. 上櫃 TPEx 三大法人日報
+        if len(tpex_records) < max_days:
+            tpex_url = f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={slash_date}&response=json"
+            try:
+                payload = http_get_json(tpex_url, timeout=10)
+                day_map = _parse_tpex_insti_table(payload)
+                if day_map:
+                    tpex_records.append((roc_date, day_map))
+                    print(f"  ✓ TPEx 上櫃籌碼 {date_str}: {len(day_map)} 檔")
+                time.sleep(0.28)
+            except Exception:
+                pass
+
+    # 若 TPEx 逐日介面暫時無資料，退回 TPEx OpenAPI 最新一日快照
+    if not tpex_records:
         try:
-            payload = http_get_json(url, timeout=10)
-            if payload.get("stat") != "OK" or not payload.get("data"):
-                continue
-            day_map = {}
-            for row in payload["data"]:
-                if len(row) < 19:
-                    continue
-                code = str(row[0]).strip()
-                foreign_lots = round(to_float(row[4], 0.0) / 1000.0)
-                trust_lots = round(to_float(row[10], 0.0) / 1000.0)
-                total_lots = round(to_float(row[18], 0.0) / 1000.0)
-                day_map[code] = {"foreign": foreign_lots, "trust": trust_lots, "total": total_lots}
+            payload = http_get_json("https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading", timeout=12)
+            day_map = _parse_tpex_insti_table(payload)
             if day_map:
-                daily_records.append((roc_date, day_map))
-                print(f"  ✓ T86 籌碼 {date_str}: {len(day_map)} 檔")
-            time.sleep(0.35)
-        except Exception:
-            continue
+                roc_now = f"{now.year - 1911}/{now.month:02d}/{now.day:02d}"
+                tpex_records.append((roc_now, day_map))
+                print(f"  ✓ TPEx OpenAPI 上櫃最新籌碼備援：{len(day_map)} 檔")
+        except Exception as e:
+            print(f"[WARN] TPEx OpenAPI 3insti fallback failed: {e}")
 
     inst_summary = {}
-    if not daily_records:
-        return inst_summary
 
-    all_codes = set().union(*[d.keys() for _, d in daily_records])
-    for code in all_codes:
-        streak = 0
-        for _, d_map in daily_records:
-            if d_map.get(code, {}).get("trust", 0) > 0:
-                streak += 1
-            else:
-                break
-        net5d = sum(d_map.get(code, {}).get("total", 0) for _, d_map in daily_records[:5])
-        foreign5d = sum(d_map.get(code, {}).get("foreign", 0) for _, d_map in daily_records[:5])
-        trust5d = sum(d_map.get(code, {}).get("trust", 0) for _, d_map in daily_records[:5])
-        net1d = daily_records[0][1].get(code, {}).get("total", 0)
-        trust_daily_buys = [
-            {"rocDate": r_date, "lots": int(d_map[code]["trust"])}
-            for r_date, d_map in daily_records
-            if d_map.get(code, {}).get("trust", 0) > 0
-        ]
-        inst_summary[code] = {
-            "trustBuyDays": streak,
-            "instNet5d": int(net5d),
-            "instNet1d": int(net1d),
-            "coBuy": foreign5d > 200 and trust5d > 100,  # 土洋合買（外資+投信同步買超）
-            "trustDailyBuys": trust_daily_buys,
-        }
+    def _aggregate_records(records):
+        if not records:
+            return
+        all_codes = set().union(*[d.keys() for _, d in records])
+        for code in all_codes:
+            if code in inst_summary:
+                continue
+            streak = 0
+            for _, d_map in records:
+                if d_map.get(code, {}).get("trust", 0) > 0:
+                    streak += 1
+                else:
+                    break
+            net5d = sum(d_map.get(code, {}).get("total", 0) for _, d_map in records[:5])
+            foreign5d = sum(d_map.get(code, {}).get("foreign", 0) for _, d_map in records[:5])
+            trust5d = sum(d_map.get(code, {}).get("trust", 0) for _, d_map in records[:5])
+            net1d = records[0][1].get(code, {}).get("total", 0)
+            trust_daily_buys = [
+                {"rocDate": r_date, "lots": int(d_map[code]["trust"])}
+                for r_date, d_map in records
+                if d_map.get(code, {}).get("trust", 0) > 0
+            ]
+            issued_lots = capital_lots_map.get(code, 0.0)
+            trust_cap_5d = round((trust5d / issued_lots) * 100.0, 3) if issued_lots > 0 else None
+            foreign_cap_5d = round((foreign5d / issued_lots) * 100.0, 3) if issued_lots > 0 else None
+            inst_summary[code] = {
+                "trustBuyDays": streak,
+                "trustNet5d": int(trust5d),
+                "foreignNet5d": int(foreign5d),
+                "instNet5d": int(net5d),
+                "instNet1d": int(net1d),
+                "coBuy": foreign5d > 150 and trust5d > 80,  # 土洋合買（外資+投信同步買超）
+                "trustCapitalRatio5d": trust_cap_5d,
+                "foreignCapitalRatio5d": foreign_cap_5d,
+                "trustDailyBuys": trust_daily_buys,
+            }
+
+    _aggregate_records(twse_records)
+    _aggregate_records(tpex_records)
     return inst_summary
 
 
@@ -665,8 +910,9 @@ def compute_sector_rotation(day_map, total_market_val, inst_map):
     return raw_sectors
 
 
-def discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, limit=6):
-    """從上市 + 上櫃 1,800+ 檔全市場自動掃描輪動黑馬股"""
+def discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, rev_detail_map=None, limit=6):
+    """從上市 + 上櫃 1,800+ 檔全市場自動掃描高勝率輪動黑馬股（納入營收加速、上櫃三大法人與投本比）"""
+    rev_detail_map = rev_detail_map or {}
     candidates = []
     for code, m in day_map.items():
         if code in core_codes:
@@ -677,21 +923,27 @@ def discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, lim
         if rev < 15.0:
             continue
 
+        rev_d = rev_detail_map.get(code, {})
+        rev_accel = bool(rev_d.get("revAccelerating"))
         inst = inst_map.get(code, {})
         trust_days = inst.get("trustBuyDays", 0)
         net5d = inst.get("instNet5d", 0)
         co_buy = inst.get("coBuy", False)
+        trust_cap = inst.get("trustCapitalRatio5d")
         margin_delta = margin_map.get(code, {}).get("marginDelta", 0)
 
-        # 上市股要求法人買超或投信連買；上櫃股因 T86 僅含上市，改以高成交值＋高營收爆發＋漲幅篩選
-        if m["market"] == "TW" and net5d < 400 and trust_days < 2:
+        # 上市與上櫃皆已補齊官方法人資料；要求法人買超、投信連買或高投本比（若上櫃暫缺法人仍保留高成交值備援）
+        has_inst = (net5d >= 350) or (trust_days >= 2) or (trust_cap is not None and trust_cap >= 0.15)
+        if m["market"] == "TW" and not has_inst:
             continue
-        if m["market"] == "TWO" and (rev < 25.0 or m["tradeValue"] < 5e8):
+        if m["market"] == "TWO" and not has_inst and (rev < 25.0 or m["tradeValue"] < 5e8):
             continue
 
         tags = [f"營收YoY +{rev:.1f}%"]
-        if m["market"] == "TWO":
-            tags.append("上櫃飆股")
+        if rev_accel:
+            tags.append("營收加速")
+        if trust_cap is not None and trust_cap >= 0.15:
+            tags.append(f"投本比{trust_cap:.2f}%")
         if co_buy:
             tags.append("土洋合買")
         elif trust_days >= 2:
@@ -700,14 +952,18 @@ def discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, lim
             tags.append(f"5日法人+{net5d:,}張")
         if margin_delta < -50:
             tags.append("融資減碼")
+        if m["market"] == "TWO" and len(tags) < 4:
+            tags.append("上櫃飆股")
 
         rank_score = (
-            min(60, rev * 0.6)
-            + trust_days * 8
+            min(55, rev * 0.55)
+            + (12 if rev_accel else 0)
+            + trust_days * 7
+            + (min(22, trust_cap * 45.0) if (trust_cap is not None and trust_cap > 0) else 0)
             + (12 if co_buy else 0)
             + (6 if margin_delta < -50 else 0)
-            + min(30, net5d / 300.0)
-            + m["changePct"] * 2.5
+            + min(26, max(0, net5d) / 300.0)
+            + m["changePct"] * 2.0
         )
         candidates.append({
             "code": code,
@@ -723,53 +979,115 @@ def discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, lim
 
 
 def evaluate_v5_score(stock):
-    """100% 官方真實數據量化評分（完全移除推估欄位：無 EPS/毛利/大戶假設值）"""
-    # 一、基本面 (滿分 100：月營收 YoY 70 分 + 官方本益比 PE 30 分)
+    """
+    V6 高勝率量化評分引擎（100% 官方真實數據、零推估欄位）：
+    參考 FinLab 月營收加速、台股投本比籌碼、Mark Minervini VCP 與 O'Neil RS 評級。
+    """
+    # 一、基本面 (滿分 100)：有累計營收資料時採「單月 YoY 50 + 營收加速動能 25 + PE 25」，否則退回「YoY 70 + PE 30」
     rev = stock.get("revYoY")
-    if rev is None:
-        f_rev = 0
-    else:
-        f_rev = 70 if rev >= 40 else 58 if rev >= 25 else 44 if rev >= 15 else 28 if rev >= 5 else 16 if rev > 0 else 0
+    cum_rev = stock.get("cumRevYoY")
+    rev_mom = stock.get("revMoM")
+    has_rev_accel = cum_rev is not None
     pe = stock.get("pe") or 0
-    f_pe = 30 if (0 < pe <= 22) else 24 if (22 < pe <= 30) else 16 if (30 < pe <= 40) else 8 if pe > 40 else 0
-    f_score = f_rev + f_pe
 
-    # 二、籌碼面 (滿分 100：投信連買 45 分 + 5日三大法人 35 分 + 融資使用率 20 分)
+    if has_rev_accel:
+        if rev is None:
+            f_rev = 0
+        else:
+            f_rev = 50 if rev >= 40 else 42 if rev >= 25 else 33 if rev >= 15 else 21 if rev >= 5 else 12 if rev > 0 else 0
+        # 營收加速動能 (25分)：單月 YoY 領先今年累計 YoY（業績正在加速）且累計成長正向
+        if rev is not None and rev >= 20 and rev > cum_rev and (rev_mom is None or rev_mom > 0):
+            f_accel = 25
+        elif rev is not None and rev >= 15 and (rev > cum_rev or cum_rev >= 20):
+            f_accel = 19
+        elif cum_rev >= 10:
+            f_accel = 12
+        elif cum_rev > 0:
+            f_accel = 6
+        else:
+            f_accel = 0
+        f_pe = 25 if (0 < pe <= 22) else 20 if (22 < pe <= 30) else 14 if (30 < pe <= 40) else 7 if pe > 40 else 0
+        f_score = f_rev + f_accel + f_pe
+    else:
+        if rev is None:
+            f_rev = 0
+        else:
+            f_rev = 70 if rev >= 40 else 58 if rev >= 25 else 44 if rev >= 15 else 28 if rev >= 5 else 16 if rev > 0 else 0
+        f_pe = 30 if (0 < pe <= 22) else 24 if (22 < pe <= 30) else 16 if (30 < pe <= 40) else 8 if pe > 40 else 0
+        f_score = f_rev + f_pe
+
+    # 二、籌碼面 (滿分 100)：投信連買 (35) + 法人買超強度：取「5日投本比」與「5日法人張數」較優者 (45) + 融資安定度 (20)
     td = stock.get("trustBuyDays") or 0
-    c_trust = 45 if td >= 7 else 37 if td >= 5 else 28 if td >= 3 else 15 if td >= 1 else 0
+    c_trust = 35 if td >= 7 else 29 if td >= 5 else 22 if td >= 3 else 12 if td >= 1 else 0
+
     inst = stock.get("instNet5d") or 0
-    c_inst = 35 if inst >= 5000 else 29 if inst >= 1500 else 21 if inst >= 300 else 12 if inst > 0 else 0
+    c_inst_lots = 45 if inst >= 5000 else 37 if inst >= 1500 else 27 if inst >= 300 else 15 if inst > 0 else 0
+
+    tcr = stock.get("trustCapitalRatio5d")
+    if tcr is not None:
+        c_inst_cap = 45 if tcr >= 0.45 else 38 if tcr >= 0.25 else 29 if tcr >= 0.12 else 17 if tcr > 0 else 0
+    else:
+        c_inst_cap = 0
+    c_inst = max(c_inst_lots, c_inst_cap)
+    if stock.get("coBuy"):
+        c_inst = min(45, c_inst + 4)
+
     mr = stock.get("marginRatio")
     if mr is None:
         c_margin = 10
     else:
         c_margin = 20 if mr <= 12 else 16 if mr <= 20 else 9 if mr <= 30 else 4
-    c_score = c_trust + c_inst + c_margin
+    c_score = min(100, c_trust + c_inst + c_margin)
 
-    # 三、技術面 (滿分 100：官方真實日 K 均線 35 分 + 量比 25 分 + 20日乖離 15 分 + 動能 25 分)
-    ma_pts = {"bullish_all": 35, "bullish_short": 24, "consolidation": 12, "bearish": 0}.get(stock.get("maAlign"), 12)
+    # 三、技術面 (滿分 100)：均線結構 (30) + 量價動能 (20) + 20MA 乖離安全 (15) + 動能 (20) + RS 評級／VCP 收縮 (15)
+    ma_pts = {"bullish_all": 30, "bullish_short": 21, "consolidation": 10, "bearish": 0}.get(stock.get("maAlign"), 10)
     vr = stock.get("volRatio") or 0
-    t_vol = 25 if (1.8 <= vr <= 3.5) else 20 if vr > 3.5 else 18 if vr >= 1.3 else 11 if vr >= 1.0 else 5
+    # VCP 或黃金回測的量縮屬於良性洗盤，給予合理分數不懲罰
+    if stock.get("vcpSignal") or stock.get("pullbackSignal"):
+        t_vol = 20 if (0.55 <= vr <= 1.25) else 16 if vr <= 2.2 else 12
+    else:
+        t_vol = 20 if (1.6 <= vr <= 3.5) else 16 if vr > 3.5 else 15 if vr >= 1.25 else 10 if vr >= 0.95 else 5
     b20 = stock.get("bias20") or 0
-    t_bias = 15 if (2 <= b20 <= 10) else 10 if (10 < b20 <= 14) else 11 if (0 <= b20 < 2) else 4 if b20 > 14 else 3
-    mom_pts = {"golden_strong": 25, "bullish_hold": 20, "neutral": 10, "death": 0}.get(stock.get("momentum"), 10)
-    t_score = ma_pts + t_vol + t_bias + mom_pts
+    t_bias = 15 if (1 <= b20 <= 9.5) else 10 if (9.5 < b20 <= 11.5) else 11 if (-0.5 <= b20 < 1) else 3 if b20 > 11.5 else 2
+    mom_pts = {"golden_strong": 20, "bullish_hold": 16, "neutral": 8, "death": 0}.get(stock.get("momentum"), 8)
+
+    rs_rating = stock.get("rsRating")
+    if stock.get("vcpSignal"):
+        t_rs = 15
+    elif rs_rating is not None:
+        t_rs = 15 if rs_rating >= 85 else 12 if rs_rating >= 70 else 7 if rs_rating >= 50 else 3
+    else:
+        t_rs = 11 if stock.get("rsBeatMarket") else 5
+
+    t_score = min(100, ma_pts + t_vol + t_bias + mom_pts + t_rs)
 
     total = round(f_score * 0.35 + c_score * 0.35 + t_score * 0.30)
+    trust_ok = td >= 3 or (tcr is not None and tcr >= 0.20)
+    rs_ok = (rs_rating is None) or (rs_rating >= 60)
     sniper_ok = (
         total >= 80
         and f_score >= 60
         and c_score >= 65
         and t_score >= 60
-        and td >= 3
-        and (0 <= b20 <= 11)
+        and trust_ok
+        and rs_ok
+        and (-0.5 <= b20 <= 11.0)
         and stock.get("maAlign") in ("bullish_all", "bullish_short")
     )
     return total, f_score, c_score, t_score, sniper_ok
 
 
-def update_signal_history(today_str: str, v5_picks: list, price_lookup: dict):
-    """更新實戰推薦戰績追蹤牆 (data/signal_history.json)"""
+def update_signal_history(today_str: str, v5_picks: list, price_lookup: dict, market_info: dict = None, stock_map: dict = None):
+    """
+    更新實戰推薦戰績追蹤牆 (data/signal_history.json)：
+    V6 高勝率防灌水紀律：
+    1. 同檔 5 日冷卻期 (Cooldown)：避免同一檔股票天天重複寫入導致部位過度集中。
+    2. 嚴格防追高：絕不將「乖離過熱勿追 (>11.5%)」或「跌破月線」標的寫入實戰進場。
+    3. 大盤空頭警戒濾網：大盤跌破 20MA 時最多僅收錄 2 檔位於買區／VCP／黃金回測之防禦強勢股。
+    4. 追蹤真實結構停損與 Chandelier 移動停利防線。
+    """
+    market_info = market_info or {"bullish": True}
+    stock_map = stock_map or {}
     history = {"updatedAt": today_str, "signals": []}
     if os.path.exists(HISTORY_PATH):
         try:
@@ -781,7 +1099,7 @@ def update_signal_history(today_str: str, v5_picks: list, price_lookup: dict):
     signals = history.get("signals", [])
     existing_keys = {(s["signalDate"], s["code"]) for s in signals}
 
-    # 1. 更新既有訊號的現價、最高漲幅、持有天數與 V5 觸發狀態
+    # 1. 更新既有訊號的現價、最高漲幅、持有天數與移動停利狀態
     for sig in signals:
         cur_p = price_lookup.get(sig["code"])
         if not cur_p or cur_p <= 0:
@@ -799,31 +1117,74 @@ def update_signal_history(today_str: str, v5_picks: list, price_lookup: dict):
         except Exception:
             sig["daysElapsed"] = sig.get("daysElapsed", 0)
 
+        # 動態更新移動停利線（獲利達 +6% 後將防守線推升至成本以上／ATR 移動線）
+        st_ep = (stock_map.get(sig["code"]) or {}).get("entryPlan") or {}
+        if st_ep.get("trailingStopPrice"):
+            prev_trail = sig.get("trailingStopPrice") or 0.0
+            new_trail = st_ep["trailingStopPrice"]
+            if sig["maxReturnPct"] >= 6.0:
+                new_trail = max(new_trail, entry)
+            sig["trailingStopPrice"] = round(max(prev_trail, new_trail), 2)
+
+        stop_p = sig.get("stopLossPrice")
+        trail_p = sig.get("trailingStopPrice")
         if sig["maxReturnPct"] >= 9.0:
             sig["status"] = "已達分批鎖利 (+9%)"
-        elif ret_pct <= -7.5:
+        elif sig["maxReturnPct"] >= 6.0 and trail_p and cur_p <= trail_p:
+            sig["status"] = "觸及移動停利保護"
+        elif (stop_p and cur_p <= stop_p) or ret_pct <= -7.5:
             sig["status"] = "觸及停損防線"
         else:
             sig["status"] = "追蹤中"
 
-    # 2. 加入今日最新 V5 精選訊號 (最多前 3 檔，避免重複)
-    for pick in v5_picks[:3]:
-        key = (today_str, pick["code"])
-        if key in existing_keys:
+    # 建立近 5 日已追蹤代號冷卻集合（避免同一檔天天重複灌水）
+    recent_active_codes = set()
+    try:
+        d_now = datetime.strptime(today_str, "%Y-%m-%d")
+        for s in signals:
+            try:
+                d_sig = datetime.strptime(s["signalDate"], "%Y-%m-%d")
+                if (d_now - d_sig).days <= 5:
+                    recent_active_codes.add(s["code"])
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+    # 2. 加入今日可執行之 V6 精選訊號（大盤多頭最多 3 檔、空頭警戒最多 2 檔且須為買區／VCP／回測）
+    mkt_bullish = bool(market_info.get("bullish", True))
+    max_new = 3 if mkt_bullish else 2
+    added = 0
+    for pick in v5_picks:
+        if added >= max_new:
+            break
+        code = pick["code"]
+        ep = pick.get("entryPlan") or {}
+        ep_status = ep.get("status", "")
+        if ep_status in ("overheated", "avoid"):
+            continue
+        if not mkt_bullish and ep_status not in ("in_zone", "breakout") and not pick.get("vcpSignal") and not pick.get("pullbackSignal"):
+            continue
+        key = (today_str, code)
+        if key in existing_keys or code in recent_active_codes:
             continue
         signals.insert(0, {
             "signalDate": today_str,
-            "code": pick["code"],
+            "code": code,
             "name": pick["name"],
             "sector": pick["sector"],
             "score": pick["score"],
             "entryPrice": pick["price"],
             "currentPrice": pick["price"],
+            "stopLossPrice": ep.get("stopLossPrice"),
+            "trailingStopPrice": ep.get("trailingStopPrice"),
             "returnPct": 0.0,
             "maxReturnPct": 0.0,
             "daysElapsed": 0,
             "status": "今日新訊號",
         })
+        recent_active_codes.add(code)
+        added += 1
 
     # 保留最近 60 筆實戰追蹤紀錄
     signals = signals[:60]
@@ -845,7 +1206,7 @@ def update_signal_history(today_str: str, v5_picks: list, price_lookup: dict):
     os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)
     with open(HISTORY_PATH, "w", encoding="utf-8") as f:
         json.dump(history_out, f, ensure_ascii=False, indent=2)
-    print(f"  ✓ 實戰戰績牆已更新：{len(signals)} 筆追蹤訊號（已評估 {len(evaluated)} 筆，勝率 {win_rate}%）")
+    print(f"  ✓ 實戰戰績牆已更新：新增 {added} 筆、共 {len(signals)} 筆追蹤訊號（已評估 {len(evaluated)} 筆，勝率 {win_rate}%）")
 
 
 def load_existing_data():
@@ -861,16 +1222,17 @@ def load_existing_data():
 def main():
     now_tw = datetime.now(TZ_TW)
     today_str = now_tw.strftime("%Y-%m-%d")
-    print(f"[{now_tw.strftime('%Y-%m-%d %H:%M TST')}] 開始執行 V3 盤後全市場（上市+上櫃）與 Podcast 趨勢掃描...")
+    print(f"[{now_tw.strftime('%Y-%m-%d %H:%M TST')}] 開始執行 V6 高勝率全市場（上市+上櫃）與 Podcast 趨勢掃描...")
 
     existing = load_existing_data()
     existing_map = {s["code"]: s for s in existing.get("stocks", [])}
 
     day_map, total_market_val = fetch_all_market_quotes()
     pe_map = fetch_pe_map()
-    rev_map = fetch_revenue_yoy_map()
+    rev_map, rev_detail_map = fetch_revenue_metrics_map()
+    capital_lots_map = fetch_capital_lots_map()
     margin_map = fetch_margin_map()
-    inst_map = fetch_twse_institutional_recent(max_days=10)
+    inst_map = fetch_twse_institutional_recent(max_days=10, capital_lots_map=capital_lots_map)
     podcast_trends = fetch_podcast_trends()
     if not podcast_trends.get("episodes"):
         podcast_trends = existing.get("podcastTrends", {"hotTopics": [], "episodes": []})
@@ -880,7 +1242,9 @@ def main():
         sector_rotation = existing.get("sectorRotation", [])
 
     core_codes = {u["code"] for u in UNIVERSE}
-    dark_horses = discover_dark_horses(day_map, rev_map, inst_map, margin_map, core_codes, limit=6)
+    dark_horses = discover_dark_horses(
+        day_map, rev_map, inst_map, margin_map, core_codes, rev_detail_map=rev_detail_map, limit=6
+    )
     print(f"  ✓ 全市場動態掃描黑馬股：{len(dark_horses)} 檔")
 
     combined_targets = list(UNIVERSE) + [
@@ -892,7 +1256,9 @@ def main():
     t00_quote = overlay_twse_mis_quotes(day_map, combined_targets)
 
     market_info = existing.get("market", {
-        "close": 0, "ma20": 0, "ret20Pct": 0.0, "bullish": True, "statusText": "大盤多頭濾網：資料更新中"
+        "close": 0, "ma20": 0, "ret20Pct": 0.0, "bullish": True,
+        "suggestedExposurePct": 80, "exposureLabel": "建議總倉位 80%",
+        "statusText": "大盤多頭濾網：資料更新中"
     })
     market_updated = False
     try:
@@ -905,6 +1271,12 @@ def main():
             m_ret20 = round(((m_close - twii[-21]["close"]) / twii[-21]["close"]) * 100.0, 2)
             bullish = (m_close > m_ma20) and (m_slope >= -0.002)
             m_chg = t00_quote.get("changePct", round(((m_close - twii[-2]["close"]) / twii[-2]["close"]) * 100.0, 2))
+            if bullish and m_slope > 0.003:
+                exp_pct, exp_lbl = 90, "多頭擴張（建議總倉位 ≤ 90%）"
+            elif bullish:
+                exp_pct, exp_lbl = 65, "多頭震盪（建議總倉位 ≤ 65%）"
+            else:
+                exp_pct, exp_lbl = 25, "空頭警戒（總倉位降載 ≤ 25%・僅低接買區）"
             sign = "+" if m_chg >= 0 else ""
             market_info = {
                 "close": m_close,
@@ -912,10 +1284,10 @@ def main():
                 "ma20": m_ma20,
                 "ret20Pct": m_ret20,
                 "bullish": bullish,
+                "suggestedExposurePct": exp_pct,
+                "exposureLabel": exp_lbl,
                 "statusText": (
-                    f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜多頭安全（站穩月線）"
-                    if bullish
-                    else f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜空頭警戒（跌破月線）"
+                    f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜{exp_lbl}"
                 ),
             }
             market_updated = True
@@ -932,6 +1304,8 @@ def main():
             m_ret20 = round(((m_close - twse_closes[-20]) / twse_closes[-20]) * 100.0, 2)
             m_chg = t00_quote.get("changePct", round(((m_close - twse_closes[-2]) / twse_closes[-2]) * 100.0, 2))
             bullish = m_close >= m_ma20
+            exp_pct = 80 if bullish else 25
+            exp_lbl = "多頭安全（建議總倉位 ≤ 80%）" if bullish else "空頭警戒（總倉位降載 ≤ 25%・僅低接買區）"
             sign = "+" if m_chg >= 0 else ""
             market_info = {
                 "close": m_close,
@@ -939,22 +1313,27 @@ def main():
                 "ma20": m_ma20,
                 "ret20Pct": m_ret20,
                 "bullish": bullish,
-                "statusText": (
-                    f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜多頭安全（站穩月線）"
-                    if bullish
-                    else f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜空頭警戒（跌破月線）"
-                ),
+                "suggestedExposurePct": exp_pct,
+                "exposureLabel": exp_lbl,
+                "statusText": f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜20MA {m_ma20:,.1f}｜{exp_lbl}",
             }
         elif t00_quote.get("price", 0) > 0:
             m_close = round(t00_quote["price"], 1)
             m_chg = t00_quote.get("changePct", 0.0)
             sign = "+" if m_chg >= 0 else ""
+            bullish = bool(market_info.get("bullish", True))
+            exp_pct = 80 if bullish else 25
+            exp_lbl = "多頭安全（建議總倉位 ≤ 80%）" if bullish else "空頭警戒（總倉位降載 ≤ 25%）"
             market_info["close"] = m_close
             market_info["changePct"] = m_chg
-            market_info["statusText"] = f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜多頭安全"
+            market_info["suggestedExposurePct"] = exp_pct
+            market_info["exposureLabel"] = exp_lbl
+            market_info["statusText"] = f"加權指數 {m_close:,.1f} ({sign}{m_chg:.2f}%)｜{exp_lbl}"
 
     roc_today = f"{now_tw.year - 1911}/{now_tw.month:02d}/{now_tw.day:02d}"
     updated_stocks = []
+    bars_by_code = {}
+    inst_by_code = {}
     official_bar_hits = 0
     for item in combined_targets:
         code = item["code"]
@@ -966,7 +1345,6 @@ def main():
         if len(bars) >= 20:
             official_bar_hits += 1
         else:
-            # 僅當官方日 K 不足時才嘗試 Yahoo 備援
             try:
                 bars = fetch_yahoo_ohlcv(symbol, "6mo")
                 time.sleep(0.15)
@@ -989,8 +1367,9 @@ def main():
                     "volume": bars[-1]["volume"],
                 })
 
-        ma5 = ma10 = ma20 = 0.0
+        ma5 = ma10 = ma20 = ma60 = 0.0
         new_high_60d = False
+        ret60 = None
         if len(bars) >= 20:
             last = bars[-1]
             prev_bar = bars[-2]
@@ -1013,6 +1392,11 @@ def main():
             bias20 = round(((price - ma20) / ma20) * 100.0, 2)
             ret5 = (price - bars[-6]["close"]) / bars[-6]["close"] if len(bars) >= 6 else 0.0
             ret20 = ((price - bars[-21]["close"]) / bars[-21]["close"]) * 100.0 if len(bars) >= 21 else 0.0
+            if len(bars) >= 45:
+                base60 = bars[-min(60, len(bars))]["close"]
+                ret60 = round(((price - base60) / base60) * 100.0, 2) if base60 > 0 else round(ret20, 2)
+            else:
+                ret60 = round(ret20, 2)
 
             if price > ma5 > ma10 > ma20 > ma60:
                 ma_align = "bullish_all"
@@ -1045,9 +1429,11 @@ def main():
             else:
                 history = [price, price]
             ret20 = prev.get("ret20Pct", 0.0)
+            ret60 = prev.get("ret60Pct", ret20)
             ma20 = prev.get("ma20", price)
             ma10 = prev.get("ma10", price)
             ma5 = prev.get("ma5", price)
+            ma60 = prev.get("ma60", ma20)
             new_high_60d = bool(prev.get("newHigh60d", False))
         else:
             if not prev:
@@ -1056,17 +1442,26 @@ def main():
             vol_ratio, bias20 = prev["volRatio"], prev["bias20"]
             ma_align, momentum = prev["maAlign"], prev["momentum"]
             history, ret20 = prev["history"], prev.get("ret20Pct", 0.0)
+            ret60 = prev.get("ret60Pct", ret20)
             ma20 = prev.get("ma20", price)
             ma10 = prev.get("ma10", price)
             ma5 = prev.get("ma5", price)
+            ma60 = prev.get("ma60", ma20)
             new_high_60d = bool(prev.get("newHigh60d", False))
 
-        rev_yoy = rev_map.get(code, prev.get("revYoY", 0.0))
+        rev_d = rev_detail_map.get(code)
+        rev_yoy = rev_d["revYoY"] if rev_d else rev_map.get(code, prev.get("revYoY", 0.0))
+        rev_mom = rev_d["revMoM"] if rev_d else prev.get("revMoM")
+        cum_rev_yoy = rev_d["cumRevYoY"] if rev_d else prev.get("cumRevYoY")
+        rev_accel = rev_d["revAccelerating"] if rev_d else bool(prev.get("revAccelerating", False))
+
         pe = pe_map.get(code, prev.get("pe", 0.0))
         inst_info = inst_map.get(code)
         trust_days = inst_info["trustBuyDays"] if inst_info else prev.get("trustBuyDays", 0)
         inst_net5d = inst_info["instNet5d"] if inst_info else prev.get("instNet5d", 0)
+        trust_net5d = inst_info.get("trustNet5d") if inst_info else prev.get("trustNet5d")
         co_buy = inst_info.get("coBuy", False) if inst_info else prev.get("coBuy", False)
+        trust_cap_5d = inst_info.get("trustCapitalRatio5d") if inst_info else prev.get("trustCapitalRatio5d")
 
         m_info = margin_map.get(code)
         margin_ratio = m_info["marginRatio"] if m_info else prev.get("marginRatio", 0.0)
@@ -1077,6 +1472,14 @@ def main():
         gm_delta = None
         big_holder = None
 
+        # Mark Minervini VCP 波動度收縮偵測
+        vcp_info = detect_vcp_setup(bars, ma20=ma20, ma60=ma60) if len(bars) >= 20 else {
+            "vcpSignal": bool(prev.get("vcpSignal", False)),
+            "vcpContraction": prev.get("vcpContraction"),
+            "vcpVolDryUp": bool(prev.get("vcpVolDryUp", False)),
+            "vcpPivot": prev.get("vcpPivot"),
+        }
+
         # 黃金回測第二買點訊號：多頭結構 + 站穩月線 + 量縮 (volRatio <= 1.05) + 股價貼近 5MA/10MA (-1.5%~+3%)
         near_ma10 = ma10 > 0 and (-0.015 <= (price - ma10) / ma10 <= 0.03)
         near_ma5 = ma5 > 0 and (-0.015 <= (price - ma5) / ma5 <= 0.025)
@@ -1085,7 +1488,7 @@ def main():
             and (price >= ma20)
             and (vol_ratio <= 1.05)
             and (near_ma10 or near_ma5)
-            and (trust_days >= 2 or inst_net5d > 500)
+            and (trust_days >= 2 or inst_net5d > 500 or (trust_cap_5d is not None and trust_cap_5d >= 0.12))
         )
 
         stock_obj = {
@@ -1098,12 +1501,18 @@ def main():
             "ma5": round(ma5, 2),
             "ma10": round(ma10, 2),
             "ma20": round(ma20, 2),
+            "ma60": round(ma60, 2) if ma60 else None,
             "revYoY": rev_yoy,
+            "revMoM": rev_mom,
+            "cumRevYoY": cum_rev_yoy,
+            "revAccelerating": rev_accel,
             "epsYoY": eps_yoy,
             "gmDelta": gm_delta,
             "pe": pe,
             "trustBuyDays": trust_days,
+            "trustNet5d": trust_net5d,
             "instNet5d": inst_net5d,
+            "trustCapitalRatio5d": trust_cap_5d,
             "coBuy": co_buy,
             "bigHolderDelta": big_holder,
             "marginRatio": margin_ratio,
@@ -1113,13 +1522,33 @@ def main():
             "bias20": bias20,
             "momentum": momentum,
             "pullbackSignal": pullback_signal,
+            "vcpSignal": vcp_info["vcpSignal"],
+            "vcpContraction": vcp_info["vcpContraction"],
+            "vcpPivot": vcp_info["vcpPivot"],
             "newHigh60d": new_high_60d,
             "ret20Pct": round(ret20, 2),
+            "ret60Pct": round(ret60, 2) if ret60 is not None else round(ret20, 2),
             "rsBeatMarket": ret20 > market_info["ret20Pct"],
             "isDarkHorse": bool(item.get("isDarkHorse", False)),
             "darkHorseReason": item.get("reason", ""),
             "history": history,
         }
+        bars_by_code[code] = bars
+        inst_by_code[code] = inst_info
+        updated_stocks.append(stock_obj)
+
+    if not updated_stocks:
+        print("[ERROR] 無法更新任何標的，保留原有 daily_picks.json")
+        return
+
+    # 橫斷面計算 O'Neil / Minervini RS 相對強弱評級 (1~99) 與超額報酬 Alpha
+    compute_rs_ratings(updated_stocks, market_ret20=market_info.get("ret20Pct", 0.0))
+
+    # 在 RS 與 VCP 完備後，建立每檔精準進場作戰卡 (含投信 10 日成本與 ATR 移動停利線)
+    for stock_obj in updated_stocks:
+        code = stock_obj["code"]
+        bars = bars_by_code.get(code) or []
+        inst_info = inst_by_code.get(code)
         trust_cost_10d = compute_trust_vwap_10d(
             bars,
             inst_info.get("trustDailyBuys") if inst_info else None,
@@ -1129,17 +1558,29 @@ def main():
             bars=bars if len(bars) >= 6 else None,
             trust_cost_10d=trust_cost_10d,
         )
-        updated_stocks.append(stock_obj)
 
-    if not updated_stocks:
-        print("[ERROR] 無法更新任何標的，保留原有 daily_picks.json")
-        return
-
+    # V6 高勝率選股排序：同時兼顧「不追高/不破月線」與「A/S 級量化基本面+籌碼品質 (≥75分)」
     scored = []
     for s in updated_stocks:
         total, f_s, c_s, t_s, sniper_ok = evaluate_v5_score(s)
-        scored.append((sniper_ok, total, s["ret20Pct"], s))
-    scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+        ep = s.get("entryPlan") or {}
+        ep_status = ep.get("status", "")
+        actionable_tier = (
+            3 if ep_status in ("in_zone", "breakout")
+            else 2 if (ep_status == "buyable_pullback" and (s.get("bias20") or 0) <= 11.0)
+            else 1 if ep_status == "buyable_pullback"
+            else 0
+        )
+        not_overheated = ep_status not in ("overheated", "avoid")
+        high_quality = total >= 75
+        scored.append((not_overheated, high_quality, sniper_ok, actionable_tier, total, s.get("rsRating", 50), s))
+
+    scored.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4], x[5]), reverse=True)
+
+    # 優先選出非過熱、非破月線且達 A/S 級門檻之實戰標的（最多 5 檔）
+    quality_actionable = [row for row in scored if row[0] and row[1]]
+    actionable_pool = [row for row in scored if row[0]]
+    selected_rows = (quality_actionable if len(quality_actionable) >= 3 else actionable_pool or scored)[:5]
 
     v5_top = [
         {
@@ -1151,12 +1592,16 @@ def main():
             "score": total,
             "sniperQualified": sniper_ok,
             "pullbackSignal": s["pullbackSignal"],
+            "vcpSignal": s.get("vcpSignal", False),
+            "revAccelerating": s.get("revAccelerating", False),
+            "rsRating": s.get("rsRating"),
+            "trustCapitalRatio5d": s.get("trustCapitalRatio5d"),
             "newHigh60d": s["newHigh60d"],
             "revYoY": s["revYoY"],
             "trustBuyDays": s["trustBuyDays"],
             "entryPlan": s.get("entryPlan", {}),
         }
-        for sniper_ok, total, _, s in scored[:5]
+        for _, _, sniper_ok, _, total, _, s in selected_rows
     ]
 
     dark_horse_cards = [
@@ -1169,8 +1614,12 @@ def main():
             "changePct": s["changePct"],
             "score": evaluate_v5_score(s)[0],
             "revYoY": s["revYoY"],
+            "revAccelerating": s.get("revAccelerating", False),
             "trustBuyDays": s["trustBuyDays"],
+            "trustCapitalRatio5d": s.get("trustCapitalRatio5d"),
             "instNet5d": s["instNet5d"],
+            "rsRating": s.get("rsRating"),
+            "vcpSignal": s.get("vcpSignal", False),
             "reason": s.get("darkHorseReason", ""),
             "entryPlan": s.get("entryPlan", {}),
         }
@@ -1178,7 +1627,7 @@ def main():
         if s.get("isDarkHorse")
     ]
 
-    # 將 Podcast 內化趨勢與全市場籌碼／V5 評分交叉驗證，產出具體「趨勢共鳴標的」
+    # 將 Podcast 內化趨勢與全市場籌碼／V6 評分交叉驗證，產出具體「趨勢共鳴標的」
     if podcast_trends and podcast_trends.get("episodes"):
         synth = synthesize_trends_and_picks(
             podcast_trends["episodes"],
@@ -1201,7 +1650,7 @@ def main():
 
     output = {
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M TST"),
-        "source": "GitHub Actions 每日盤後全市場掃描（TWSE+TPEx 上市櫃 + 融資融券 + Podcast AI 趨勢內化）",
+        "source": "GitHub Actions V6 高勝率全市場掃描（TWSE+TPEx 法人與投本比 + 營收加速 + VCP/RS + Podcast AI）",
         "market": market_info,
         "sectorRotation": sector_rotation,
         "podcastTrends": podcast_trends,
@@ -1214,13 +1663,18 @@ def main():
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    # 更新實戰戰績追蹤牆
+    # 更新實戰戰績追蹤牆（含 5 日冷卻防灌水＋大盤濾網＋移動停利保護）
     price_lookup = {code: m["close"] for code, m in day_map.items()}
+    stock_by_code = {s["code"]: s for s in updated_stocks}
     for s in updated_stocks:
         price_lookup[s["code"]] = s["price"]
-    update_signal_history(today_str, v5_top, price_lookup)
+    update_signal_history(today_str, v5_top, price_lookup, market_info=market_info, stock_map=stock_by_code)
 
-    print(f"✓ 已完成 V3 盤後更新：{len(updated_stocks)} 檔標的、{len(sector_rotation)} 族群、{len(dark_horse_cards)} 檔黑馬、{len(podcast_trends.get('episodes', []))} 集 Podcast")
+    print(
+        f"✓ 已完成 V6 盤後更新：{len(updated_stocks)} 檔標的（官方日K {official_bar_hits} 檔）、"
+        f"{len(sector_rotation)} 族群、{len(dark_horse_cards)} 檔黑馬、"
+        f"VCP 偵測 {sum(1 for s in updated_stocks if s.get('vcpSignal'))} 檔"
+    )
 
 
 if __name__ == "__main__":

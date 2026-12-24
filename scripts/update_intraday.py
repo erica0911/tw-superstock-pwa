@@ -290,15 +290,18 @@ def main():
         mkt_info["close"] = q_idx["price"]
         mkt_info["changePct"] = q_idx["changePct"]
         mkt_info["bullish"] = bullish
+        exp_pct = 80 if bullish else 25
+        exp_lbl = "多頭安全（建議總倉位 ≤ 80%）" if bullish else "空頭警戒（總倉位降載 ≤ 25%・僅低接買區）"
+        mkt_info["suggestedExposurePct"] = exp_pct
+        mkt_info["exposureLabel"] = exp_lbl
         sign = "+" if q_idx["changePct"] >= 0 else ""
-        lamp_txt = "多頭安全（站穩月線）" if bullish else "警戒防禦（跌破月線）"
         ma_parts = []
         if ma20_idx > 0:
             ma_parts.append(f"20MA {ma20_idx:,.0f}")
         if ma60_idx > 0:
             ma_parts.append(f"60MA {ma60_idx:,.0f}")
         ma_str = f"｜{'｜'.join(ma_parts)}" if ma_parts else ""
-        mkt_info["statusText"] = f"加權指數 {q_idx['price']:,.1f} ({sign}{q_idx['changePct']:.2f}%){ma_str}｜{lamp_txt}"
+        mkt_info["statusText"] = f"加權指數 {q_idx['price']:,.1f} ({sign}{q_idx['changePct']:.2f}%){ma_str}｜{exp_lbl}"
         picks_data["market"] = mkt_info
 
     # 4. 更新個股清單即時價格與盤中量能
@@ -382,9 +385,21 @@ def main():
             except Exception:
                 pass
 
+            ep = plan_by_code.get(sig["code"]) or {}
+            if ep.get("trailingStopPrice"):
+                prev_trail = safe_float(sig.get("trailingStopPrice"), 0.0)
+                new_trail = safe_float(ep.get("trailingStopPrice"), 0.0)
+                if sig["maxReturnPct"] >= 6.0:
+                    new_trail = max(new_trail, entry)
+                sig["trailingStopPrice"] = round(max(prev_trail, new_trail), 2)
+
+            stop_p = safe_float(sig.get("stopLossPrice"), 0.0)
+            trail_p = safe_float(sig.get("trailingStopPrice"), 0.0)
             if sig["maxReturnPct"] >= 9.0:
                 sig["status"] = "已達分批鎖利 (+9%)"
-            elif ret_pct <= -7.5:
+            elif sig["maxReturnPct"] >= 6.0 and trail_p > 0 and cur_p <= trail_p:
+                sig["status"] = "觸及移動停利保護"
+            elif (stop_p > 0 and cur_p <= stop_p) or ret_pct <= -7.5:
                 sig["status"] = "觸及停損防線"
             else:
                 sig["status"] = "追蹤中"

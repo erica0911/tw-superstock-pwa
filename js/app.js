@@ -324,9 +324,15 @@ function renderScreener() {
       const priceColor = isUp ? 'text-up' : isDown ? 'text-down' : '';
       const revClass = stock.revYoY >= 20 ? 'text-up' : stock.revYoY < 0 ? 'text-down' : '';
       const { fundamental, chips, technical } = evalResult.pillarScores;
-      const sniperBadge = evalResult.isSniperQualified ? '<span class="sniper-tag">V5狙擊</span>' : '';
+      const sniperBadge = evalResult.isSniperQualified ? '<span class="sniper-tag">V6狙擊</span>' : '';
+      const vcpBadge = evalResult.isVcpSignal ? '<span class="vcp-tag">⚡VCP收縮</span>' : '';
       const pullbackBadge = evalResult.isPullbackSignal ? '<span class="pullback-tag">黃金回測</span>' : '';
+      const revAccelBadge = evalResult.isRevAccelerating ? '<span class="accel-tag">營收加速</span>' : '';
       const newHighBadge = stock.newHigh60d ? '<span class="newhigh-tag">創60日新高</span>' : '';
+      const rsBadge =
+        Number.isFinite(Number(stock.rsRating)) && Number(stock.rsRating) >= 75
+          ? `<span class="rs-tag mono">RS ${stock.rsRating}</span>`
+          : '';
       const ep = evalResult.entryPlan;
       let entryHintHtml = '';
       if (ep) {
@@ -340,7 +346,9 @@ function renderScreener() {
                 : 'entry-inline-wait';
         const shortTag =
           ep.status === 'in_zone'
-            ? '🟢 買區內'
+            ? ep.strategyType === 'vcp'
+              ? '⚡ VCP買區'
+              : '🟢 買區內'
             : ep.status === 'breakout'
               ? '🔵 突破買區'
               : ep.status === 'overheated'
@@ -366,7 +374,7 @@ function renderScreener() {
               <div class="stock-name-row">
                 <span class="stock-code">${escapeHTML(stock.code)}</span>
                 <span class="stock-name">${escapeHTML(stock.name)}</span>
-                ${sniperBadge}${pullbackBadge}${newHighBadge}
+                ${sniperBadge}${vcpBadge}${pullbackBadge}${revAccelBadge}${newHighBadge}${rsBadge}
               </div>
               <div class="stock-sub-row">
                 <span class="stock-sector">${escapeHTML(stock.sector)}</span>
@@ -452,10 +460,16 @@ function openStockDrawer(code) {
     const trustLine = ep.trustCost10d
       ? `<span class="ep-trust-chip">🏦 投信近10日加權成本：<strong class="mono">${formatPrice(ep.trustCost10d)}</strong> 元</span>`
       : '';
+    const trailLine = ep.trailingStopPrice
+      ? `<span class="ep-trail-chip">🛡️ 獲利移動停利線：<strong class="mono">${formatPrice(ep.trailingStopPrice)}</strong> 元</span>`
+      : '';
+    const rsChip = Number.isFinite(Number(stock.rsRating))
+      ? `<span class="ep-rs-chip">📈 RS 評級：<strong class="mono">${stock.rsRating}</strong>/99</span>`
+      : '';
     entryPlanCardHtml = `
       <div class="entry-plan-card">
         <div class="entry-plan-head">
-          <span class="entry-plan-title">🎯 精準進場點位與風控作戰卡</span>
+          <span class="entry-plan-title">🎯 V6 精準進場點位與風控作戰卡</span>
           <span class="entry-status-pill ${pillCls}">${escapeHTML(ep.statusLabel)}</span>
         </div>
         <div class="entry-plan-grid">
@@ -479,6 +493,8 @@ function openStockDrawer(code) {
         <div class="entry-plan-meta">
           <span>📐 錨定依據：${escapeHTML(ep.basis)}</span>
           ${trustLine}
+          ${trailLine}
+          ${rsChip}
         </div>
         <p class="entry-plan-note">${escapeHTML(ep.actionNote)}</p>
       </div>

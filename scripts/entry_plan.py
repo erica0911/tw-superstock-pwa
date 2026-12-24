@@ -97,9 +97,106 @@ def compute_trust_vwap_10d(bars: list, trust_daily_buys: list):
     return round_tw_tick(total_cost / total_lots, "nearest")
 
 
+def detect_vcp_setup(bars: list, ma20: float = 0.0, ma60: float = 0.0) -> dict:
+    """
+    Mark Minervini VCP (Volatility Contraction Pattern 波動度收縮型態) 量化偵測：
+    100% 基於官方真實日 K（開高低收量）：
+    1. 波動收斂：近 5 日平均真實振幅% 明顯小於前 15 日平均振幅% (contractionRatio <= 0.72)
+    2. 量縮洗盤：近 5 日均量 < 20 日均量 × 0.88（有官方成交量時才判定）
+    3. 貼近波段高點：收盤位於近 60 日高點 12% 內，且站穩 20MA（無沉重套牢賣壓）
+    """
+    if not bars or len(bars) < 20:
+        return {"vcpSignal": False, "vcpContraction": None, "vcpVolDryUp": False, "vcpPivot": None}
+
+    def _bar_range_pct(b):
+        c = float(b.get("close") or 0.0)
+        h = float(b.get("high") or c)
+        l = float(b.get("low") or c)
+        if c <= 0:
+            return 0.0
+        amp = (h - l) / c
+        return amp
+
+    recent5 = bars[-5:]
+    prior15 = bars[-20:-5]
+    amp5_vals = [_bar_range_pct(b) for b in recent5]
+    amp15_vals = [_bar_range_pct(b) for b in prior15]
+
+    # 若日 K 僅有收盤價（無 high/low，例如純 history 回填），改以日收盤報酬標準差／絕對變動衡量波動收斂
+    if max(amp5_vals, default=0.0) <= 1e-6 or max(amp15_vals, default=0.0) <= 1e-6:
+        closes = [float(b.get("close") or 0.0) for b in bars[-21:]]
+        rets = [
+            abs(closes[i] - closes[i - 1]) / closes[i - 1]
+            for i in range(1, len(closes))
+            if closes[i - 1] > 0
+        ]
+        if len(rets) < 15:
+            return {"vcpSignal": False, "vcpContraction": None, "vcpVolDryUp": False, "vcpPivot": None}
+        amp5 = sum(rets[-5:]) / 5.0
+        amp15 = sum(rets[-20:-5]) / max(1, len(rets[-20:-5]))
+    else:
+        amp5 = sum(amp5_vals) / len(amp5_vals)
+        amp15 = sum(amp15_vals) / len(amp15_vals)
+
+    contraction_ratio = round(amp5 / max(1e-5, amp15), 2) if amp15 > 0 else 1.0
+
+    # 量縮洗盤判定
+    vols_5 = [float(b.get("volume") or 0.0) for b in recent5]
+    vols_15 = [float(b.get("volume") or 0.0) for b in prior15]
+    has_vol = sum(vols_15) > 0 and sum(vols_5) > 0
+    vol_dry_up = (sum(vols_5) / 5.0) <= (sum(vols_15) / 15.0) * 0.88 if has_vol else False
+
+    last_close = float(bars[-1].get("close") or 0.0)
+    high60 = max((float(b.get("high") or b.get("close") or 0.0) for b in bars[-min(60, len(bars)):]), default=last_close)
+    vcp_pivot_raw = max((float(b.get("high") or b.get("close") or 0.0) for b in bars[-10:]), default=last_close)
+    vcp_pivot = round_tw_tick(vcp_pivot_raw, "up") if vcp_pivot_raw > 0 else None
+
+    near_high = high60 > 0 and last_close >= high60 * 0.88
+    above_ma20 = (ma20 <= 0) or (last_close >= ma20 * 0.99)
+    stage2_ok = (ma60 <= 0) or (ma20 >= ma60 * 0.985)
+    tight_range = amp5 <= 0.045  # 近 5 日日均振幅 ≤ 4.5%
+
+    vcp_signal = bool(
+        contraction_ratio <= 0.72
+        and tight_range
+        and near_high
+        and above_ma20
+        and stage2_ok
+        and (vol_dry_up or not has_vol)
+    )
+    return {
+        "vcpSignal": vcp_signal,
+        "vcpContraction": contraction_ratio,
+        "vcpVolDryUp": vol_dry_up,
+        "vcpPivot": vcp_pivot,
+    }
+
+
+def compute_rs_ratings(stocks: list, market_ret20: float = 0.0) -> None:
+    """
+    O'Neil / Minervini 橫斷面相對強弱評級 (RS Rating 1~99) 與對大盤超額報酬 (rsAlpha20d)。
+    以真實 20 日與 60 日加權動能排序賦予百分位，不造假、100% 源自官方真實收盤價。
+    """
+    if not stocks:
+        return
+    scored_pairs = []
+    for s in stocks:
+        r20 = float(s.get("ret20Pct") or 0.0)
+        r60 = float(s.get("ret60Pct") if s.get("ret60Pct") is not None else r20)
+        composite = 0.55 * r20 + 0.45 * r60
+        scored_pairs.append((composite, s))
+        s["rsAlpha20d"] = round(r20 - float(market_ret20 or 0.0), 2)
+
+    scored_pairs.sort(key=lambda x: x[0])
+    n = len(scored_pairs)
+    for idx, (_, s) in enumerate(scored_pairs):
+        pct = round(1 + (idx / max(1, n - 1)) * 98) if n > 1 else 50
+        s["rsRating"] = int(max(1, min(99, pct)))
+
+
 def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = None) -> dict:
     """
-    為單一標的計算「精準進場區間、不追價上限、結構停損價、波段目標價與即時操作狀態」。
+    為單一標的計算「精準進場區間、不追價上限、結構停損價、ATR 移動停利線、波段目標價與即時操作狀態」。
     支援盤後完整日 K 重算 (bars != None) 以及盤中即時報價動態刷新狀態 (bars == None)。
     """
     price = float(stock.get("price") or 0.0)
@@ -112,6 +209,8 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
     ma20 = float(stock.get("ma20") or price)
     ma_align = stock.get("maAlign") or "consolidation"
     vol_ratio = float(stock.get("volRatio") or 1.0)
+    vcp_signal = bool(stock.get("vcpSignal"))
+    vcp_pivot = stock.get("vcpPivot")
     bias20 = round(((price - ma20) / ma20) * 100.0, 2) if ma20 > 0 else float(stock.get("bias20") or 0.0)
 
     if bars and len(bars) >= 6:
@@ -120,10 +219,12 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
         box_high_20 = max((float(b.get("high") or b.get("close") or 0.0) for b in prior_bars), default=price)
         recent_10 = bars[-10:]
         swing_low_10 = min((float(b.get("low") or b.get("close") or price) for b in recent_10), default=price)
+        highest_10 = max((float(b.get("high") or b.get("close") or price) for b in recent_10), default=price)
     else:
         atr14 = float(prev_plan.get("atr14") or round(price * 0.028, 2))
         box_high_20 = float(prev_plan.get("pivotPrice") or max(price, ma5))
         swing_low_10 = float(prev_plan.get("swingLow10") or min(price, ma20))
+        highest_10 = max(price, float(prev_plan.get("highest10") or price))
 
     if trust_cost_10d is None and prev_plan.get("trustCost10d"):
         trust_cost_10d = float(prev_plan["trustCost10d"])
@@ -131,7 +232,10 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
     if atr14 <= 0:
         atr14 = round(price * 0.025, 2)
 
-    pivot_price = round_tw_tick(box_high_20, "up") if box_high_20 > 0 else None
+    pivot_price = round_tw_tick(vcp_pivot or box_high_20, "up") if (vcp_pivot or box_high_20) else None
+    # Chandelier ATR 移動停利線（獲利拉開後以此線作為動態保護出場點）
+    chandelier_raw = max(ma10 * 0.99, highest_10 - 2.2 * atr14)
+    trailing_stop = round_tw_tick(min(price * 0.97, chandelier_raw), "down") if price > 0 else None
 
     # 情境 1：空頭結構或明顯跌破月線 -> 暫不進場，給出「站回月線轉強確認價」
     if ma_align == "bearish" or (ma20 > 0 and price < ma20 * 0.985):
@@ -154,20 +258,29 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
             "entryHigh": entry_high,
             "maxChasePrice": max_chase,
             "stopLossPrice": stop_loss,
+            "trailingStopPrice": trailing_stop,
             "targetPrice": target_p,
             "trustCost10d": trust_cost_10d,
             "pivotPrice": pivot_price,
             "swingLow10": round(swing_low_10, 2),
+            "highest10": round(highest_10, 2),
             "atr14": atr14,
             "rrAtZone": rr_zone,
             "rrAtCurrent": 0.0,
             "actionNote": f"目前位於月線 ({reclaim} 元) 下方偏弱整理，建議不接刀，待站回 {entry_low}～{entry_high} 元再評估。",
         }
 
-    # V5 硬性防追高天花板：20MA 正乖離不超過 11%
+    # V6 硬性防追高天花板：20MA 正乖離不超過 11%
     v5_bias_cap = ma20 * 1.11 if ma20 > 0 else price * 1.05
 
-    # 情境 2：箱型突破樞紐買點（帶量突破近 20 日整理區間上緣 3% 內，且未違反 11% 乖離上限）
+    # 情境 2A：Mark Minervini VCP 波動收縮樞紐買點（極窄停損、最高勝率起漲結構）
+    is_vcp_setup = (
+        vcp_signal
+        and ma_align in ("bullish_all", "bullish_short")
+        and bias20 <= 10.5
+    )
+
+    # 情境 2B：箱型突破樞紐買點（帶量突破近 20 日整理區間上緣 3% 內，且未違反 11% 乖離上限）
     is_breakout_setup = (
         box_high_20 > 0
         and ma_align in ("bullish_all", "bullish_short", "consolidation")
@@ -176,7 +289,15 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
         and vol_ratio >= 1.35
     )
 
-    if is_breakout_setup:
+    if is_vcp_setup:
+        strategy_type = "vcp"
+        vcp_piv = float(vcp_pivot or max(price, ma5))
+        low_raw = max(ma20, min(ma10, price * 0.99, vcp_piv * 0.975))
+        high_raw = min(v5_bias_cap, max(vcp_piv * 1.01, price * 1.01, low_raw * 1.02), low_raw * 1.045)
+        basis = f"⚡ VCP 波動收縮樞紐 ({round_tw_tick(vcp_piv, 'up')} 元)"
+        if trust_cost_10d and ma20 * 0.96 <= trust_cost_10d <= v5_bias_cap:
+            basis += f"＋投信成本 {trust_cost_10d}"
+    elif is_breakout_setup:
         strategy_type = "breakout"
         low_raw = min(box_high_20 * 0.995, price)
         high_raw = min(v5_bias_cap, box_high_20 * 1.02)
@@ -189,14 +310,12 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
         # 情境 3：多頭趨勢回測支撐買點（均線支撐 × 投信 10 日成本線共振）
         strategy_type = "pullback"
         if ma_align == "bullish_all" and ma5 >= ma10 >= ma20:
-            # 強勢多頭排列：優先錨定 10MA ~ 5MA，但絕不超過 V5 乖離安全區 (20MA * 1.10)
             safe_top = ma20 * 1.10 if ma20 > 0 else ma5
             low_raw = min(ma10, safe_top * 0.975)
             low_raw = max(ma20, low_raw)
             high_raw = min(max(ma5, low_raw * 1.02), safe_top, low_raw * 1.045)
             basis = "5MA～10MA 強勢支撐" if ma5 <= safe_top * 1.01 else "10MA 強勢拉回支撐"
         else:
-            # 波段多頭／月線之上整理：錨定月線 20MA ~ 短均 (10MA/5MA)
             low_raw = max(ma20 * 0.995, min(ma10, ma20))
             high_raw = min(max(ma5, ma10, low_raw * 1.02), v5_bias_cap * 0.99, low_raw * 1.042)
             basis = "10MA～20MA 波段支撐"
@@ -212,10 +331,11 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
     if entry_high <= entry_low:
         entry_high = round_tw_tick(entry_low + float(tw_tick_size(entry_low)) * 2, "up")
 
-    # 結構防守停損價：綜合月線下緣 (-2%) 與 ATR 波動緩衝，限制於進場下緣 -3% ~ -8%
+    # 結構防守停損價：VCP 採更緊湊防守 (-3%~-6%)；一般回測綜合月線下緣與 ATR 緩衝 (-3%~-8%)
+    stop_floor_mult = 0.94 if strategy_type == "vcp" else 0.92
     atr_stop = entry_low - max(0.85 * atr14, entry_low * 0.025)
     ma20_stop = ma20 * 0.98 if ma20 > 0 else atr_stop
-    raw_stop = min(entry_low * 0.97, max(min(ma20_stop, atr_stop), entry_low * 0.92))
+    raw_stop = min(entry_low * 0.97, max(min(ma20_stop, atr_stop), entry_low * stop_floor_mult))
     stop_loss = round_tw_tick(raw_stop, "down")
     if stop_loss >= entry_low:
         stop_loss = round_tw_tick(entry_low * 0.96, "down")
@@ -229,7 +349,7 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
     )
     target_p = round_tw_tick(raw_target, "up")
 
-    # 由 T - P >= 2 * (P - S) 反推 P <= (T + 2S) / 3，同時受 V5 11% 乖離上限約束
+    # 由 T - P >= 2 * (P - S) 反推 P <= (T + 2S) / 3，同時受 V6 11% 乖離上限約束
     rr2_cap = (target_p + 2.0 * stop_loss) / 3.0
     max_chase = round_tw_tick(max(entry_high, min(rr2_cap, v5_bias_cap)), "down")
     if max_chase < entry_high:
@@ -247,6 +367,13 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
         action_note = (
             f"月線正乖離達 {bias20:+.1f}% 已過熱（不追價上限 {max_chase} 元），"
             f"切勿追高，建議耐心等量縮拉回 {entry_low}～{entry_high} 元再接。"
+        )
+    elif strategy_type == "vcp" and entry_low * 0.99 <= price <= max_chase:
+        status = "in_zone"
+        status_label = "⚡ VCP 壓縮黃金買區"
+        action_note = (
+            f"偵測到 Minervini VCP 波動收斂與量縮洗盤，理想起漲布局區 {entry_low}～{entry_high} 元，"
+            f"緊湊防守停損 {stop_loss} 元，預估風報比 {max(rr_current, rr_zone):.1f}:1。"
         )
     elif strategy_type == "breakout" and entry_low * 0.995 <= price <= max_chase:
         status = "breakout"
@@ -294,10 +421,12 @@ def build_entry_plan(stock: dict, bars: list = None, trust_cost_10d: float = Non
         "entryHigh": entry_high,
         "maxChasePrice": max_chase,
         "stopLossPrice": stop_loss,
+        "trailingStopPrice": trailing_stop,
         "targetPrice": target_p,
         "trustCost10d": trust_cost_10d,
         "pivotPrice": pivot_price,
         "swingLow10": round(swing_low_10, 2),
+        "highest10": round(highest_10, 2),
         "atr14": atr14,
         "rrAtZone": rr_zone,
         "rrAtCurrent": rr_current,

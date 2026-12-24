@@ -48,14 +48,39 @@ def build_track_lines(history: dict, limit: int = 5) -> str:
 
 
 def format_entry_hint(pick: dict, stock_map: dict) -> str:
-    ep = pick.get("entryPlan") or stock_map.get(pick.get("code"), {}).get("entryPlan") or {}
+    st = stock_map.get(pick.get("code"), {})
+    ep = pick.get("entryPlan") or st.get("entryPlan") or {}
     if not ep or not ep.get("entryLow") or not ep.get("stopLossPrice"):
         return ""
-    trust_txt = f"｜投信成本 {ep['trustCost10d']}" if ep.get("trustCost10d") else ""
+    extras = []
+    rs_val = pick.get("rsRating") or st.get("rsRating")
+    if rs_val:
+        extras.append(f"RS {rs_val}")
+    tcr = pick.get("trustCapitalRatio5d")
+    if tcr is None:
+        tcr = st.get("trustCapitalRatio5d")
+    if tcr and tcr >= 0.12:
+        extras.append(f"投本比 {tcr:.2f}%")
+    if ep.get("trustCost10d"):
+        extras.append(f"投信成本 {ep['trustCost10d']}")
+    extra_txt = f"｜{'・'.join(extras)}" if extras else ""
     return (
         f"\n  ↳ {ep.get('statusLabel', '買點評估')}｜"
-        f"買區 {ep['entryLow']}~{ep['entryHigh']}｜上限 {ep['maxChasePrice']}｜停損 {ep['stopLossPrice']}{trust_txt}"
+        f"買區 {ep['entryLow']}~{ep['entryHigh']}｜上限 {ep['maxChasePrice']}｜停損 {ep['stopLossPrice']}{extra_txt}"
     )
+
+
+def _format_pick_tags(p: dict) -> str:
+    tags = []
+    if p.get("vcpSignal"):
+        tags.append("⚡VCP收縮")
+    if p.get("pullbackSignal"):
+        tags.append("黃金回測")
+    if p.get("revAccelerating"):
+        tags.append("營收加速")
+    if p.get("newHigh60d"):
+        tags.append("創60日新高")
+    return "".join(f"【{t}】" for t in tags[:2])
 
 
 def build_daily_message(data: dict, history: dict = None) -> str:
@@ -75,11 +100,10 @@ def build_daily_message(data: dict, history: dict = None) -> str:
     picks = data.get("v5TopPicks", [])[:3]
     pick_lines = "\n".join(
         f"• {p['code']} {p['name']}｜{p['price']}元 ({p['changePct']:+.1f}%)｜{p['score']}分"
-        + ("【黃金回測】" if p.get("pullbackSignal") else "")
-        + ("【創60日新高】" if p.get("newHigh60d") else "")
+        + _format_pick_tags(p)
         + format_entry_hint(p, stock_map)
         for p in picks
-    ) or "• 今日無符合門檻標的"
+    ) or "• 今日無符合防追高門檻標的"
 
     track_lines = build_track_lines(history, limit=4)
 
@@ -102,12 +126,12 @@ def build_daily_message(data: dict, history: dict = None) -> str:
     pod_pick_block = f"\n🎯 Podcast 趨勢驗證標的：\n{pod_pick_lines}\n" if pod_pick_lines else ""
 
     return (
-        f"📈 台股飆股必勝方程式｜盤後日報\n"
+        f"📈 台股飆股必勝方程式 V6｜盤後日報\n"
         f"時間：{updated}\n"
         f"大盤濾網：{lamp}\n"
         f"{mkt_text}\n\n"
         f"📊 歷次推薦標的表現追蹤：\n{track_lines}\n\n"
-        f"🎯 今日 V5 精選推薦（含進場區與停損）：\n{pick_lines}\n\n"
+        f"🎯 今日 V6 嚴選買點標的（防追高×RS×投本比）：\n{pick_lines}\n\n"
         f"🔥 資金輪動強勢前 3 族群：\n{sec_lines}\n\n"
         f"🐎 全市場動態黑馬：\n{dh_lines}\n\n"
         f"🎙️ 財經 Podcast 內化趨勢：{pod_str}\n"
@@ -130,8 +154,7 @@ def build_intraday_message(data: dict, history: dict = None) -> str:
     picks = data.get("v5TopPicks", [])[:3]
     pick_lines = "\n".join(
         f"• {p['code']} {p['name']}｜{p['price']}元 ({p['changePct']:+.1f}%)｜{p['score']}分"
-        + ("【創60日新高】" if p.get("newHigh60d") else "")
-        + ("【黃金回測】" if p.get("pullbackSignal") else "")
+        + _format_pick_tags(p)
         + format_entry_hint(p, stock_map)
         for p in picks
     ) or "• 暫無符合標的"
@@ -140,23 +163,26 @@ def build_intraday_message(data: dict, history: dict = None) -> str:
     for p in picks:
         ep = p.get("entryPlan") or stock_map.get(p.get("code"), {}).get("entryPlan") or {}
         if ep.get("status") in ("in_zone", "breakout"):
-            alerts.append(f"🟢 {p['code']} {p['name']} 現價 {p['price']} 元進入買區 ({ep['entryLow']}~{ep['entryHigh']})")
+            tag = "⚡VCP買區" if ep.get("strategyType") == "vcp" else "進入買區"
+            alerts.append(f"🟢 {p['code']} {p['name']} 現價 {p['price']} 元{tag} ({ep['entryLow']}~{ep['entryHigh']})")
     if history:
         for s in history.get("signals", [])[:10]:
             ret = float(s.get("returnPct", 0))
             if ret >= 9.0:
                 alerts.append(f"💰 {s['code']} {s['name']} 累積 {ret:+.1f}%（達 +9% 分批鎖利區）")
-            elif ret <= -7.5:
-                alerts.append(f"⚠️ {s['code']} {s['name']} 累積 {ret:+.1f}%（觸及 -7.5% 停損防線）")
+            elif s.get("status") == "觸及移動停利保護":
+                alerts.append(f"🛡️ {s['code']} {s['name']} 觸及移動停利防線 ({s.get('trailingStopPrice')} 元)")
+            elif ret <= -7.5 or s.get("status") == "觸及停損防線":
+                alerts.append(f"⚠️ {s['code']} {s['name']} 累積 {ret:+.1f}%（觸及結構停損防線）")
     alert_block = f"\n🚨 盤中買點／紀律觸發提醒：\n" + "\n".join(alerts[:5]) + "\n" if alerts else ""
 
     return (
-        f"⚡ 台股飆股方程式｜{session}\n"
+        f"⚡ 台股飆股方程式 V6｜{session}\n"
         f"時間：{updated}\n"
         f"大盤：{lamp}｜{mkt_text}\n"
         f"{alert_block}\n"
         f"📊 歷次推薦標的即時表現：\n{track_lines}\n\n"
-        f"🎯 今日 V5 精選即時報價：\n{pick_lines}\n\n"
+        f"🎯 今日 V6 精選即時報價：\n{pick_lines}\n\n"
         f"👉 打開 PWA 即時看板：{PWA_URL}"
     )
 

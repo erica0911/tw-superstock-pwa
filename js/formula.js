@@ -49,18 +49,31 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     stock.gmDelta !== undefined &&
     Number.isFinite(Number(stock.gmDelta));
 
+  const hasRevAccel =
+    !hasManualFundamental &&
+    stock.cumRevYoY !== null &&
+    stock.cumRevYoY !== undefined &&
+    Number.isFinite(Number(stock.cumRevYoY));
+
   const hasManualBigHolder =
     stock.bigHolderDelta !== null &&
     stock.bigHolderDelta !== undefined &&
     Number.isFinite(Number(stock.bigHolderDelta));
 
+  const hasTrustCapRatio =
+    !hasManualBigHolder &&
+    stock.trustCapitalRatio5d !== null &&
+    stock.trustCapitalRatio5d !== undefined &&
+    Number.isFinite(Number(stock.trustCapitalRatio5d));
+
   // ==================== 一、基本面 (滿分 100) ====================
   let fRev = 0;
-  let fRevMax = hasManualFundamental ? 35 : 70;
+  let fRevMax = hasManualFundamental ? 35 : hasRevAccel ? 50 : 70;
+  let fAccel = 0;
   let fEps = 0;
   let fGm = 0;
   let fPe = 0;
-  let fPeMax = hasManualFundamental ? 15 : 30;
+  let fPeMax = hasManualFundamental ? 15 : hasRevAccel ? 25 : 30;
 
   if (hasManualFundamental) {
     if (stock.revYoY >= 40) fRev = 35;
@@ -83,8 +96,27 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     else if (stock.pe > 22 && stock.pe <= 30) fPe = 12;
     else if (stock.pe > 30 && stock.pe <= 40) fPe = 8;
     else if (stock.pe > 40) fPe = 4;
+  } else if (hasRevAccel) {
+    // V6 100% 官方真實數據模式（FinLab 實證營收加速動能）：月營收 YoY (50) + 營收加速動能 (25) + PE (25)
+    if (stock.revYoY >= 40) fRev = 50;
+    else if (stock.revYoY >= 25) fRev = 42;
+    else if (stock.revYoY >= 15) fRev = 33;
+    else if (stock.revYoY >= 5) fRev = 21;
+    else if (stock.revYoY > 0) fRev = 12;
+
+    const cum = Number(stock.cumRevYoY);
+    const momOk = stock.revMoM === null || stock.revMoM === undefined || Number(stock.revMoM) > 0;
+    if (stock.revYoY >= 20 && stock.revYoY > cum && momOk) fAccel = 25;
+    else if (stock.revYoY >= 15 && (stock.revYoY > cum || cum >= 20)) fAccel = 19;
+    else if (cum >= 10) fAccel = 12;
+    else if (cum > 0) fAccel = 6;
+
+    if (stock.pe > 0 && stock.pe <= 22) fPe = 25;
+    else if (stock.pe > 22 && stock.pe <= 30) fPe = 20;
+    else if (stock.pe > 30 && stock.pe <= 40) fPe = 14;
+    else if (stock.pe > 40) fPe = 7;
   } else {
-    // 100% 官方真實數據模式（無推估項）：月營收 YoY (70分) + 官方本益比 PE (30分)
+    // 100% 官方真實數據模式（無累計營收時）：月營收 YoY (70分) + 官方本益比 PE (30分)
     if (stock.revYoY >= 40) fRev = 70;
     else if (stock.revYoY >= 25) fRev = 58;
     else if (stock.revYoY >= 15) fRev = 44;
@@ -97,13 +129,13 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     else if (stock.pe > 40) fPe = 8;
   }
 
-  const fundamentalScore = clamp(Math.round(fRev + fEps + fGm + fPe), 0, 100);
+  const fundamentalScore = clamp(Math.round(fRev + fAccel + fEps + fGm + fPe), 0, 100);
 
   // ==================== 二、籌碼面 (滿分 100) ====================
   let cTrust = 0;
-  let cTrustMax = hasManualBigHolder ? 35 : 45;
+  let cTrustMax = 35;
   let cInst = 0;
-  let cInstMax = hasManualBigHolder ? 25 : 35;
+  let cInstMax = hasManualBigHolder ? 25 : 45;
   let cBig = 0;
   let cMargin = 0;
   let cMarginMax = hasManualBigHolder ? 15 : 20;
@@ -129,16 +161,28 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     else if (stock.marginRatio <= 30) cMargin = 7;
     else cMargin = 3;
   } else {
-    // 100% 官方真實數據模式（無推估項）：投信連買 (45分) + 5日三大法人 (35分) + 融資使用率 (20分)
-    if (stock.trustBuyDays >= 7) cTrust = 45;
-    else if (stock.trustBuyDays >= 5) cTrust = 37;
-    else if (stock.trustBuyDays >= 3) cTrust = 28;
-    else if (stock.trustBuyDays >= 1) cTrust = 15;
+    // V6 100% 官方真實數據模式：投信連買 (35) + 法人買超／5日投本比 (45) + 融資使用率 (20)
+    if (stock.trustBuyDays >= 7) cTrust = 35;
+    else if (stock.trustBuyDays >= 5) cTrust = 29;
+    else if (stock.trustBuyDays >= 3) cTrust = 22;
+    else if (stock.trustBuyDays >= 1) cTrust = 12;
 
-    if (stock.instNet5d >= 5000) cInst = 35;
-    else if (stock.instNet5d >= 1500) cInst = 29;
-    else if (stock.instNet5d >= 300) cInst = 21;
-    else if (stock.instNet5d > 0) cInst = 12;
+    let cInstLots = 0;
+    if (stock.instNet5d >= 5000) cInstLots = 45;
+    else if (stock.instNet5d >= 1500) cInstLots = 37;
+    else if (stock.instNet5d >= 300) cInstLots = 27;
+    else if (stock.instNet5d > 0) cInstLots = 15;
+
+    let cInstCap = 0;
+    if (hasTrustCapRatio) {
+      const tcr = Number(stock.trustCapitalRatio5d);
+      if (tcr >= 0.45) cInstCap = 45;
+      else if (tcr >= 0.25) cInstCap = 38;
+      else if (tcr >= 0.12) cInstCap = 29;
+      else if (tcr > 0) cInstCap = 17;
+    }
+    cInst = Math.max(cInstLots, cInstCap);
+    if (stock.coBuy) cInst = Math.min(45, cInst + 4);
 
     if (stock.marginRatio <= 12) cMargin = 20;
     else if (stock.marginRatio <= 20) cMargin = 16;
@@ -149,43 +193,63 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
   const chipsScore = clamp(Math.round(cTrust + cInst + cBig + cMargin), 0, 100);
 
   // ==================== 三、技術面 (滿分 100) ====================
-  // 9. 均線多頭排列結構 (35分)
+  // 均線多頭排列結構 (30分)
   const maMap = {
-    bullish_all: { pts: 35, label: '四線多頭排列' },
-    bullish_short: { pts: 24, label: '短均翻揚站月線' },
-    consolidation: { pts: 12, label: '均線糾結整理' },
+    bullish_all: { pts: 30, label: '四線多頭排列' },
+    bullish_short: { pts: 21, label: '短均翻揚站月線' },
+    consolidation: { pts: 10, label: '均線糾結整理' },
     bearish: { pts: 0, label: '空頭排列' }
   };
   const maInfo = maMap[stock.maAlign] || maMap.consolidation;
   const tMa = maInfo.pts;
 
-  // 10. 成交量比放大倍數 (25分)
+  // 成交量價結構 (20分：VCP／黃金回測之良性量縮給予正向分數)
   let tVol = 0;
-  if (stock.volRatio >= 1.8 && stock.volRatio <= 3.5) tVol = 25;
-  else if (stock.volRatio > 3.5) tVol = 20; // 爆巨量稍減分防隔日沖
-  else if (stock.volRatio >= 1.3) tVol = 18;
-  else if (stock.volRatio >= 1.0) tVol = 11;
-  else tVol = 5;
+  if (stock.vcpSignal || stock.pullbackSignal) {
+    if (stock.volRatio >= 0.55 && stock.volRatio <= 1.25) tVol = 20;
+    else if (stock.volRatio <= 2.2) tVol = 16;
+    else tVol = 12;
+  } else {
+    if (stock.volRatio >= 1.6 && stock.volRatio <= 3.5) tVol = 20;
+    else if (stock.volRatio > 3.5) tVol = 16;
+    else if (stock.volRatio >= 1.25) tVol = 15;
+    else if (stock.volRatio >= 0.95) tVol = 10;
+    else tVol = 5;
+  }
 
-  // 11. 20日均線乖離率檢核 (15分：適度強勢最佳，過熱扣分)
+  // 20日均線乖離率檢核 (15分：防追高鐵律，>11.5% 明顯扣分)
   let tBias = 0;
-  if (stock.bias20 >= 2 && stock.bias20 <= 10) tBias = 15;
-  else if (stock.bias20 > 10 && stock.bias20 <= 14) tBias = 10;
-  else if (stock.bias20 >= 0 && stock.bias20 < 2) tBias = 11;
-  else if (stock.bias20 > 14) tBias = 4; // 乖離過大追高風險
-  else tBias = 3;
+  if (stock.bias20 >= 1 && stock.bias20 <= 9.5) tBias = 15;
+  else if (stock.bias20 > 9.5 && stock.bias20 <= 11.5) tBias = 10;
+  else if (stock.bias20 >= -0.5 && stock.bias20 < 1) tBias = 11;
+  else if (stock.bias20 > 11.5) tBias = 3;
+  else tBias = 2;
 
-  // 12. KD / MACD 動能狀態 (25分)
+  // KD / MACD 動能狀態 (20分)
   const momMap = {
-    golden_strong: { pts: 25, label: 'KD/MACD 雙金叉' },
-    bullish_hold: { pts: 20, label: '高檔鈍化續強' },
-    neutral: { pts: 10, label: '動能中性整理' },
+    golden_strong: { pts: 20, label: 'KD/MACD 雙金叉' },
+    bullish_hold: { pts: 16, label: '高檔鈍化續強' },
+    neutral: { pts: 8, label: '動能中性整理' },
     death: { pts: 0, label: '指標轉弱死叉' }
   };
   const momInfo = momMap[stock.momentum] || momMap.neutral;
   const tMom = momInfo.pts;
 
-  const technicalScore = clamp(Math.round(tMa + tVol + tBias + tMom), 0, 100);
+  // O'Neil RS 相對強弱評級 / Minervini VCP 波動收縮 (15分)
+  const hasRs = stock.rsRating !== null && stock.rsRating !== undefined && Number.isFinite(Number(stock.rsRating));
+  let tRs = 0;
+  if (stock.vcpSignal) tRs = 15;
+  else if (hasRs) {
+    const rs = Number(stock.rsRating);
+    if (rs >= 85) tRs = 15;
+    else if (rs >= 70) tRs = 12;
+    else if (rs >= 50) tRs = 7;
+    else tRs = 3;
+  } else {
+    tRs = stock.rsBeatMarket ? 11 : 5;
+  }
+
+  const technicalScore = clamp(Math.round(tMa + tVol + tBias + tMom + tRs), 0, 100);
 
   // ==================== 加權綜合得分與評級 ====================
   const totalScore = Math.round(
@@ -210,7 +274,7 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
 
   // 六維雷達圖資料 (0-100)
   const radarAxes = [
-    { label: '營收爆發', value: Math.round((fRev / fRevMax) * 100) },
+    { label: '營收爆發', value: Math.round(((fRev + fAccel) / (fRevMax + (hasRevAccel ? 25 : 0))) * 100) },
     hasManualFundamental
       ? { label: '獲利品質', value: Math.round(((fEps + fGm) / 50) * 100) }
       : { label: '估值合理', value: Math.round((fPe / fPeMax) * 100) },
@@ -218,8 +282,8 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     hasManualBigHolder
       ? { label: '大戶安定', value: Math.round(((cBig + cMargin) / 40) * 100) }
       : { label: '融資安定', value: Math.round((cMargin / cMarginMax) * 100) },
-    { label: '均線結構', value: Math.round(((tMa + tBias) / 50) * 100) },
-    { label: '量價動能', value: Math.round(((tVol + tMom) / 50) * 100) }
+    { label: '均線結構', value: Math.round(((tMa + tBias) / 45) * 100) },
+    { label: 'RS/量能', value: Math.round(((tVol + tMom + tRs) / 55) * 100) }
   ];
 
   // 官方真實量化因子明細（僅列出具備真實數值之因子，絕不含推估假值）
@@ -233,6 +297,22 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
       status: statusFromRatio(fRev, fRevMax)
     }
   ];
+
+  if (hasRevAccel) {
+    const cumTxt = `${Number(stock.cumRevYoY) >= 0 ? '+' : ''}${Number(stock.cumRevYoY).toFixed(1)}%`;
+    const momTxt =
+      stock.revMoM !== null && stock.revMoM !== undefined
+        ? ` / MoM ${Number(stock.revMoM) >= 0 ? '+' : ''}${Number(stock.revMoM).toFixed(1)}%`
+        : '';
+    factors.push({
+      pillar: '基本面',
+      label: '營收加速動能 (累計YoY)',
+      valueText: `${stock.revAccelerating ? '🚀 加速・' : ''}累計 ${cumTxt}${momTxt}`,
+      points: fAccel,
+      maxPoints: 25,
+      status: statusFromRatio(fAccel, 25)
+    });
+  }
 
   if (hasManualFundamental) {
     factors.push(
@@ -255,6 +335,11 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     );
   }
 
+  const instLabel = hasTrustCapRatio
+    ? `近 5 日法人買超 / 投本比 (${Number(stock.trustCapitalRatio5d).toFixed(2)}%)`
+    : '近 5 日三大法人買超';
+  const instValTxt = `${stock.instNet5d >= 0 ? '+' : ''}${Number(stock.instNet5d || 0).toLocaleString()} 張${stock.coBuy ? '・土洋合買' : ''}`;
+
   factors.push(
     {
       pillar: '基本面',
@@ -274,8 +359,8 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     },
     {
       pillar: '籌碼面',
-      label: '近 5 日三大法人買超',
-      valueText: `${stock.instNet5d >= 0 ? '+' : ''}${Number(stock.instNet5d || 0).toLocaleString()} 張`,
+      label: instLabel,
+      valueText: instValTxt,
       points: cInst,
       maxPoints: cInstMax,
       status: statusFromRatio(cInst, cInstMax)
@@ -293,6 +378,14 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     });
   }
 
+  const rsValText = stock.vcpSignal
+    ? `⚡ VCP 收縮${hasRs ? `・RS ${stock.rsRating}` : ''}`
+    : hasRs
+      ? `RS ${stock.rsRating}${Number.isFinite(Number(stock.rsAlpha20d)) ? ` (對大盤 ${Number(stock.rsAlpha20d) >= 0 ? '+' : ''}${Number(stock.rsAlpha20d).toFixed(1)}%)` : ''}`
+      : stock.rsBeatMarket
+        ? '跑贏大盤'
+        : '落後大盤';
+
   factors.push(
     {
       pillar: '籌碼面',
@@ -307,16 +400,16 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
       label: '均線多頭排列結構',
       valueText: maInfo.label,
       points: tMa,
-      maxPoints: 35,
-      status: statusFromRatio(tMa, 35)
+      maxPoints: 30,
+      status: statusFromRatio(tMa, 30)
     },
     {
       pillar: '技術面',
       label: '成交量比 (對 5 日均量)',
       valueText: `${Number(stock.volRatio || 0).toFixed(2)}x`,
       points: tVol,
-      maxPoints: 25,
-      status: statusFromRatio(tVol, 25)
+      maxPoints: 20,
+      status: statusFromRatio(tVol, 20)
     },
     {
       pillar: '技術面',
@@ -331,12 +424,22 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
       label: 'KD / MACD 動能',
       valueText: momInfo.label,
       points: tMom,
-      maxPoints: 25,
-      status: statusFromRatio(tMom, 25)
+      maxPoints: 20,
+      status: statusFromRatio(tMom, 20)
+    },
+    {
+      pillar: '技術面',
+      label: 'RS 相對強弱 / VCP 型態',
+      valueText: rsValText,
+      points: tRs,
+      maxPoints: 15,
+      status: statusFromRatio(tRs, 15)
     }
   );
 
-  // V5 回測驗證高勝率狙擊檢核 (4 大防線)
+  // V6 回測驗證高勝率狙擊檢核 (5 大防線)
+  const trustPass = stock.trustBuyDays >= 3 || (hasTrustCapRatio && Number(stock.trustCapitalRatio5d) >= 0.2);
+  const rsPass = !hasRs || Number(stock.rsRating) >= 60;
   const sniperChecks = [
     {
       key: 'balance',
@@ -345,29 +448,34 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     },
     {
       key: 'trust',
-      label: '投信連續買超確認 (≥3日)',
-      pass: stock.trustBuyDays >= 3
+      label: '投信連買 ≥3 日或 5 日投本比 ≥0.20%',
+      pass: trustPass
     },
     {
       key: 'bias',
-      label: '乖離防追高安全區 (0% ~ 11%)',
-      pass: stock.bias20 >= 0 && stock.bias20 <= 11
+      label: '乖離防追高安全區 (-0.5% ~ 11%)',
+      pass: stock.bias20 >= -0.5 && stock.bias20 <= 11
     },
     {
       key: 'trend',
       label: '多頭均線結構 (站上月線)',
       pass: stock.maAlign === 'bullish_all' || stock.maAlign === 'bullish_short'
+    },
+    {
+      key: 'rs',
+      label: 'RS 相對強弱領漲 (RS ≥ 60)',
+      pass: rsPass
     }
   ];
   const sniperPassCount = sniperChecks.filter((c) => c.pass).length;
   const isSniperQualified = totalScore >= 80 && sniperPassCount === sniperChecks.length;
 
-  // 黃金回測第二買點：多頭結構 + 投信/法人支撐 + 量縮整理或貼近短均線 (乖離 0%~5.5%)
+  // 黃金回測第二買點：多頭結構 + 投信/法人支撐 + 量縮整理或貼近短均線 (乖離 -1%~5.5%)
   const isPullbackSignal = Boolean(
     stock.pullbackSignal ||
     (
       (stock.maAlign === 'bullish_all' || stock.maAlign === 'bullish_short') &&
-      (stock.trustBuyDays >= 2 || stock.instNet5d > 500) &&
+      (stock.trustBuyDays >= 2 || stock.instNet5d > 500 || (hasTrustCapRatio && Number(stock.trustCapitalRatio5d) >= 0.12)) &&
       stock.bias20 >= -1.0 && stock.bias20 <= 5.5 &&
       stock.volRatio <= 1.35
     )
@@ -390,6 +498,8 @@ export function evaluateStock(stock, rawWeights = STRATEGY_PRESETS.allround.weig
     sniperPassCount,
     isSniperQualified,
     isPullbackSignal,
+    isVcpSignal: Boolean(stock.vcpSignal),
+    isRevAccelerating: Boolean(stock.revAccelerating),
     entryPlan
   };
 }
@@ -421,7 +531,7 @@ export function roundTwTick(price, mode = 'nearest') {
 }
 
 /**
- * 精準進場點位與結構停損計算（優先採用官方日 K + T86 算出的 entryPlan 錨點，並隨即時現價動態更新燈號）
+ * 精準進場點位、VCP 樞紐、ATR 結構停損與 Chandelier 移動停利計算
  */
 export function computeEntryPlan(stock) {
   const price = Number(stock.price) || 0;
@@ -435,6 +545,10 @@ export function computeEntryPlan(stock) {
   const volRatio = Number(stock.volRatio) || 1.0;
   const bias20 = ma20 > 0 ? Number((((price - ma20) / ma20) * 100).toFixed(2)) : bias20Raw;
   const pre = stock.entryPlan && typeof stock.entryPlan === 'object' ? stock.entryPlan : null;
+  const atr14 = Number(pre?.atr14) || Number((price * 0.026).toFixed(2));
+  const highest10 = Math.max(price, Number(pre?.highest10) || price);
+  const trailingStopPrice =
+    pre?.trailingStopPrice || roundTwTick(Math.min(price * 0.97, Math.max(ma10 * 0.99, highest10 - 2.2 * atr14)), 'down');
 
   // 若為空頭結構或跌破月線 > 1.5%
   if (maAlign === 'bearish' || (ma20 > 0 && price < ma20 * 0.985)) {
@@ -459,10 +573,11 @@ export function computeEntryPlan(stock) {
       entryHigh,
       maxChasePrice: entryHigh,
       stopLossPrice,
+      trailingStopPrice,
       targetPrice,
       trustCost10d: pre?.trustCost10d || null,
       pivotPrice: pre?.pivotPrice || null,
-      atr14: pre?.atr14 || null,
+      atr14,
       rrAtZone,
       rrAtCurrent: 0,
       actionNote: `目前位於月線 (${reclaim} 元) 下方偏弱整理，建議不接刀，待站回 ${entryLow}～${entryHigh} 元再評估。`
@@ -475,10 +590,9 @@ export function computeEntryPlan(stock) {
   let targetPrice;
   let maxChasePrice;
   let basis;
-  let strategyType = pre?.strategyType || 'pullback';
+  let strategyType = pre?.strategyType || (stock.vcpSignal ? 'vcp' : 'pullback');
   const trustCost10d = pre?.trustCost10d || null;
-  const pivotPrice = pre?.pivotPrice || null;
-  const atr14 = Number(pre?.atr14) || Number((price * 0.026).toFixed(2));
+  const pivotPrice = pre?.pivotPrice || stock.vcpPivot || null;
   const v5BiasCap = ma20 > 0 ? ma20 * 1.11 : price * 1.05;
 
   if (pre && pre.entryLow > 0 && pre.entryHigh > 0 && pre.stopLossPrice > 0 && pre.strategyType !== 'reclaim') {
@@ -530,6 +644,10 @@ export function computeEntryPlan(stock) {
     status = 'overheated';
     statusLabel = '🔴 乖離過熱勿追';
     actionNote = `月線正乖離達 ${bias20 >= 0 ? '+' : ''}${bias20.toFixed(1)}% 已過熱（不追價上限 ${maxChasePrice} 元），切勿追高，建議耐心等量縮拉回 ${entryLow}～${entryHigh} 元再接。`;
+  } else if (strategyType === 'vcp' && price >= entryLow * 0.99 && price <= maxChasePrice) {
+    status = 'in_zone';
+    statusLabel = '⚡ VCP 壓縮黃金買區';
+    actionNote = `偵測到 Minervini VCP 波動收斂與量縮洗盤，理想起漲布局區 ${entryLow}～${entryHigh} 元，緊湊防守停損 ${stopLossPrice} 元，預估風報比 ${Math.max(rrAtCurrent, rrAtZone).toFixed(1)}:1。`;
   } else if (strategyType === 'breakout' && price >= entryLow * 0.995 && price <= maxChasePrice) {
     status = 'breakout';
     statusLabel = '🔵 帶量突破買區';
@@ -562,6 +680,7 @@ export function computeEntryPlan(stock) {
     entryHigh,
     maxChasePrice,
     stopLossPrice,
+    trailingStopPrice,
     targetPrice,
     trustCost10d,
     pivotPrice,
