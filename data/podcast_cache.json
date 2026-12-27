@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24 16:35 TST",
+  "updatedAt": "2026-12-27 21:45 TST",
   "episodes": {
     "b54042e203fe7f89": {
       "aiAnalyzed": true,
@@ -589,6 +589,100 @@
       "riskWarnings": [
         "老AI與載板跌幅已深但上方套牢冤魂極多，抄底需耗費漫長養傷期，切勿盲目期待迅速V轉。",
         "資安、網通等小型題材股多為技術面與消息面炒作，缺乏基本面支撐，勿追高或買落後補漲股。"
+      ]
+    },
+    "da93be62da1f6d34": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-27 21:45 TST",
+      "keyPoints": [
+        "美國推動出口管制現代化法案，擴大封鎖至浸潤式DUV設備及後續維護，重擊中國先進製程推進",
+        "中國可能以限制稀土、光通訊磷化銦晶圓與關鍵上游材料反制，科技供應鏈不確定性再度升溫",
+        "市場直覺成熟製程受惠轉單屬過度樂觀，乾式DUV未受限且限制重點在防止魔改推進高階製程",
+        "特斯拉Optimus傳將認真量產，帶動諧波減速機等機器人概念股，但須慎防小作文喊太高的預期落差"
+      ],
+      "trends": [
+        {
+          "theme": "美對中半導體設備與DUV封鎖擴大",
+          "sectorId": "semi",
+          "stance": "caution",
+          "rationale": "封鎖浸潤式DUV與售後維修恐引發中國對關鍵材料反制，成熟製程轉單效應亦有限",
+          "mentionedCompanies": [
+            "ASML",
+            "TEL",
+            "NVIDIA"
+          ]
+        },
+        {
+          "theme": "關鍵上游材料與光通訊轉單預期",
+          "sectorId": "optics",
+          "stance": "neutral",
+          "rationale": "中國若反制限制磷化銦等材料將擾亂供應鏈，台系替代業者雖有機會但多屬短線題材",
+          "mentionedCompanies": [
+            "達發",
+            "聯發科"
+          ]
+        },
+        {
+          "theme": "人形機器人供應鏈與量產預期",
+          "sectorId": "macro",
+          "stance": "neutral",
+          "rationale": "特斯拉Optimus傳邁向量產帶動題材，惟初期僅數千台，需注意市場預期過高之回檔風險",
+          "mentionedCompanies": [
+            "Tesla",
+            "Figure AI"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "中美科技戰升級導致市場波動加劇，切勿在此時追高美股稀土概念股或輕易擴大槓桿與部位",
+        "機器人概念股常被市場作文過度吹捧出貨量，若法說會下修預期容易引發劇烈跌幅"
+      ]
+    },
+    "7d192f978f9012aa": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-27 21:45 TST",
+      "keyPoints": [
+        "處置股因強制圈存反具操作空間，可趁法人停損拋售或跌深無量跌停打開時介入博取反彈。",
+        "高檔出現主力分點大賣時應建立空單避險，若融資或槓桿過大，遇大盤急殺極易引發斷頭風險。",
+        "外資若未連續買超三天則盤勢多屬反彈，且年底銀行定存利率高誘使散戶資金抽離，推升動能受限。",
+        "高價高估值個股遭腰斬後，逢基本面營收向上及發行可轉債跌深點位，可留意超跌後的甜美買點。"
+      ],
+      "trends": [
+        {
+          "theme": "散熱與高速運算題材",
+          "sectorId": "thermal",
+          "stance": "bullish",
+          "rationale": "處置期間遇利空跌停時可多空雙向操作，待法人停損賣壓竭盡後具備強勁反彈動能。",
+          "mentionedCompanies": [
+            "健策"
+          ]
+        },
+        {
+          "theme": "伺服器滑軌與機殼代工",
+          "sectorId": "aiserver",
+          "stance": "neutral",
+          "rationale": "高檔主力與特定分點持續出脫現貨，需搭配空單避險防範估值修正風險。",
+          "mentionedCompanies": [
+            "川湖",
+            "台玻",
+            "可成"
+          ]
+        },
+        {
+          "theme": "台股大盤資金與外資動向",
+          "sectorId": "macro",
+          "stance": "caution",
+          "rationale": "外資大幅提款且散戶買盤縮手，缺乏連三日買盤下盤勢僅能視為弱勢反彈。",
+          "mentionedCompanies": [
+            "0050"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "切忌在指數高檔追高加碼，操作槓桿若過大遇30%回檔極易導致本金歸零斷頭。",
+        "慎防假外資或隔日沖主力於特定分點營造大買假象，藉對外放消息誘騙散戶跟單倒貨。"
       ]
     }
   }
