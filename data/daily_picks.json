@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27 09:30 TST (早盤即時掃描)",
+  "updatedAt": "2026-12-27 11:30 TST (午盤輪動追蹤)",
   "source": "GitHub Actions V6 高勝率全市場掃描（TWSE+TPEx 法人與投本比 + 營收加速 + VCP/RS + Podcast AI）",
   "market": {
     "close": 38040.02,
@@ -4862,11 +4862,11 @@
     }
   ],
   "intraday": {
-    "updatedAt": "2026-12-27 09:30 TST",
-    "sessionLabel": "早盤即時掃描",
+    "updatedAt": "2026-12-27 11:30 TST",
+    "sessionLabel": "午盤輪動追蹤",
     "isMarketOpen": false,
-    "elapsedMinutes": 30,
-    "volProjFactor": 9.0,
+    "elapsedMinutes": 150,
+    "volProjFactor": 1.8,
     "liveTickCount": 41,
     "totalQuotes": 41,
     "tradeDates": [
