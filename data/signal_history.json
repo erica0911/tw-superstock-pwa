@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-27 09:30 TST",
   "summary": {
     "totalTracked": 18,
-    "evaluatedCount": 16,
-    "winRatePct": 93.8,
-    "avgReturnPct": 6.41
+    "evaluatedCount": 18,
+    "winRatePct": 83.3,
+    "avgReturnPct": 5.69
   },
   "signals": [
     {
@@ -19,8 +19,9 @@
       "trailingStopPrice": 157.0,
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
-      "daysElapsed": 0,
-      "status": "今日新訊號"
+      "daysElapsed": 3,
+      "status": "追蹤中",
+      "todayChangePct": 0.61
     },
     {
       "signalDate": "2026-12-24",
@@ -34,8 +35,9 @@
       "trailingStopPrice": 248.0,
       "returnPct": 0.0,
       "maxReturnPct": 0.0,
-      "daysElapsed": 0,
-      "status": "今日新訊號"
+      "daysElapsed": 3,
+      "status": "追蹤中",
+      "todayChangePct": -0.19
     },
     {
       "signalDate": "2026-12-23",
@@ -47,9 +49,9 @@
       "currentPrice": 278.5,
       "returnPct": -1.24,
       "maxReturnPct": 0.0,
-      "daysElapsed": 1,
+      "daysElapsed": 4,
       "status": "追蹤中",
-      "todayChangePct": -2.13,
+      "todayChangePct": -1.24,
       "trailingStopPrice": 257.0
     },
     {
@@ -62,9 +64,9 @@
       "currentPrice": 225.0,
       "returnPct": 2.51,
       "maxReturnPct": 2.51,
-      "daysElapsed": 1,
+      "daysElapsed": 4,
       "status": "追蹤中",
-      "todayChangePct": 1.82,
+      "todayChangePct": 2.51,
       "trailingStopPrice": 214.5
     },
     {
@@ -77,9 +79,9 @@
       "currentPrice": 296.0,
       "returnPct": 2.25,
       "maxReturnPct": 2.25,
-      "daysElapsed": 1,
+      "daysElapsed": 4,
       "status": "追蹤中",
-      "todayChangePct": 0.17,
+      "todayChangePct": 2.25,
       "trailingStopPrice": 277.0
     },
     {
@@ -92,9 +94,9 @@
       "currentPrice": 1440.0,
       "returnPct": 8.68,
       "maxReturnPct": 10.19,
-      "daysElapsed": 2,
+      "daysElapsed": 5,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -1.38,
+      "todayChangePct": -0.35,
       "trailingStopPrice": 1325.0
     },
     {
@@ -107,7 +109,7 @@
       "currentPrice": 60.4,
       "returnPct": 0.17,
       "maxReturnPct": 0.83,
-      "daysElapsed": 2,
+      "daysElapsed": 5,
       "status": "追蹤中",
       "todayChangePct": 0.33
     },
@@ -121,9 +123,9 @@
       "currentPrice": 214.5,
       "returnPct": 13.79,
       "maxReturnPct": 13.79,
-      "daysElapsed": 2,
+      "daysElapsed": 5,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": 3.54,
+      "todayChangePct": 8.33,
       "trailingStopPrice": 193.5
     },
     {
@@ -136,9 +138,9 @@
       "currentPrice": 94.7,
       "returnPct": 9.99,
       "maxReturnPct": 10.57,
-      "daysElapsed": 2,
+      "daysElapsed": 5,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": 8.8,
+      "todayChangePct": 8.23,
       "trailingStopPrice": 88.1
     },
     {
@@ -151,9 +153,9 @@
       "currentPrice": 296.0,
       "returnPct": 3.68,
       "maxReturnPct": 3.68,
-      "daysElapsed": 2,
+      "daysElapsed": 5,
       "status": "追蹤中",
-      "todayChangePct": 0.17,
+      "todayChangePct": 2.25,
       "trailingStopPrice": 277.0
     },
     {
@@ -166,9 +168,9 @@
       "currentPrice": 94.7,
       "returnPct": 9.99,
       "maxReturnPct": 10.57,
-      "daysElapsed": 3,
+      "daysElapsed": 6,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": 8.8,
+      "todayChangePct": 8.23,
       "trailingStopPrice": 88.1
     },
     {
@@ -181,9 +183,9 @@
       "currentPrice": 278.5,
       "returnPct": 0.54,
       "maxReturnPct": 3.34,
-      "daysElapsed": 3,
+      "daysElapsed": 6,
       "status": "追蹤中",
-      "todayChangePct": -2.13,
+      "todayChangePct": -1.24,
       "trailingStopPrice": 257.0
     },
     {
@@ -196,9 +198,9 @@
       "currentPrice": 296.0,
       "returnPct": 3.68,
       "maxReturnPct": 3.68,
-      "daysElapsed": 3,
+      "daysElapsed": 6,
       "status": "追蹤中",
-      "todayChangePct": 0.17,
+      "todayChangePct": 2.25,
       "trailingStopPrice": 277.0
     },
     {
@@ -211,9 +213,9 @@
       "currentPrice": 214.5,
       "returnPct": 13.79,
       "maxReturnPct": 13.79,
-      "daysElapsed": 3,
+      "daysElapsed": 6,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": 3.54,
+      "todayChangePct": 8.33,
       "trailingStopPrice": 193.5
     },
     {
@@ -226,9 +228,9 @@
       "currentPrice": 214.5,
       "returnPct": 10.57,
       "maxReturnPct": 10.57,
-      "daysElapsed": 4,
+      "daysElapsed": 7,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": 3.54,
+      "todayChangePct": 8.33,
       "trailingStopPrice": 194.0
     },
     {
@@ -241,9 +243,9 @@
       "currentPrice": 94.7,
       "returnPct": 11.15,
       "maxReturnPct": 11.74,
-      "daysElapsed": 4,
+      "daysElapsed": 7,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": 8.8,
+      "todayChangePct": 8.23,
       "trailingStopPrice": 88.1
     },
     {
@@ -256,9 +258,9 @@
       "currentPrice": 296.0,
       "returnPct": 5.34,
       "maxReturnPct": 5.34,
-      "daysElapsed": 4,
+      "daysElapsed": 7,
       "status": "追蹤中",
-      "todayChangePct": 0.17,
+      "todayChangePct": 2.25,
       "trailingStopPrice": 277.0
     },
     {
@@ -271,9 +273,9 @@
       "currentPrice": 361.0,
       "returnPct": 7.6,
       "maxReturnPct": 8.05,
-      "daysElapsed": 6,
+      "daysElapsed": 9,
       "status": "追蹤中",
-      "todayChangePct": 0.7,
+      "todayChangePct": 0.56,
       "trailingStopPrice": 339.5
     }
   ]
