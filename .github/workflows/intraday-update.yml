@@ -1,8 +1,14 @@
 name: 盤中即時行情與推薦績效快報
 
 on:
-  # 已改由 Cloudflare Worker Cron Trigger 準點觸發（週一至週五台灣時間 09:30 / 11:30 / 13:10）
+  # 已改由 Cloudflare Worker Cron Trigger 準點觸發（週一至週五台灣時間 09:30 / 11:30 / 13:10，請填 MON-FRI 勿填 1-5）
   workflow_dispatch:
+    inputs:
+      force_run:
+        description: "強制於週末執行測試 (true/false)"
+        required: false
+        default: "false"
+        type: string
 
 permissions:
   contents: write
@@ -15,18 +21,34 @@ jobs:
   intraday-update:
     runs-on: ubuntu-latest
     steps:
+      - name: Check Taiwan trading weekday (skip Sat/Sun unless force_run=true)
+        id: market_day
+        run: |
+          DOW=$(TZ='Asia/Taipei' date +%u)
+          FORCE="${{ inputs.force_run || 'false' }}"
+          if [ "$DOW" -ge 6 ] && [ "$FORCE" != "true" ]; then
+            echo "台股週末休市 (weekday=${DOW})，略過盤中更新與 LINE 推播。"
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.market_day.outputs.should_run == 'true'
         uses: actions/checkout@v4
 
       - name: Setup Python
+        if: steps.market_day.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Fetch TWSE MIS Intraday Quotes & Update Recommendation Track Record
+        if: steps.market_day.outputs.should_run == 'true'
         run: python3 scripts/update_intraday.py
 
       - name: Send Intraday LINE / Telegram / Discord Alert
+        if: steps.market_day.outputs.should_run == 'true'
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
@@ -36,9 +58,10 @@ jobs:
         run: python3 scripts/send_daily_alert.py --mode intraday
 
       - name: Commit and push updated intraday JSON
+        if: steps.market_day.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/daily_picks.json data/signal_history.json
           if git diff --staged --quiet; then
             echo "No intraday data changes to commit."

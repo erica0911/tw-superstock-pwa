@@ -1,8 +1,14 @@
 name: Daily TWSE Post-Market V5 Picks Update
 
 on:
-  # 已改由 Cloudflare Worker Cron Trigger 準點觸發（週一至週五台灣時間 16:30）
+  # 已改由 Cloudflare Worker Cron Trigger 準點觸發（週一至週五台灣時間 16:30，請填 MON-FRI 勿填 1-5）
   workflow_dispatch:
+    inputs:
+      force_run:
+        description: "強制於週末執行測試 (true/false)"
+        required: false
+        default: "false"
+        type: string
 
 permissions:
   contents: write
@@ -15,20 +21,36 @@ jobs:
   update-daily-picks:
     runs-on: ubuntu-latest
     steps:
+      - name: Check Taiwan trading weekday (skip Sat/Sun unless force_run=true)
+        id: market_day
+        run: |
+          DOW=$(TZ='Asia/Taipei' date +%u)
+          FORCE="${{ inputs.force_run || 'false' }}"
+          if [ "$DOW" -ge 6 ] && [ "$FORCE" != "true" ]; then
+            echo "台股週末休市 (weekday=${DOW})，略過盤後掃描與 LINE 推播。"
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.market_day.outputs.should_run == 'true'
         uses: actions/checkout@v4
 
       - name: Setup Python
+        if: steps.market_day.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Fetch post-market TWSE+TPEx, margin, Podcast AI trends and update signal history
+        if: steps.market_day.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python3 scripts/update_daily_picks.py
 
       - name: Commit and push updated daily_picks.json, signal_history.json and podcast_cache.json
+        if: steps.market_day.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -40,12 +62,13 @@ jobs:
             echo "No changes to data files today."
           else
             TW_DATE=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
-            git commit -m "chore(data): 自動更新 ${TW_DATE} 台股上市櫃盤後 V5 推薦、資金輪動與 Podcast 內化趨勢"
+            git commit -m "chore(data): 自動更新 ${TW_DATE} 台股上市櫃盤後 V6 推薦、資金輪動與 Podcast 內化趨勢"
             git pull --rebase -X theirs origin ${{ github.ref_name }}
             git push
           fi
 
       - name: Send optional daily mobile alert (LINE Bot / Telegram / Discord)
+        if: steps.market_day.outputs.should_run == 'true'
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}

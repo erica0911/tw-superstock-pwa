@@ -58,6 +58,13 @@ async function triggerWorkflow(workflowFile, token) {
 
 export default {
   async scheduled(event, env, ctx) {
+    // 防呆：以台灣時間 (UTC+8) 檢查是否為週六／週日，休市日一律略過不觸發
+    const twNow = new Date(Date.now() + 8 * 60 * 60 * 1000);
+    const twDay = twNow.getUTCDay(); // 0 = 週日, 6 = 週六
+    if (twDay === 0 || twDay === 6) {
+      console.log(`Skipped weekend trigger (Taiwan day=${twDay}, cron=${event.cron})`);
+      return;
+    }
     if (!env.GITHUB_TOKEN) {
       console.error('Missing GITHUB_TOKEN secret');
       return;

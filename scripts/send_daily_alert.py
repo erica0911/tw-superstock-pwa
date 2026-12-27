@@ -15,7 +15,9 @@ import json
 import os
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta, timezone
 
+TZ_TW = timezone(timedelta(hours=8))
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PICKS_PATH = os.path.join(ROOT_DIR, "data", "daily_picks.json")
 HISTORY_PATH = os.path.join(ROOT_DIR, "data", "signal_history.json")
@@ -190,13 +192,27 @@ def build_intraday_message(data: dict, history: dict = None) -> str:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["daily", "intraday"], default="daily")
+    parser.add_argument("--force", action="store_true", help="忽略週末／休市日檢查強制推播")
     args = parser.parse_args()
+
+    now_tw = datetime.now(TZ_TW)
+    if not args.force and now_tw.weekday() >= 5:
+        print(f"[SKIP] 今日 ({now_tw.strftime('%Y-%m-%d')}) 為週末台股休市，略過 {args.mode} 推播以節省額度。")
+        return
 
     if not os.path.exists(PICKS_PATH):
         print("[SKIP] daily_picks.json not found.")
         return
     with open(PICKS_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
+
+    # 國定假日防呆：盤中模式若 TWSE MIS 回傳的交易日期完全不含今日（表示今日為國定假日休市），自動略過推播
+    if not args.force and args.mode == "intraday":
+        today_ymd = now_tw.strftime("%Y%m%d")
+        trade_dates = [str(d).strip() for d in (data.get("intraday", {}).get("tradeDates") or []) if d]
+        if trade_dates and today_ymd not in trade_dates:
+            print(f"[SKIP] 證交所最新交易日為 {','.join(trade_dates)}（非今日 {today_ymd}，研判為國定假日休市），略過盤中推播。")
+            return
 
     history = None
     if os.path.exists(HISTORY_PATH):
