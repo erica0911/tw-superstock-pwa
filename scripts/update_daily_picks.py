@@ -1151,9 +1151,14 @@ def update_signal_history(today_str: str, v5_picks: list, price_lookup: dict, ma
     except Exception:
         pass
 
-    # 2. 加入今日可執行之 V6 精選訊號（大盤多頭最多 3 檔、空頭警戒最多 2 檔且須為買區／VCP／回測）
+    # 2. 加入今日可執行之 V6 精選訊號（週末補跑僅更新 Podcast 與資料，不寫入週末日期新訊號）
+    is_weekend = False
+    try:
+        is_weekend = datetime.strptime(today_str, "%Y-%m-%d").weekday() >= 5
+    except Exception:
+        pass
     mkt_bullish = bool(market_info.get("bullish", True))
-    max_new = 3 if mkt_bullish else 2
+    max_new = 0 if is_weekend else (3 if mkt_bullish else 2)
     added = 0
     for pick in v5_picks:
         if added >= max_new:
