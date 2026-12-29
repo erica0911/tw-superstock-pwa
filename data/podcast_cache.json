@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28 16:33 TST",
+  "updatedAt": "2026-12-29 16:35 TST",
   "episodes": {
     "b54042e203fe7f89": {
       "aiAnalyzed": true,
@@ -746,6 +746,67 @@
       "riskWarnings": [
         "資安與新藥研發族群股本小、波動劇烈，且部分個股面臨處置交易及年底內資結帳賣壓。",
         "外資假期導致成交量大幅萎縮，無主流權值帶動下，追價中小型熱門題材需嚴控資金風險。"
+      ]
+    },
+    "281aa6b4d7522276": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-29 16:35 TST",
+      "keyPoints": [
+        "大盤目前處於以時間換空間的反覆築底階段，跌深股出現投信停損外資承接的打底訊號。",
+        "市場資金分流明顯，舊AI如載板與CCL仍在低檔整理，新AI應用如資安與機器人成為強勢主流。",
+        "台積電與輝達月線尚未勾起前，舊AI難有大行情，農曆年前資金仍聚焦於成長型題材股。",
+        "操作上切忌在舊AI破底時盲目攤平，宜保留資金順勢操作具動能的新AI或高股息防禦標的。"
+      ],
+      "trends": [
+        {
+          "theme": "資安軟體與量子加密題材",
+          "sectorId": "cyber",
+          "stance": "bullish",
+          "rationale": "過去資源過度集中於算力建置，防護網出現漏洞帶動補庫存與升級需求強勁。",
+          "mentionedCompanies": [
+            "中華資安",
+            "安碁資訊",
+            "立端"
+          ]
+        },
+        {
+          "theme": "AI機器人與自動化傳動元件",
+          "sectorId": "aiserver",
+          "stance": "bullish",
+          "rationale": "自駕車與機器人為AI實體落地應用，零組件傳動與控制IC營運持續增溫。",
+          "mentionedCompanies": [
+            "上銀",
+            "全球傳動",
+            "新代",
+            "盟立"
+          ]
+        },
+        {
+          "theme": "ABF載板與CCL等舊AI硬體",
+          "sectorId": "pcb",
+          "stance": "neutral",
+          "rationale": "股價跌深但評價仍受市場下修壓力，外資雖進場逢低承接但築底仍需時間。",
+          "mentionedCompanies": [
+            "欣興",
+            "景碩",
+            "南電",
+            "金居"
+          ]
+        },
+        {
+          "theme": "重電能源與電網設備",
+          "sectorId": "power",
+          "stance": "neutral",
+          "rationale": "股價經歷大幅回檔修正後浮現超跌反彈契機，大戶籌碼有悄悄回流跡象。",
+          "mentionedCompanies": [
+            "華城"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "舊AI硬體零組件若跌破週大量低點應嚴格停損減碼，切勿因估值腰斬盲目加碼。",
+        "資安與小型機器人概念股多屬籌碼面推升，高本益比下追高風險增加需嚴設移動停利。"
       ]
     }
   }
