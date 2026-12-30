@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-30 09:30 TST",
+  "updatedAt": "2026-12-30 11:30 TST",
   "summary": {
     "totalTracked": 23,
     "evaluatedCount": 23,
-    "winRatePct": 56.5,
-    "avgReturnPct": 2.61
+    "winRatePct": 65.2,
+    "avgReturnPct": 2.33
   },
   "signals": [
     {
@@ -14,14 +14,14 @@
       "sector": "AI 伺服器與電源",
       "score": 90,
       "entryPrice": 292.0,
-      "currentPrice": 283.5,
+      "currentPrice": 285.5,
       "stopLossPrice": 266.5,
       "trailingStopPrice": 279.0,
-      "returnPct": -2.91,
+      "returnPct": -2.23,
       "maxReturnPct": 0.0,
       "daysElapsed": 1,
       "status": "追蹤中",
-      "todayChangePct": -2.91
+      "todayChangePct": -2.23
     },
     {
       "signalDate": "2026-12-29",
@@ -30,14 +30,14 @@
       "sector": "AI 伺服器與電源",
       "score": 81,
       "entryPrice": 229.0,
-      "currentPrice": 226.0,
+      "currentPrice": 225.5,
       "stopLossPrice": 212.0,
       "trailingStopPrice": 218.0,
-      "returnPct": -1.31,
+      "returnPct": -1.53,
       "maxReturnPct": 0.0,
       "daysElapsed": 1,
       "status": "追蹤中",
-      "todayChangePct": -1.31
+      "todayChangePct": -1.53
     },
     {
       "signalDate": "2026-12-29",
@@ -46,14 +46,14 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 91.7,
-      "currentPrice": 90.3,
+      "currentPrice": 88.7,
       "stopLossPrice": 80.3,
       "trailingStopPrice": 88.9,
-      "returnPct": -1.53,
+      "returnPct": -3.27,
       "maxReturnPct": 0.0,
       "daysElapsed": 1,
       "status": "追蹤中",
-      "todayChangePct": -1.53
+      "todayChangePct": -3.27
     },
     {
       "signalDate": "2026-12-28",
@@ -62,14 +62,14 @@
       "sector": "AI 伺服器與電源",
       "score": 89,
       "entryPrice": 1585.0,
-      "currentPrice": 1580.0,
+      "currentPrice": 1590.0,
       "stopLossPrice": 1450.0,
       "trailingStopPrice": 1535.0,
-      "returnPct": -0.32,
+      "returnPct": 0.32,
       "maxReturnPct": 3.47,
       "daysElapsed": 2,
       "status": "追蹤中",
-      "todayChangePct": -3.66
+      "todayChangePct": -3.05
     },
     {
       "signalDate": "2026-12-28",
@@ -78,14 +78,14 @@
       "sector": "生技醫療與隱眼",
       "score": 92,
       "entryPrice": 349.5,
-      "currentPrice": 349.5,
+      "currentPrice": 351.0,
       "stopLossPrice": 320.0,
-      "trailingStopPrice": 339.0,
-      "returnPct": 0.0,
-      "maxReturnPct": 0.0,
+      "trailingStopPrice": 340.0,
+      "returnPct": 0.43,
+      "maxReturnPct": 0.43,
       "daysElapsed": 2,
       "status": "追蹤中",
-      "todayChangePct": 0.87
+      "todayChangePct": 1.3
     },
     {
       "signalDate": "2026-12-24",
@@ -94,14 +94,14 @@
       "sector": "資安軟體 / 數位憑證",
       "score": 86,
       "entryPrice": 165.5,
-      "currentPrice": 176.5,
+      "currentPrice": 177.5,
       "stopLossPrice": 137.5,
       "trailingStopPrice": 165.5,
-      "returnPct": 6.65,
-      "maxReturnPct": 6.65,
+      "returnPct": 7.25,
+      "maxReturnPct": 7.25,
       "daysElapsed": 6,
       "status": "追蹤中",
-      "todayChangePct": 3.52
+      "todayChangePct": 4.11
     },
     {
       "signalDate": "2026-12-24",
@@ -110,14 +110,14 @@
       "sector": "航運與航空",
       "score": 77,
       "entryPrice": 256.0,
-      "currentPrice": 268.0,
+      "currentPrice": 269.5,
       "stopLossPrice": 245.5,
-      "trailingStopPrice": 251.5,
-      "returnPct": 4.69,
-      "maxReturnPct": 4.69,
+      "trailingStopPrice": 253.0,
+      "returnPct": 5.27,
+      "maxReturnPct": 5.27,
       "daysElapsed": 6,
       "status": "追蹤中",
-      "todayChangePct": 2.68
+      "todayChangePct": 3.26
     },
     {
       "signalDate": "2026-12-23",
@@ -126,12 +126,12 @@
       "sector": "低軌衛星 / 太空通訊",
       "score": 92,
       "entryPrice": 282.0,
-      "currentPrice": 262.5,
-      "returnPct": -6.91,
+      "currentPrice": 267.0,
+      "returnPct": -5.32,
       "maxReturnPct": 0.0,
       "daysElapsed": 7,
       "status": "追蹤中",
-      "todayChangePct": -0.94,
+      "todayChangePct": 0.75,
       "trailingStopPrice": 257.0
     },
     {
@@ -141,12 +141,12 @@
       "sector": "AI 伺服器與電源",
       "score": 85,
       "entryPrice": 219.5,
-      "currentPrice": 226.0,
-      "returnPct": 2.96,
+      "currentPrice": 225.5,
+      "returnPct": 2.73,
       "maxReturnPct": 4.33,
       "daysElapsed": 7,
       "status": "追蹤中",
-      "todayChangePct": -1.31,
+      "todayChangePct": -1.53,
       "trailingStopPrice": 218.0
     },
     {
@@ -156,12 +156,12 @@
       "sector": "AI 伺服器與電源",
       "score": 91,
       "entryPrice": 289.5,
-      "currentPrice": 283.5,
-      "returnPct": -2.07,
+      "currentPrice": 285.5,
+      "returnPct": -1.38,
       "maxReturnPct": 2.25,
       "daysElapsed": 7,
       "status": "追蹤中",
-      "todayChangePct": -2.91,
+      "todayChangePct": -2.23,
       "trailingStopPrice": 279.0
     },
     {
@@ -171,12 +171,12 @@
       "sector": "生技醫療與隱眼",
       "score": 88,
       "entryPrice": 1325.0,
-      "currentPrice": 1415.0,
-      "returnPct": 6.79,
+      "currentPrice": 1430.0,
+      "returnPct": 7.92,
       "maxReturnPct": 10.19,
       "daysElapsed": 8,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -3.08,
+      "todayChangePct": -2.05,
       "trailingStopPrice": 1325.0
     },
     {
@@ -186,12 +186,12 @@
       "sector": "航運與航空",
       "score": 85,
       "entryPrice": 60.3,
-      "currentPrice": 61.8,
-      "returnPct": 2.49,
-      "maxReturnPct": 2.49,
+      "currentPrice": 61.9,
+      "returnPct": 2.65,
+      "maxReturnPct": 2.65,
       "daysElapsed": 8,
       "status": "追蹤中",
-      "todayChangePct": 1.31
+      "todayChangePct": 1.48
     },
     {
       "signalDate": "2026-12-22",
@@ -200,12 +200,12 @@
       "sector": "上市輪動黑馬",
       "score": 87,
       "entryPrice": 188.5,
-      "currentPrice": 214.0,
-      "returnPct": 13.53,
+      "currentPrice": 208.0,
+      "returnPct": 10.34,
       "maxReturnPct": 18.83,
       "daysElapsed": 8,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -1.61,
+      "todayChangePct": -4.37,
       "trailingStopPrice": 202.5
     },
     {
@@ -215,12 +215,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 86.1,
-      "currentPrice": 90.3,
-      "returnPct": 4.88,
+      "currentPrice": 88.7,
+      "returnPct": 3.02,
       "maxReturnPct": 13.01,
       "daysElapsed": 8,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -1.53,
+      "todayChangePct": -3.27,
       "trailingStopPrice": 90.9
     },
     {
@@ -230,12 +230,12 @@
       "sector": "AI 伺服器與電源",
       "score": 90,
       "entryPrice": 285.5,
-      "currentPrice": 283.5,
-      "returnPct": -0.7,
+      "currentPrice": 285.5,
+      "returnPct": 0.0,
       "maxReturnPct": 3.68,
       "daysElapsed": 8,
       "status": "追蹤中",
-      "todayChangePct": -2.91,
+      "todayChangePct": -2.23,
       "trailingStopPrice": 279.0
     },
     {
@@ -245,12 +245,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 86.1,
-      "currentPrice": 90.3,
-      "returnPct": 4.88,
+      "currentPrice": 88.7,
+      "returnPct": 3.02,
       "maxReturnPct": 13.01,
       "daysElapsed": 9,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -1.53,
+      "todayChangePct": -3.27,
       "trailingStopPrice": 90.9
     },
     {
@@ -260,12 +260,12 @@
       "sector": "低軌衛星 / 太空通訊",
       "score": 90,
       "entryPrice": 277.0,
-      "currentPrice": 262.5,
-      "returnPct": -5.23,
+      "currentPrice": 267.0,
+      "returnPct": -3.61,
       "maxReturnPct": 3.34,
       "daysElapsed": 9,
       "status": "追蹤中",
-      "todayChangePct": -0.94,
+      "todayChangePct": 0.75,
       "trailingStopPrice": 257.0
     },
     {
@@ -275,12 +275,12 @@
       "sector": "AI 伺服器與電源",
       "score": 90,
       "entryPrice": 285.5,
-      "currentPrice": 283.5,
-      "returnPct": -0.7,
+      "currentPrice": 285.5,
+      "returnPct": 0.0,
       "maxReturnPct": 3.68,
       "daysElapsed": 9,
       "status": "追蹤中",
-      "todayChangePct": -2.91,
+      "todayChangePct": -2.23,
       "trailingStopPrice": 279.0
     },
     {
@@ -290,12 +290,12 @@
       "sector": "上市輪動黑馬",
       "score": 90,
       "entryPrice": 188.5,
-      "currentPrice": 214.0,
-      "returnPct": 13.53,
+      "currentPrice": 208.0,
+      "returnPct": 10.34,
       "maxReturnPct": 18.83,
       "daysElapsed": 9,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -1.61,
+      "todayChangePct": -4.37,
       "trailingStopPrice": 202.5
     },
     {
@@ -305,12 +305,12 @@
       "sector": "上市輪動黑馬",
       "score": 88,
       "entryPrice": 194.0,
-      "currentPrice": 214.0,
-      "returnPct": 10.31,
+      "currentPrice": 208.0,
+      "returnPct": 7.22,
       "maxReturnPct": 15.46,
       "daysElapsed": 10,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -1.61,
+      "todayChangePct": -4.37,
       "trailingStopPrice": 202.5
     },
     {
@@ -320,12 +320,12 @@
       "sector": "上市輪動黑馬",
       "score": 89,
       "entryPrice": 85.2,
-      "currentPrice": 90.3,
-      "returnPct": 5.99,
+      "currentPrice": 88.7,
+      "returnPct": 4.11,
       "maxReturnPct": 14.2,
       "daysElapsed": 10,
       "status": "已達分批鎖利 (+9%)",
-      "todayChangePct": -1.53,
+      "todayChangePct": -3.27,
       "trailingStopPrice": 90.9
     },
     {
@@ -335,12 +335,12 @@
       "sector": "AI 伺服器與電源",
       "score": 90,
       "entryPrice": 281.0,
-      "currentPrice": 283.5,
-      "returnPct": 0.89,
+      "currentPrice": 285.5,
+      "returnPct": 1.6,
       "maxReturnPct": 5.34,
       "daysElapsed": 10,
       "status": "追蹤中",
-      "todayChangePct": -2.91,
+      "todayChangePct": -2.23,
       "trailingStopPrice": 279.0
     },
     {
@@ -350,13 +350,13 @@
       "sector": "生技醫療與隱眼",
       "score": 87,
       "entryPrice": 335.5,
-      "currentPrice": 349.5,
-      "returnPct": 4.17,
+      "currentPrice": 351.0,
+      "returnPct": 4.62,
       "maxReturnPct": 8.05,
       "daysElapsed": 12,
       "status": "追蹤中",
-      "todayChangePct": 0.87,
-      "trailingStopPrice": 339.5
+      "todayChangePct": 1.3,
+      "trailingStopPrice": 340.0
     }
   ]
 }
