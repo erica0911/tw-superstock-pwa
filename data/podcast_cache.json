@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29 16:35 TST",
+  "updatedAt": "2026-12-30 16:34 TST",
   "episodes": {
     "b54042e203fe7f89": {
       "aiAnalyzed": true,
@@ -807,6 +807,109 @@
       "riskWarnings": [
         "舊AI硬體零組件若跌破週大量低點應嚴格停損減碼，切勿因估值腰斬盲目加碼。",
         "資安與小型機器人概念股多屬籌碼面推升，高本益比下追高風險增加需嚴設移動停利。"
+      ]
+    },
+    "92692342062517bd": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-30 16:33 TST",
+      "keyPoints": [
+        "目前AI族群非泡沫破裂，而是市場下修2028年超高斜率預期，大盤若不破底可視為波段整理。",
+        "載板設備與散熱供應鏈目前未見砍單，部分零組件雖無估值拉升空間，但仍受惠基本面出貨成長。",
+        "EDA軟體重挫主因美國對中管制法案通過，而非AI模型取代工具，恐屬市場情緒過度反應之錯殺。",
+        "下階段題材關注Agentic AI與機器人發展，行情節奏極快，短波段或在1至2年內反映數年遠期題材。"
+      ],
+      "trends": [
+        {
+          "theme": "AI運算需求與修正後估值修復",
+          "sectorId": "aiserver",
+          "stance": "bullish",
+          "rationale": "實質需求未減且未破底，隨2028過高斜率預期修正完畢，股價有望跟隨基本面回升。",
+          "mentionedCompanies": [
+            "博通",
+            "NVIDIA",
+            "台積電"
+          ]
+        },
+        {
+          "theme": "EDA設計軟體跌深與錯殺檢視",
+          "sectorId": "icdesign",
+          "stance": "neutral",
+          "rationale": "股價重挫反映對中禁令法案，通用AI難以取代精密製程驗證，短期面臨收費模式轉型討論。",
+          "mentionedCompanies": [
+            "Cadence",
+            "Synopsys"
+          ]
+        },
+        {
+          "theme": "AI散熱與先進載板設備",
+          "sectorId": "thermal",
+          "stance": "bullish",
+          "rationale": "設備廠訂單排至2030年，散熱本益比回落至十幾倍，PEG具吸引力且未見實質砍單。",
+          "mentionedCompanies": [
+            "奇鋐",
+            "雙鴻",
+            "健策"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "盤面破底與否為關鍵防守線，若指數再次破底則代表總經或產業恐有實質性破壞風險。",
+        "零組件族群單純依賴漲價之題材難以享有高估值倍數，且當前盤面節奏極快，追高易遭套牢。"
+      ]
+    },
+    "c83be99cd09d4160": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-30 16:34 TST",
+      "keyPoints": [
+        "AI趨勢從訓練走向推論、硬體走向軟體，Google等自研ASIC晶片明年成長性將顯著超越輝達GPU。",
+        "面對老AI與高基期套牢股，應採「部分換股」策略，將資金轉換至低基期、高成長的新主流題材。",
+        "AI伺服器與資料中心急需電力，核能SMR興建耗時，推動建置快速的太陽能與燃料電池需求升溫。"
+      ],
+      "trends": [
+        {
+          "theme": "CSP自研ASIC晶片崛起",
+          "sectorId": "icdesign",
+          "stance": "bullish",
+          "rationale": "推論需求升溫帶動Google等自研ASIC晶片出貨爆發，相關設計服務與IP業者受惠。",
+          "mentionedCompanies": [
+            "世芯-KY",
+            "創意",
+            "立旺",
+            "群聯",
+            "瑞昱"
+          ]
+        },
+        {
+          "theme": "輝達GPU與老AI族群修復期",
+          "sectorId": "aiserver",
+          "stance": "neutral",
+          "rationale": "輝達受監管罰款與晶片禁令影響，本益比下修，供應鏈需待財報與利空沉澱後重整雄風。",
+          "mentionedCompanies": [
+            "輝達",
+            "台光電",
+            "川湖",
+            "廣達",
+            "鴻海"
+          ]
+        },
+        {
+          "theme": "AI資料中心電力與綠能補貼商機",
+          "sectorId": "power",
+          "stance": "bullish",
+          "rationale": "AI用電孔急且核能緩不濟急，受惠美國在地補貼與中國減產的太陽能及燃料電池成新焦點。",
+          "mentionedCompanies": [
+            "碩禾",
+            "倉和",
+            "華城",
+            "高力",
+            "Bloom Energy"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "資安與機器人族群短線題材過熱、評價偏高，多數純題材股營收難以短期落實，切忌盲目追高。"
       ]
     }
   }
