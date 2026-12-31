@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 16:34 TST",
+  "updatedAt": "2026-12-31 16:35 TST",
   "episodes": {
     "b54042e203fe7f89": {
       "aiAnalyzed": true,
@@ -910,6 +910,66 @@
       ],
       "riskWarnings": [
         "資安與機器人族群短線題材過熱、評價偏高，多數純題材股營收難以短期落實，切忌盲目追高。"
+      ]
+    },
+    "9d978bcd2aa983ef": {
+      "aiAnalyzed": true,
+      "model": "gemini-flash-latest",
+      "analyzedAt": "2026-12-31 16:35 TST",
+      "keyPoints": [
+        "AI資金由雲端基礎建設轉向邊緣端與軟體應用，機器人及資安成為盤面強勢新主流。",
+        "輝達改變銷售策略推升應用端普及速度，但軟體服務受限人力規模，硬體與IP受惠較深。",
+        "記憶體報價鬆動降低品牌廠零組件成本壓力，研華、中磊等受惠邊緣AI與成本改善創高。",
+        "前一年大漲個股隔年表現常受限，建議聚焦獲利成長、基期偏低且具7%以上高殖利率標的。"
+      ],
+      "trends": [
+        {
+          "theme": "邊緣AI與機器人硬體應用",
+          "sectorId": "aiserver",
+          "stance": "bullish",
+          "rationale": "邊緣AI落地與機器人題材發酵，帶動工業電腦及整機系統廠成長動能。",
+          "mentionedCompanies": [
+            "研華",
+            "宏碁",
+            "台達電"
+          ]
+        },
+        {
+          "theme": "資安軟體與後量子密碼學",
+          "sectorId": "cyber",
+          "stance": "bullish",
+          "rationale": "內資主力強推資安題材，後量子密碼學技術與高價IP股具備實質題材利多。",
+          "mentionedCompanies": [
+            "安碁資訊",
+            "立旺",
+            "宏碁資訊",
+            "走著瞧-創"
+          ]
+        },
+        {
+          "theme": "伺服器電源與整合式能源架構",
+          "sectorId": "power",
+          "stance": "bullish",
+          "rationale": "高壓直流與AI伺服器機櫃電源具整合門檻，度過良率瓶頸後長期份額可期。",
+          "mentionedCompanies": [
+            "台達電"
+          ]
+        },
+        {
+          "theme": "網通CPO與邊緣設備",
+          "sectorId": "optics",
+          "stance": "bullish",
+          "rationale": "記憶體成本下滑利於網通廠獲利提升，結合CPO與後量子技術吸引買盤。",
+          "mentionedCompanies": [
+            "中磊",
+            "瑞昱",
+            "智邦"
+          ]
+        }
+      ],
+      "riskWarnings": [
+        "小型資安與軟體股多屬主力炒作，市值偏小且無高獲利支撐，追高宜嚴守短線均線停損。",
+        "前一年度大漲之純硬體股（如PCB）基期偏高，資金轉向時易面臨評價修正與獲利鈍化。"
       ]
     }
   }
